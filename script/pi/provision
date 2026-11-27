@@ -1,0 +1,138 @@
+#!/usr/bin/env bash
+# Sets up the scoreboard on a Raspberry Pi: Ruby and gems, librgbmatrix, the systemd service, log
+# rotation and optionally a CPU core kept for the service (C1-07, ADR 0008). Run it as the user
+# who owns the checkout, not as root; it calls sudo for the system steps. Safe to run again: the
+# settings it writes replace the old ones. See docs/PI_SERVICE.md for each setting.
+#
+#   script/pi/provision --font ~/rpi-rgb-led-matrix/fonts/5x7.bdf --favorite COL --boards 2 --columns 2
+set -euo pipefail
+IFS=$'\n\t'
+
+# Pinned like docs/HARDWARE.md ("Building librgbmatrix"); ADR 0008 notes the duplication.
+LIBRGBMATRIX_REPO="https://github.com/hzeller/rpi-rgb-led-matrix.git"
+LIBRGBMATRIX_COMMIT="a8dd6854580b7e2b18d0f697cec94415dd8824cd"
+CMDLINE="/boot/firmware/cmdline.txt"
+ENV_FILE="/etc/nhl-scoreboard.env"
+DROPIN_DIR="/etc/systemd/system/nhl-scoreboard.service.d"
+
+usage() {
+  cat >&2 <<'USAGE'
+usage: script/pi/provision --font PATH/TO/FONT.bdf [options]
+
+  --favorite TRI       favorite team's code, such as COL (default: none)
+  --boards N           how many boards (default: a full grid of the panels)
+  --columns N          boards per row (default: all on one row)
+  --dwell SECONDS      seconds each game holds its board (default 10)
+  --delay SECONDS      hold the boards back from the live feed (default 0)
+  --refresh-limit HZ   cap the panels' refresh rate, 0 for the library's default (default 0)
+  --isolcpus CPU       keep CPU (such as 3) for the service: adds isolcpus=CPU to the kernel
+                       command line (a reboot is needed) and pins the service to it
+USAGE
+  exit 64
+}
+
+die() { echo "provision: $*" >&2; exit 1; }
+
+font=""
+favorite=""
+boards=""
+columns=""
+dwell=""
+delay=""
+refresh_limit=""
+isolcpus=""
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --font) font="${2:-}"; shift 2 ;;
+    --favorite) favorite="${2:-}"; shift 2 ;;
+    --boards) boards="${2:-}"; shift 2 ;;
+    --columns) columns="${2:-}"; shift 2 ;;
+    --dwell) dwell="${2:-}"; shift 2 ;;
+    --delay) delay="${2:-}"; shift 2 ;;
+    --refresh-limit) refresh_limit="${2:-}"; shift 2 ;;
+    --isolcpus) isolcpus="${2:-}"; shift 2 ;;
+    -h | --help) usage ;;
+    *) echo "unknown argument: $1" >&2; usage ;;
+  esac
+done
+[ -n "$font" ] || usage
+
+# Check the values here, so a typo fails now and not on the service's first start.
+int_re='^[0-9]+$'
+num_re='^[0-9]+(\.[0-9]+)?$'
+[ -z "$favorite" ] || [[ "$favorite" =~ ^[A-Z]{3}$ ]] || die "--favorite takes a three-letter code, such as COL"
+[ -z "$boards" ] || [[ "$boards" =~ $int_re && "$boards" -ge 1 ]] || die "--boards takes a whole number of at least 1"
+[ -z "$columns" ] || [[ "$columns" =~ $int_re && "$columns" -ge 1 ]] || die "--columns takes a whole number of at least 1"
+[ -z "$dwell" ] || [[ "$dwell" =~ $num_re ]] || die "--dwell takes a number of seconds"
+[ -z "$delay" ] || [[ "$delay" =~ $num_re ]] || die "--delay takes a number of seconds"
+[ -z "$refresh_limit" ] || [[ "$refresh_limit" =~ $int_re ]] || die "--refresh-limit takes a whole number of Hz, 0 for the default"
+[ -z "$isolcpus" ] || [[ "$isolcpus" =~ $int_re ]] || die "--isolcpus takes a CPU number, such as 3"
+
+if [ "$(id -u)" -eq 0 ]; then
+  die "run this as the user who owns the checkout, not as root; it calls sudo where it needs to"
+fi
+
+root=$(cd "$(dirname "$0")/../.." && pwd)
+font=$(cd "$(dirname "$font")" && pwd)/$(basename "$font")
+[ -f "$font" ] || die "font not found: $font"
+
+# The flags the service passes to bin/scoreboard, besides the favorite (which goes in NHL_FAVORITE_TEAM).
+args=()
+[ -z "$boards" ] || args+=(--boards "$boards")
+[ -z "$columns" ] || args+=(--columns "$columns")
+[ -z "$dwell" ] || args+=(--dwell "$dwell")
+[ -z "$delay" ] || args+=(--delay "$delay")
+[ -z "$refresh_limit" ] || args+=(--refresh-limit "$refresh_limit")
+
+echo "== Ruby and gems"
+"$root/bin/setup"
+ruby_bin=$(cd "$root" && mise which ruby)
+
+echo "== librgbmatrix"
+if [ ! -f /usr/local/lib/librgbmatrix.so ]; then
+  src="$HOME/rpi-rgb-led-matrix"
+  [ -d "$src" ] || git clone "$LIBRGBMATRIX_REPO" "$src"
+  git -C "$src" checkout --quiet "$LIBRGBMATRIX_COMMIT"
+  make -C "$src"
+  sudo make -C "$src" install
+  sudo ldconfig
+else
+  echo "already installed"
+fi
+
+echo "== Service, settings and log rotation"
+sudo install -d -m 0755 /var/log/nhl-scoreboard
+render() { sed -e "s|@APP_DIR@|$root|g" -e "s|@RUBY@|$ruby_bin|g" -e "s|@FONT@|$font|g" "$1"; }
+render "$root/deploy/nhl-scoreboard.service" | sudo tee /etc/systemd/system/nhl-scoreboard.service >/dev/null
+sudo install -m 0644 "$root/deploy/nhl-scoreboard.logrotate" /etc/logrotate.d/nhl-scoreboard
+{
+  printf 'NHL_FAVORITE_TEAM=%s\n' "$favorite"
+  printf 'NHL_SCOREBOARD_ARGS=%s\n' "$(IFS=' '; echo "${args[*]:-}")"
+} | sudo tee "$ENV_FILE" >/dev/null
+sudo chmod 0644 "$ENV_FILE"
+
+echo "== CPU for the service"
+reboot_needed=""
+if [ -n "$isolcpus" ]; then
+  [ -f "$CMDLINE" ] || die "$CMDLINE not found; add isolcpus=$isolcpus to the kernel command line by hand"
+  sudo install -d -m 0755 "$DROPIN_DIR"
+  printf '[Service]\nCPUAffinity=%s\n' "$isolcpus" | sudo tee "$DROPIN_DIR/cpu.conf" >/dev/null
+  if ! grep -qE "(^| )isolcpus=$isolcpus( |\$)" "$CMDLINE"; then
+    # Replace any isolcpus= already there, so there's one list and it names this CPU.
+    sudo sed -i -E 's/ ?isolcpus=[^ ]*//' "$CMDLINE"
+    sudo sed -i -E "s/\$/ isolcpus=$isolcpus/" "$CMDLINE"
+    reboot_needed=1
+  fi
+else
+  sudo rm -f "$DROPIN_DIR/cpu.conf"
+  echo "No --isolcpus: the service isn't pinned. An isolcpus= already on the kernel command line is left alone; see docs/PI_SERVICE.md to remove it."
+fi
+
+sudo systemctl daemon-reload
+sudo systemctl enable nhl-scoreboard.service
+if [ -n "$reboot_needed" ]; then
+  echo "The kernel command line changed: reboot with 'sudo reboot' to isolate CPU $isolcpus. The service starts on boot."
+else
+  sudo systemctl restart nhl-scoreboard.service
+  echo "Started. Follow it with: sudo journalctl -u nhl-scoreboard -f  (or tail -f /var/log/nhl-scoreboard/scoreboard.log)"
+fi

@@ -2,7 +2,7 @@
 
 Start here after time away. Update this file when status or setup changes.
 
-_Last updated: 2026-11-29 (C1-18)._
+_Last updated: 2026-11-29 (C1-07)._
 
 ## Current status
 
@@ -27,7 +27,9 @@ fixed in #36 (C1-14): the preview logs the dropped client and keeps serving.
 (ADR 0039). Its specs pass offline; checking a real win and loss on the panels is for the maintainer.
 **C1-18** fixes a goal ticker crash on the real panels: `GoalTicker` called a method only the Mac's font
 has. The first `--hardware` replay on the Pi found it.
-Next, in order: **C1-07**.
+**C1-07** (#8) adds the Pi service and `script/pi/provision`: it starts the scoreboard on boot,
+restarts it after a crash, rotates its logs, and takes the favorite, boards, columns, dwell, delay, refresh cap and
+an isolated CPU as settings (ADR 0008). Its specs pass offline; a boot, a network drop and a reboot onto the isolated CPU are for the maintainer on the Pi.
 **C1-09** (#19) adds the replays: `GameRecording` reads a recording, `PlayByPlay` builds one from a finished game's
 play-by-play, `NightReplay` plays several games on one clock, and `bin/replay_night` runs a night through
 the main loop on the fake panels. Its specs pass on synthetic data. The gem is in the Gemfile (ADR 0007), but nothing in C1-09 fetches
@@ -76,7 +78,8 @@ game holds its board (10 by default). `--delay SECONDS` holds the boards back fr
 default), to line them up with a TV broadcast that runs behind; the score, clock and goal ticker move
 together ([ADR 0030](adr/0030-delay-the-boards-in-the-main-loop.md)). The boards default to a full grid of the panels;
 `--boards N --columns N` lays out another grid, such as 7 boards in 4 columns, if it fits the panels. It reads the NHL through `sports_ingest`, which the Pi
-must reach over the network. C1-07 (#8) adds the Pi service that starts it on boot.
+must reach over the network. On the Pi, `script/pi/provision` sets it up as a boot service with these settings; see
+[`PI_SERVICE.md`](PI_SERVICE.md).
 
 ### Fake canvas on the Mac
 
