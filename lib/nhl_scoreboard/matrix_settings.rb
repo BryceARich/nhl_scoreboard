@@ -92,6 +92,9 @@ module NhlScoreboard
       Native::RuntimeOptions.new.tap do |options|
         options[:gpio_slowdown] = gpio_slowdown
         options[:do_gpio_init] = true
+        # -1 turns dropping privileges off. The C library copies only non-zero values, so 0 would keep
+        # its default (drop to `daemon`), and the scoreboard would then lose access to the checkout.
+        options[:drop_privileges] = -1
       end
     end
   end

@@ -55,7 +55,7 @@ RSpec.describe NhlScoreboard::MatrixSettings do
 
     it "keeps daemon mode and privilege dropping off" do
       expect(options[:daemon]).to eq(0)
-      expect(options[:drop_privileges]).to eq(0)
+      expect(options[:drop_privileges]).to eq(-1)
     end
   end
 

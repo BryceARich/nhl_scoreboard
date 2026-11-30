@@ -168,8 +168,9 @@ Panels, wiring, matrix options and the librgbmatrix build are in [`HARDWARE.md`]
 - **macOS system Ruby (2.6) is too old.** If `which ruby` isn't mise's, use `mise exec -- <command>`.
 - **On-board sound conflicts with the matrix.** Put `blacklist snd_bcm2835` in a file under
   `/etc/modprobe.d/`, run `sudo update-initramfs -u`, and reboot.
-- **Run matrix programs as root**; the library drops privileges after it sets up the GPIO, so files
-  opened later must be readable by that user.
+- **Run matrix programs as root.** The library drops privileges to `daemon` after it sets up the GPIO,
+  so files opened later must be readable by that user. The scoreboard turns the drop off
+  (`drop_privileges` is -1 in `MatrixSettings`; 0 would keep the default drop).
 - **Pi 5:** upstream's support statements conflict. Prefer an older model until tested.
 - **GPIO slowdown is a runtime option** in the C API (`RGBLedRuntimeOptions`); rows, chain and
   mapping are in `RGBLedMatrixOptions`.
