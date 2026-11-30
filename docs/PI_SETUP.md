@@ -94,16 +94,18 @@ won't load from the Mac. Forward the port over SSH instead.
 ssh -L 8080:127.0.0.1:8080 pi
 ```
 
-**[Pi]** in that session, for example last night's games:
+**[Pi]** in that session, for example last night's games. The fonts come from the librgbmatrix
+repo; the preview needs only the clone, not the build:
 
 ```bash
+git clone https://github.com/hzeller/rpi-rgb-led-matrix.git ~/rpi-rgb-led-matrix
 bundle exec ruby bin/fetch_night 2026-11-25 ~/nhl-games/2026-11-25
 bin/replay_night ~/rpi-rgb-led-matrix/fonts/5x7.bdf ~/nhl-games/2026-11-25 --panels 2 --columns 1 --pace events --serve 8080
 ```
 
-Then open http://127.0.0.1:8080 on the Mac. The font comes from the librgbmatrix clone
-([HARDWARE](HARDWARE.md#building-librgbmatrix-pi)); game data stays outside the repo
-([GAME_DATA](GAME_DATA.md)).
+Then open http://127.0.0.1:8080 on the Mac. `font file not found` means the clone is missing.
+Building librgbmatrix, for the real panels, is in [HARDWARE](HARDWARE.md#building-librgbmatrix-pi);
+game data stays outside the repo ([GAME_DATA](GAME_DATA.md)).
 
 ## Power
 
