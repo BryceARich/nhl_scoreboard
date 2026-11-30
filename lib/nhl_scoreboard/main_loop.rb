@@ -122,12 +122,15 @@ module NhlScoreboard
     end
 
     # Reads the games and sets when the next read is due. The read is kept for the boards (see
-    # {DelayedGames}), and the newest one sets the polling. A failure keeps the last good games.
+    # {DelayedGames}), and the newest one sets the polling. A failure keeps the last good games. Each
+    # successful read logs how long the source took, since a slow read holds up the boards' rotation.
     #
     # @param now [Numeric] the current time.
     # @return [void]
     def read(now)
+      started = @clock.call
       @games = Array(source.call)
+      @logger.puts format("scoreboard: read took %.2fs", @clock.call - started)
       @reads.record(now, @games)
       @failures = 0
       @next_read_at = now + next_poll_seconds
