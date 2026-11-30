@@ -30,6 +30,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Pi setup guide (C1-17): `docs/PI_SETUP.md` covers flashing Raspberry Pi OS Lite (64-bit) headless
+  with Imager, SSH from a Mac, running `bin/setup` in `tmux`, and reaching a Pi-side `--serve`
+  preview through an SSH tunnel, since the preview server listens on `127.0.0.1` only. It warns that
+  old Raspbian images can't build the project's Ruby. `docs/HARDWARE.md` gains a Power section on
+  the Pi's supply and `vcgencmd get_throttled`. The Pi block moves out of `docs/RESUME.md`. Build
+  order: C1-17.
+
 - Game state `OVER` (C1-13): a finished game whose NHL state code is `OVER` (game 2026020403) now
   reads as final, so it shows `FINAL` on the boards and leaves the live rotation. The `sports_ingest`
   pin moves to `8b5d905` (BryceARich/sports_ingest#122, fixing #121), which maps `OVER` to `:final`;
