@@ -70,7 +70,7 @@ It puts the favorite team's game on the first board while it plays today, and ro
 through the remaining boards, live ones first. The board count comes from the grid:
 
 ```bash
-sudo NHL_FAVORITE_TEAM=COL "$(mise which ruby)" bin/scoreboard ~/rpi-rgb-led-matrix/fonts/5x7.bdf
+sudo NHL_FAVORITE_TEAM=COL "$(mise which bundle)" exec "$(mise which ruby)" bin/scoreboard ~/rpi-rgb-led-matrix/fonts/5x7.bdf
 ```
 
 `--favorite TRI` does the same as `NHL_FAVORITE_TEAM`, and `--dwell SECONDS` sets how long each

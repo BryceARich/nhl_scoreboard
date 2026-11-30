@@ -87,6 +87,7 @@ args=()
 echo "== Ruby and gems"
 "$root/bin/setup"
 ruby_bin=$(cd "$root" && mise which ruby)
+bundle_bin=$(cd "$root" && mise which bundle)
 
 echo "== librgbmatrix"
 if [ ! -f /usr/local/lib/librgbmatrix.so ]; then
@@ -102,7 +103,7 @@ fi
 
 echo "== Service, settings and log rotation"
 sudo install -d -m 0755 /var/log/nhl-scoreboard
-render() { sed -e "s|@APP_DIR@|$root|g" -e "s|@RUBY@|$ruby_bin|g" -e "s|@FONT@|$font|g" "$1"; }
+render() { sed -e "s|@APP_DIR@|$root|g" -e "s|@BUNDLE@|$bundle_bin|g" -e "s|@RUBY@|$ruby_bin|g" -e "s|@FONT@|$font|g" "$1"; }
 render "$root/deploy/nhl-scoreboard.service" | sudo tee /etc/systemd/system/nhl-scoreboard.service >/dev/null
 sudo install -m 0644 "$root/deploy/nhl-scoreboard.logrotate" /etc/logrotate.d/nhl-scoreboard
 {

@@ -25,7 +25,7 @@ RSpec.describe "Pi provisioning" do
     exec_start = directives(unit).find { |line| line.start_with?("ExecStart=") }
 
     # $NHL_SCOREBOARD_ARGS, not ${...}: systemd splits $VAR on spaces, so each flag is an argument.
-    expect(exec_start).to eq("ExecStart=@RUBY@ bin/scoreboard @FONT@ $NHL_SCOREBOARD_ARGS")
+    expect(exec_start).to eq("ExecStart=@BUNDLE@ exec @RUBY@ bin/scoreboard @FONT@ $NHL_SCOREBOARD_ARGS")
     expect(directives(unit)).to include("WorkingDirectory=@APP_DIR@", "EnvironmentFile=/etc/nhl-scoreboard.env")
   end
 

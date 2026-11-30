@@ -14,7 +14,8 @@ WorkingDirectory=@APP_DIR@
 # NHL_FAVORITE_TEAM is read by bin/scoreboard; NHL_SCOREBOARD_ARGS holds its other flags. $VAR (not
 # ${VAR}) splits on spaces, so each flag becomes its own argument.
 EnvironmentFile=/etc/nhl-scoreboard.env
-ExecStart=@RUBY@ bin/scoreboard @FONT@ $NHL_SCOREBOARD_ARGS
+# Through bundle exec: sports_ingest is a git gem, which only loads under Bundler.
+ExecStart=@BUNDLE@ exec @RUBY@ bin/scoreboard @FONT@ $NHL_SCOREBOARD_ARGS
 # A crash or a failed start restarts the service, however often: the main loop already keeps the
 # last games on the panels through network drops (ADR 0007), so this only covers a dead process.
 Restart=always
