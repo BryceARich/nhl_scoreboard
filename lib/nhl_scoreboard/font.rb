@@ -62,6 +62,19 @@ module NhlScoreboard
       Native.baseline_font(pointer)
     end
 
+    # Width of one character, in columns: how far the text moves on after it.
+    #
+    # @param codepoint [Integer] for example `" ".ord`.
+    # @return [Integer, nil] the width, or nil if the font doesn't have the character.
+    # @raise [Error] if the font is closed.
+    # @example
+    #   font.character_width(" ".ord) # => 5
+    def character_width(codepoint)
+      ensure_open!
+      width = Native.character_width_font(pointer, codepoint)
+      width.negative? ? nil : width
+    end
+
     # Frees the font. Calling it again does nothing.
     #
     # @return [nil]

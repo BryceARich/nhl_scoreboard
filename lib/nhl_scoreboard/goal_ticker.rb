@@ -103,7 +103,7 @@ module NhlScoreboard
     # @example
     #   ticker.gap_width # => 4
     def gap_width
-      font.glyph(" ".ord)&.advance || 3
+      font.character_width(" ".ord) || 3
     end
 
     # Draws a goal once, scrolling it from the band's right edge at step 0 to its left. Draws nothing

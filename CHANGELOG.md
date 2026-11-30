@@ -14,6 +14,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Goal ticker on the panels (C1-18): the first goal on the real panels crashed `bin/replay_night
+  --hardware` with `NoMethodError` in `GoalTicker#gap_width`, which asked the font for a glyph, a
+  method only the Mac's `BdfFont` has. Both fonts now answer `character_width(codepoint)`; `Font`
+  reads it from librgbmatrix's `character_width_font`. A parity spec checks the two fonts answer the
+  same methods. Build order: C1-18.
+
 - Preview server survives a dropped connection (C1-14): `PreviewServer#serve` used to end on the
   first client that broke its connection mid-response (`Errno::EPIPE`), which killed the preview
   thread in `bin/fake_panels --serve` and left the page frozen until a restart. It now logs the

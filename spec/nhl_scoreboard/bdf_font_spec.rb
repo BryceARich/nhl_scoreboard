@@ -39,4 +39,13 @@ RSpec.describe NhlScoreboard::BdfFont do
         .to raise_error(NhlScoreboard::Error, /junk\.bdf is not a BDF font/)
     end
   end
+
+  describe "#character_width" do
+    it "is the glyph's advance, or nil for a character the font lacks" do
+      font = described_class.load(path)
+
+      expect(font.character_width("I".ord)).to eq(3)
+      expect(font.character_width(" ".ord)).to be_nil
+    end
+  end
 end
