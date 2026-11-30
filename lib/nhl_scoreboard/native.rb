@@ -61,6 +61,7 @@ module NhlScoreboard
         attach_function :delete_font, [:pointer], :void
         attach_function :height_font, [:pointer], :int
         attach_function :baseline_font, [:pointer], :int
+        attach_function :character_width_font, [:pointer, :uint32], :int
         attach_function :draw_text,
           [:pointer, :pointer, :int, :int, :uint8, :uint8, :uint8, :string, :int], :int
       end

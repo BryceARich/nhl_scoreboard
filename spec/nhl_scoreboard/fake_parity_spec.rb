@@ -22,4 +22,12 @@ RSpec.describe "the fake canvas and matrix" do
         .to eq(signature(NhlScoreboard::Matrix, name)), "#{name} differs"
     end
   end
+
+  # The goal ticker crashed on the panels because it called a method only BdfFont had (C1-18).
+  it "answers every font method layout code uses, with the same parameters on both fonts" do
+    %i[height baseline character_width].each do |name|
+      expect(signature(NhlScoreboard::BdfFont, name))
+        .to eq(signature(NhlScoreboard::Font, name)), "#{name} differs"
+    end
+  end
 end

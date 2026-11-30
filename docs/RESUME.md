@@ -2,7 +2,7 @@
 
 Start here after time away. Update this file when status or setup changes.
 
-_Last updated: 2026-11-29 (C1-17)._
+_Last updated: 2026-11-29 (C1-18)._
 
 ## Current status
 
@@ -25,6 +25,8 @@ its spec uses a synthetic fixture). A finished game shows `FINAL` and leaves the
 fixed in #36 (C1-14): the preview logs the dropped client and keeps serving.
 **C1-15** (#39) keeps the favorite's final game on its board after a win and drops it at once after a loss
 (ADR 0039). Its specs pass offline; checking a real win and loss on the panels is for the maintainer.
+**C1-18** fixes a goal ticker crash on the real panels: `GoalTicker` called a method only the Mac's font
+has. The first `--hardware` replay on the Pi found it.
 Next, in order: **C1-07**.
 **C1-09** (#19) adds the replays: `GameRecording` reads a recording, `PlayByPlay` builds one from a finished game's
 play-by-play, `NightReplay` plays several games on one clock, and `bin/replay_night` runs a night through

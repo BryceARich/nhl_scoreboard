@@ -102,6 +102,17 @@ module NhlScoreboard
       @glyphs[codepoint]
     end
 
+    # Width of one character, in columns: how far the text moves on after it. Matches
+    # {Font#character_width}, so layout code can measure with either font.
+    #
+    # @param codepoint [Integer] for example `" ".ord`.
+    # @return [Integer, nil] the glyph's advance, or nil if the font doesn't have it.
+    # @example
+    #   font.character_width(" ".ord) # => 5
+    def character_width(codepoint)
+      glyph(codepoint)&.advance
+    end
+
     # Stores a finished glyph hash as a {Glyph}, skipping unencoded characters.
     #
     # @api private
