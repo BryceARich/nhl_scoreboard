@@ -13,6 +13,7 @@ Python scoreboard in NHL_Apps (`led_scoreboard.py`).
 | Read | For |
 |---|---|
 | [`docs/RESUME.md`](docs/RESUME.md) | Status, setup, hardware (panels, wiring, librgbmatrix), gotchas. **Start here.** |
+| [`docs/PI_SETUP.md`](docs/PI_SETUP.md) | Setting up a Pi headless and working on it from a Mac over SSH |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | How the pieces fit, and what each issue adds |
 | [`docs/adr/`](docs/adr/README.md) | Decisions and why |
 | [`CLAUDE.md`](CLAUDE.md) | Project rules: code, docs, branches, licensed data |

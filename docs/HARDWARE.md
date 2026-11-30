@@ -29,6 +29,15 @@ Pi header to the first panel's **input** connector, for the library's `regular` 
   a ground shared with the Pi. Don't power them from the Pi's header.
 - The Pi's signals are 3.3 V. Keep cables short; if pixels glitch, add a 5 V level shifter (74HCT245).
 
+## Power
+
+- **The Pi** needs its own supply: for a Pi 3, 5.1 V at 2.5 A over micro-USB, such as the official
+  one, with a short cable. Phone chargers and computer USB ports usually sag under load.
+- **Check for undervoltage** on the Pi with `vcgencmd get_throttled`. `0x0` is healthy. The last
+  digit is now (`0x5` means undervolted and throttled right now); the `5` in `0x50000` means it
+  happened earlier since boot. Either way, change the supply or cable.
+- A USB drive plugged into the Pi draws from the same supply; boot from the microSD card instead.
+
 ## Matrix options
 
 As in `led_scoreboard.py`, which C1-01 carries over:

@@ -2,7 +2,7 @@
 
 Start here after time away. Update this file when status or setup changes.
 
-_Last updated: 2026-11-27 (C1-15)._
+_Last updated: 2026-11-29 (C1-17)._
 
 ## Current status
 
@@ -46,16 +46,10 @@ brew install mise libyaml openssl@3 git
 echo 'eval "$(mise activate zsh)"' >> ~/.zshrc && exec zsh
 ```
 
-On a Pi (64-bit Raspberry Pi OS or Ubuntu):
+On a Pi, follow [`PI_SETUP.md`](PI_SETUP.md): flashing a 64-bit OS headless, SSH from the Mac, the
+install in `tmux`, and viewing a Pi-side preview from the Mac's browser.
 
-```bash
-sudo apt update
-sudo apt install -y curl git build-essential libssl-dev libyaml-dev zlib1g-dev libffi-dev libreadline-dev
-curl https://mise.run | sh
-echo 'eval "$(~/.local/bin/mise activate bash)"' >> ~/.bashrc && exec bash
-```
-
-Then on both (building Ruby on a Pi can take 15+ minutes):
+Then on the Mac:
 
 ```bash
 git clone https://github.com/BryceARich/nhl_scoreboard.git
