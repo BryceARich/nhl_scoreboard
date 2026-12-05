@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "blackout"
+
 module NhlScoreboard
   # Draws one board's scoreboard from one game's state: the two team logos, the period, the clock
   # and the score, at the positions of the old `led_scoreboard.py` (C1-04). A board is 64 columns
@@ -67,7 +69,7 @@ module NhlScoreboard
     # @example
     #   layout.draw(canvas, game, home_logo: home, away_logo: nil, x: 64)
     def draw(canvas, game, home_logo: nil, away_logo: nil, x: 0, y: 0)
-      clear_board(canvas, x, y)
+      Blackout.rect(canvas, x, y, BOARD_WIDTH, BOARD_HEIGHT)
       draw_logo(canvas, x + HOME_LOGO_X, y, home_logo)
       draw_logo(canvas, x + AWAY_LOGO_X, y, away_logo)
       canvas.draw_text(font, x + period_column(game), y + ORDINAL_Y, *TEXT_COLOR, ordinal(game))
@@ -77,17 +79,6 @@ module NhlScoreboard
     end
 
     private
-
-    # Clears one board's area, one pixel at a time, since the canvas can't clear part of itself.
-    #
-    # @param canvas [Canvas, FakeCanvas] the canvas to clear.
-    # @param x [Integer] the board's left column.
-    # @return [void]
-    def clear_board(canvas, x, y)
-      BOARD_HEIGHT.times do |dy|
-        BOARD_WIDTH.times { |dx| canvas.set_pixel(x + dx, y + dy, 0, 0, 0) }
-      end
-    end
 
     # The period text: the period's ordinal in regulation, `OT` or `SO` in extra time, `INT` between
     # periods, `FINAL` at the end, and blank before the game starts.
@@ -134,7 +125,7 @@ module NhlScoreboard
     def period_column(game)
       return TEXT_X unless game.phase == :final || game.phase == :shootout
 
-      (BOARD_WIDTH - text_width(ordinal(game))) / 2
+      centred_column(0, BOARD_WIDTH, ordinal(game))
     end
 
     # The column the clock text starts at. A finished shootout's `SO` is centred in the gap between
@@ -150,7 +141,17 @@ module NhlScoreboard
       # team has which slot (C1-20 swapped them).
       gap_start = [HOME_LOGO_X, AWAY_LOGO_X].min + LOGO_SIZE
       gap_end = [HOME_LOGO_X, AWAY_LOGO_X].max
-      gap_start + (gap_end - gap_start - text_width("SO")) / 2
+      centred_column(gap_start, gap_end, "SO")
+    end
+
+    # The column a text starts at to sit centred between two columns.
+    #
+    # @param from [Integer] the first column of the span.
+    # @param to [Integer] the column the span ends at, exclusive.
+    # @param text [String] the text to centre.
+    # @return [Integer] the column the text's left edge goes at.
+    def centred_column(from, to, text)
+      from + (to - from - text_width(text)) / 2
     end
 
     # The width of some text, as the font advances over it.

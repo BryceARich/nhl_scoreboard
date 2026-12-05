@@ -25,7 +25,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `--boards`/`--columns` and its fit check are `BoardGrid.from_options`, `#fit!` and `#fits?`, used by
   `bin/scoreboard`, `bin/fake_panels` and `bin/replay_night`; the layout, ticker and display wired from
   a font are `GameDisplay.for_font`; `GoalTicker#draw` and `#draw_once` share one paint step; and the
-  colour-channel check is `ColorCheck`, shared by `Canvas` and `FakeCanvas`. The tri-code tables
+  colour-channel check is `ColorCheck`, shared by `Canvas` and `FakeCanvas`; the pixel-by-pixel
+  blackout of a board or a band is `Blackout.rect`; the centring of the `FINAL` and `SO` text
+  is `ScoreboardLayout#centred_column`; and `bin/replay_night`'s two timers share one `stopwatch`. The tri-code tables
   (`TeamLogos`, `TeamNames`, `TeamColors`) and the `sports_ingest` wiring in the two bins stay as they
   are: each changes for its own reason, or must not move into `lib/`. Build order: C1-16.
 

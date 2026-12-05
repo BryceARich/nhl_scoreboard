@@ -56,7 +56,7 @@ and a row's ticker only shows that row's games. Panels and matrix options are in
 | `lib/nhl_scoreboard/play_by_play.rb` | `PlayByPlay` turns one finished game's play-by-play into a state a second, with the clock interpolated between plays ([ADR 0019 (backfill)](adr/0019-backfill-recordings-from-play-by-play.md)) (C1-09) |
 | `assets/logos/` | 34 team logos, 20×20 PPM, made by `script/import_logos` ([ADR 0004](adr/0004-ppm-logos-presized.md)) (C1-03) |
 | `lib/nhl_scoreboard/` | `Matrix`, `Canvas`, `Font`, `MatrixSettings` (C1-01); `native.rb` and `native/` are the only C binding ([ADR 0002](adr/0002-ffi-to-librgbmatrix.md)) |
-| `lib/nhl_scoreboard/` (fake) | `FakeMatrix`, `FakeCanvas`, `BdfFont`, `PngEncoder`, `PreviewServer`, and `ColorCheck` (shared with `Canvas`): pure Ruby, no C ([ADR 0003](adr/0003-pure-ruby-fake-canvas.md)) (C1-02) |
+| `lib/nhl_scoreboard/` (fake) | `FakeMatrix`, `FakeCanvas`, `BdfFont`, `PngEncoder`, `PreviewServer`, and `ColorCheck` and `Blackout` (shared with the real canvas): pure Ruby, no C ([ADR 0003](adr/0003-pure-ruby-fake-canvas.md)) (C1-02) |
 | `.github/` | Issue and PR templates; `workflows/ci.yml` (licensed-data guard, specs and lint) |
 
 App paths are added here by the issues that create them.

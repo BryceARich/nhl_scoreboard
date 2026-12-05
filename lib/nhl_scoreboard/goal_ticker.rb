@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "team_colors"
+require_relative "blackout"
 require_relative "team_names"
 
 module NhlScoreboard
@@ -187,14 +188,8 @@ module NhlScoreboard
     # @param band_top [Integer] the band's first row.
     # @return [void]
     def clear_outside(canvas, x, width, band_top)
-      height.times do |dy|
-        y = band_top + dy
-        canvas.width.times do |col|
-          next if col >= x && col < x + width
-
-          canvas.set_pixel(col, y, 0, 0, 0)
-        end
-      end
+      Blackout.rect(canvas, 0, band_top, x, height)
+      Blackout.rect(canvas, x + width, band_top, canvas.width - (x + width), height)
     end
   end
 end

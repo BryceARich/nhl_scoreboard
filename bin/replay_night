@@ -117,6 +117,12 @@ if options[:from_period]
     abort("#{options[:favorite].upcase} never reaches period #{options[:from_period]} in these games")
 end
 
+# Returns a function giving the seconds on the monotonic clock since it was made, for the loop's clock.
+stopwatch = lambda do
+  started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+  -> { Process.clock_gettime(Process::CLOCK_MONOTONIC) - started }
+end
+
 if options[:hardware]
   # The real panels: one layout, sized to them, with the same loop as the fake panels. Run as root.
   abort "--hardware needs one layout; give one --panels and one --columns" unless layouts.size == 1
@@ -132,8 +138,7 @@ if options[:hardware]
   begin
     NhlScoreboard::Matrix.open(settings) do |matrix|
       display = NhlScoreboard::GameDisplay.for_font(matrix, font, logos, favorite: options[:favorite], grid: grid)
-      started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-      elapsed = -> { Process.clock_gettime(Process::CLOCK_MONOTONIC) - started }
+      elapsed = stopwatch.call
       NhlScoreboard::MainLoop.new(
         source: -> { night.states_at(elapsed.call) },
         display: display,
@@ -186,8 +191,7 @@ else
     loop do
       layouts.each do |panels, columns|
         display, picker = build_layout.call(panels, columns)
-        started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-        real = -> { Process.clock_gettime(Process::CLOCK_MONOTONIC) - started }
+        real = stopwatch.call
         night_time = -> { offset + real.call }
         loop_ = NhlScoreboard::MainLoop.new(
           source: -> { night.states_at(night_time.call) },
