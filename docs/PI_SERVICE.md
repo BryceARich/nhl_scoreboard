@@ -102,7 +102,9 @@ tail -n 50 /var/log/nhl-scoreboard/scoreboard.log
 ```
 
 A network drop doesn't stop the boards: the main loop keeps the last games up while reads fail
-([ADR 0007](adr/0007-main-loop-picker-and-offline-reads.md)). Confirming a boot and a network drop
+([ADR 0007](adr/0007-main-loop-picker-and-offline-reads.md)). Reads run beside the drawing: the log
+shows `read took` for each, `read still running` for one past 30 s, and `read hung` for one stopped
+after 300 s ([ADR 0062](adr/0062-read-the-nhl-on-a-separate-thread.md)). Confirming a boot and a network drop
 on a real Pi is for the maintainer.
 
 ## Stop it
