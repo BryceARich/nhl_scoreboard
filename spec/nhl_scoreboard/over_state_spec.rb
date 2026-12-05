@@ -7,6 +7,13 @@ require_relative "../../lib/nhl_scoreboard"
 
 # Records the text the layout draws, as the scoreboard spec does.
 module OverStateSpec
+  # A font whose every character is 6 columns wide: the layout measures text to centre it.
+  class MeasuredFont
+    def character_width(_codepoint)
+      6
+    end
+  end
+
   class RecordingCanvas
     attr_reader :texts
 
@@ -46,7 +53,7 @@ RSpec.describe "a game in state OVER" do
 
   it "is drawn as FINAL on the boards" do
     canvas = OverStateSpec::RecordingCanvas.new
-    NhlScoreboard::ScoreboardLayout.new(:font).draw(canvas, state)
+    NhlScoreboard::ScoreboardLayout.new(OverStateSpec::MeasuredFont.new).draw(canvas, state)
     expect(canvas.texts).to include("FINAL")
   end
 end

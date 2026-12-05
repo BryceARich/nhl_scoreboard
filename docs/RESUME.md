@@ -2,7 +2,7 @@
 
 Start here after time away. Update this file when status or setup changes.
 
-_Last updated: 2026-12-04 (C1-20)._
+_Last updated: 2026-12-04 (C1-21)._
 
 ## Current status
 
@@ -38,6 +38,7 @@ from the NHL yet: the recorder for live games is still to come. A run on a real 
 redraws ten times a second (ADR 0025). Its specs pass; a run on the panels is for the maintainer.
 **C1-19** (#49) adds a screenshot step to `/work_issue` for UI tickets ([below](#screenshots-for-ui-tickets)).
 **C1-20** (#47) puts the home logo on the right on every board (the slots were swapped). Its specs pass offline; checking the real panels is for the maintainer.
+**C1-21** (#48) centres `FINAL` on a finished game, and a shootout's `SO` (live and finished) on the board. Its specs pass offline; checking it on the panels is for the maintainer.
 CI runs the licensed-data guard and the specs and lint on every pull request and on `main`. Check each issue's
 "Blocked by", which can name `sports_ingest` issues. `script/claude/ready-issues --all` does that
 for you, and `/spawn_unblocked` starts sessions for the ready ones.
@@ -166,7 +167,9 @@ needs librgbmatrix ([ADR 0003](adr/0003-pure-ruby-fake-canvas.md)).
 For a ticket that changes what the boards show, `/work_issue` renders the fake canvas to a PNG
 outside the repo, shows it in the session, and offers another at wrap-up. Other tickets skip this.
 The commands are in [`work_issue.md`](../.claude/commands/work_issue.md). No PNG or recording goes
-into git, an issue or a PR.
+into git, an issue or a PR, even where a ticket asks for a screenshot in the PR description: the
+render is shown in the session only, and the PR says so. The reason is the licensed-data rule and
+the team logos on the boards.
 
 ## Hardware
 
