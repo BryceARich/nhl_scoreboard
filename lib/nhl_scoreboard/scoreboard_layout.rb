@@ -4,7 +4,8 @@ require_relative "blackout"
 
 module NhlScoreboard
   # Draws one board's scoreboard from one game's state: the two team logos, the period, the clock
-  # and the score, at the positions of the old `led_scoreboard.py` (C1-04). A board is 64 columns
+  # and the score, at the positions of the old `led_scoreboard.py` (C1-04). The score reads
+  # `away-home`, each number on the same side as its team's logo (C1-23). A board is 64 columns
   # wide and 24 rows high; the goal ticker has the rows below it (ADR 0006). It draws onto a canvas
   # and doesn't swap; the caller swaps, as the main loop does.
   #
@@ -162,16 +163,16 @@ module NhlScoreboard
       text.each_char.sum { |char| font.character_width(char.ord) || 0 }
     end
 
-    # The score as `home-away`, as the old layout showed it, or blank until both sides have one.
+    # The score as `away-home`, matching the logos' sides (C1-23), or blank until both sides have one.
     #
     # @param game [#home_team, #away_team] the game's state.
-    # @return [String] for example "3-2".
+    # @return [String] for example "2-3" when the away team has 2 and the home team 3.
     def score_text(game)
       home = game.home_team.score
       away = game.away_team.score
       return "" if home.nil? || away.nil?
 
-      "#{home}-#{away}"
+      "#{away}-#{home}"
     end
 
     # Draws a team's logo, or a grey placeholder box in its slot when there is no logo.

@@ -38,7 +38,7 @@ module ScoreboardLayoutSpec
   Side = Struct.new(:score)
   Game = Struct.new(:phase, :period, :period_type, :clock, :home_team, :away_team)
 
-  # A game in progress or finished, with the given state and the score 3-2 by default.
+  # A game in progress or finished, with the given state; the home team has 3 and the away team 2 by default.
   def self.game(period: 1, phase: :regulation, period_type: :regulation, clock: "12:34", home: 3, away: 2)
     Game.new(phase, period, period_type, clock, Side.new(home), Side.new(away))
   end
@@ -77,7 +77,14 @@ RSpec.describe NhlScoreboard::ScoreboardLayout do
   end
 
   it "puts the period, clock and score at the old layout's positions, using the live state" do
-    expect(texts(ScoreboardLayoutSpec.game)).to eq([[24, 6, "1ST"], [19, 13, "12:34"], [24, 20, "3-2"]])
+    expect(texts(ScoreboardLayoutSpec.game)).to eq([[24, 6, "1ST"], [19, 13, "12:34"], [24, 20, "2-3"]])
+  end
+
+  it "draws the score as away-home, like the logos, on live and finished boards" do
+    live = ScoreboardLayoutSpec.game(home: 1, away: 4)
+    final = ScoreboardLayoutSpec.game(period: 3, phase: :final, clock: "00:00", home: 5, away: 0)
+    expect(texts(live).last).to eq([24, 20, "4-1"])
+    expect(texts(final).last).to eq([24, 20, "0-5"])
   end
 
   it "shows the ordinal of each regulation period" do
@@ -99,8 +106,8 @@ RSpec.describe NhlScoreboard::ScoreboardLayout do
     after_overtime = ScoreboardLayoutSpec.game(period: 4, phase: :final, period_type: :overtime, clock: "00:00")
     after_regulation = ScoreboardLayoutSpec.game(period: 3, phase: :final, clock: "00:00")
     # "FINAL" is 5 characters, 30 columns, so it starts 17 columns in to sit centred on the 64-column board.
-    expect(texts(after_overtime)).to eq([[17, 6, "FINAL"], [19, 13, "OT"], [24, 20, "3-2"]])
-    expect(texts(after_regulation)).to eq([[17, 6, "FINAL"], [19, 13, ""], [24, 20, "3-2"]])
+    expect(texts(after_overtime)).to eq([[17, 6, "FINAL"], [19, 13, "OT"], [24, 20, "2-3"]])
+    expect(texts(after_regulation)).to eq([[17, 6, "FINAL"], [19, 13, ""], [24, 20, "2-3"]])
   end
 
   it "centres a finished shootout's SO in the gap between the logos, and leaves OT at the clock slot's left edge" do
