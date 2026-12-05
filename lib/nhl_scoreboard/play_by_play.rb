@@ -12,8 +12,12 @@ module NhlScoreboard
   # payload comes from `/gamecenter/{id}/play-by-play` through `sports_ingest`, and this class only
   # interprets it.
   #
-  # Each team's shots on goal are counted as the game goes: its `shot-on-goal` and `goal` plays so
-  # far, leaving out the shootout, as the NHL counts them (ADR 0054).
+  # Each team's stats are counted as the game goes, leaving out the shootout, as the NHL counts them
+  # (ADRs 0054 and 0060): shots on goal from its `shot-on-goal` and `goal` plays; hits, giveaways and
+  # takeaways from the plays it owns; faceoff share from the faceoffs it won; penalty minutes from the
+  # durations of its penalties; and blocked shots from the other team's `blocked-shot` plays, except
+  # those a teammate blocked. Power plays aren't counted: opportunities can't be read off the plays
+  # simply.
   #
   # Between two plays the clock is interpolated in a straight line, so a stoppage runs down at the
   # same rate as play. A live clock stops at whistles, so a replay drifts from the real clock by the
@@ -44,12 +48,15 @@ module NhlScoreboard
     #   @return [GameState::Goal, nil] the goal this play scored, if any.
     # @!attribute [r] score
     #   @return [Array(Integer, Integer), nil] the home and away scores after a goal.
-    # @!attribute [r] shooter
-    #   @return [String, nil] the tri-code of the team this play counts a shot on goal for, if any.
-    Event = Struct.new(:elapsed, :period, :period_type, :remaining, :final, :goal, :score, :shooter)
+    # @!attribute [r] tally
+    #   @return [Array(String, Symbol, Integer), nil] the team, the counter and the amount this play
+    #     adds to a stat, if any.
+    Event = Struct.new(:elapsed, :period, :period_type, :remaining, :final, :goal, :score, :tally)
 
-    # The play types that count as a shot on goal; a goal is one too.
-    SHOT_PLAYS = %w[shot-on-goal goal].freeze
+    # The play types that add one to a counter for the team that owns them. A goal is a shot on goal
+    # too.
+    COUNTED_PLAYS = {"shot-on-goal" => :shots, "goal" => :shots, "hit" => :hits, "giveaway" => :giveaways,
+                     "takeaway" => :takeaways, "faceoff" => :faceoff_wins}.freeze
 
     # The period types the layout knows, keyed by the NHL's code.
     PERIOD_TYPES = {"REG" => :regulation, "OT" => :overtime, "SO" => :shootout}.freeze
@@ -84,6 +91,7 @@ module NhlScoreboard
       @step = step
       @start = start&.to_f || start_from_payload
       @events = build_events
+      @totals = running_totals
     end
 
     # @return [Array<GameRecording::Snapshot>] one snapshot a second, or one per play with +pace: :events+;
@@ -119,8 +127,8 @@ module NhlScoreboard
         period: event.period,
         period_type: event.period_type,
         clock: clock ? format("%02d:%02d", *clock.divmod(60)) : clock_at(second, event, nxt),
-        home_team: GameState::Team.new(tri_code: home_code, score: scores[0], shots: shots_by(second, home_code)),
-        away_team: GameState::Team.new(tri_code: away_code, score: scores[1], shots: shots_by(second, away_code)),
+        home_team: team_at(event.elapsed, home_code, away_code, scores[0]),
+        away_team: team_at(event.elapsed, away_code, home_code, scores[1]),
         goals: goals_by(second)
       )
     end
@@ -144,11 +152,35 @@ module NhlScoreboard
       @events.select { |event| event.goal && event.elapsed <= second }.map(&:goal)
     end
 
-    # @param second [Integer] seconds from the start of the game.
-    # @param tri_code [String] a team's code.
-    # @return [Integer] the team's shots on goal up to and including that second.
-    def shots_by(second, tri_code)
-      @events.count { |event| event.shooter == tri_code && event.elapsed <= second }
+    # @return [Hash{Integer => Hash}] by a play's second, each counter's total up to and including
+    #   that second, keyed by team code and counter.
+    def running_totals
+      totals = Hash.new(0)
+      @events.each_with_object({}) do |event, by_second|
+        if event.tally
+          code, counter, amount = event.tally
+          totals[[code, counter]] += amount
+        end
+        by_second[event.elapsed] = totals.dup
+      end
+    end
+
+    # @param elapsed [Integer] the second of the latest play.
+    # @param code [String] the team.
+    # @param other [String] its opponent, for the faceoff share.
+    # @param score [Integer] the team's goals.
+    # @return [GameState::Team] the team with its stats so far.
+    def team_at(elapsed, code, other, score)
+      totals = @totals.fetch(elapsed)
+      count = ->(counter) { totals.fetch([code, counter], 0) }
+      won = count.call(:faceoff_wins)
+      taken = won + totals.fetch([other, :faceoff_wins], 0)
+      GameState::Team.new(
+        tri_code: code, score: score, shots: count.call(:shots), hits: count.call(:hits),
+        blocked_shots: count.call(:blocked_shots), faceoff_pct: taken.zero? ? nil : won.fdiv(taken),
+        giveaways: count.call(:giveaways), takeaways: count.call(:takeaways),
+        penalty_minutes: count.call(:penalty_minutes)
+      )
     end
 
     def home_code
@@ -196,7 +228,7 @@ module NhlScoreboard
           offsets.fetch(number) + seconds_for(play.fetch("timeInPeriod")), number, period_type,
           seconds_for(play.fetch("timeRemaining")), play.fetch("typeDescKey") == "game-end"
         )
-        shot_for(play, event)
+        tally_for(play, event)
         goal_for(play, event)
       end
       # Plays come in game order; sorting keeps ties in that order, so the last one at a second wins.
@@ -221,16 +253,29 @@ module NhlScoreboard
       event
     end
 
-    # Notes the team a play counts a shot on goal for: its `shot-on-goal` and `goal` plays outside
-    # the shootout.
+    # Notes what a play adds to a team's stats, outside the shootout. A play with no owning team
+    # adds nothing.
     #
     # @param play [Hash] one play.
     # @param event [Event] the play as an event.
     # @return [void]
-    def shot_for(play, event)
-      return unless SHOT_PLAYS.include?(play.fetch("typeDescKey")) && event.period_type != :shootout
+    def tally_for(play, event)
+      return if event.period_type == :shootout
 
-      event.shooter = owner_code(play.fetch("details"))
+      type = play.fetch("typeDescKey")
+      details = play["details"]
+      return unless details&.key?("eventOwnerTeamId")
+
+      owner = owner_code(details)
+      event.tally =
+        case type
+        when "penalty" then [owner, :penalty_minutes, details["duration"].to_i]
+        when "blocked-shot"
+          # The shooter's team owns the play, so the block is the other team's.
+          [(owner == home_code) ? away_code : home_code, :blocked_shots, 1] unless details["reason"] == "teammate-blocked"
+        else
+          COUNTED_PLAYS[type] && [owner, COUNTED_PLAYS[type], 1]
+        end
     end
 
     # @param details [Hash] a play's details.

@@ -7,6 +7,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Rotating team stats in the bottom band (C1-25): while no goal is ticking, each board's band moves
+  through `SOG`, `HITS`, `BLK`, `FO%`, `GV`, `TK`, `PIM` and `PP`, every 5 seconds (`--stat-seconds`,
+  also on `script/pi/provision`). Each game keeps its own place, so taking turns on a board doesn't
+  limit which stats it shows. A goal takes the band, and the rotation resumes at the next stat.
+  Live games read them through `sports_ingest` (pin moved to `4c9d6de`); `PlayByPlay` counts all but
+  power plays. `GameState` teams gain the fields, and older recordings still load. Decision in ADR
+  0060. Build order: C1-25.
+
 - Code owner approval on `main` (C1-24): `docs/BOT_ACCOUNT.md` describes the ruleset that makes
   @BryceARich's approval and the two CI checks required to merge, with an admin bypass for pull
   requests, and `.github/rulesets/main.json` is the file to import. The maintainer creates it in the

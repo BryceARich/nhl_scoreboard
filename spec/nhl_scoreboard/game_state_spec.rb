@@ -37,6 +37,23 @@ RSpec.describe NhlScoreboard::GameState do
     expect(described_class.from_h(JSON.parse(JSON.generate(state.as_hash)))).to eq(state)
   end
 
+  it "reads each team's other stats and writes them back" do
+    stats = {"hits" => 17, "blocked_shots" => 15, "faceoff_pct" => 0.488889, "giveaways" => 6, "takeaways" => 4,
+             "penalty_minutes" => 8, "power_play" => "1/3"}
+    team = {"tri_code" => "COL", "score" => 3, "shots" => 18}.merge(stats)
+    state = described_class.from_h("phase" => "regulation", "home_team" => team, "away_team" => {"tri_code" => "CHI"})
+    expect(state.home_team.to_h.transform_keys(&:to_s)).to eq(team)
+    expect(state.as_hash["home_team"]).to eq(team)
+    expect(described_class.from_h(state.as_hash)).to eq(state)
+  end
+
+  it "reads a state recorded without any stats, with each unknown" do
+    state = described_class.from_h("phase" => "regulation", "home_team" => {"tri_code" => "COL", "score" => 1, "shots" => 3},
+      "away_team" => {"tri_code" => "CHI", "score" => 0})
+    expect(state.home_team.shots).to eq(3)
+    expect(described_class::TEAM_STATS.map { |stat| state.away_team.public_send(stat) }).to all(be_nil)
+  end
+
   it "reads a state recorded without shots on goal, with the shots unknown" do
     state = described_class.from_h(data)
     expect([state.home_team.shots, state.away_team.shots]).to eq([nil, nil])

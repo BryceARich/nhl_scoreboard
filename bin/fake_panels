@@ -42,7 +42,7 @@ DEMOS = {
 REPLAY = "replay"
 DEMO_NAMES = (DEMOS.keys + ["ticker", REPLAY]).freeze
 
-options = {rows: 32, cols: 32, chain: 4, frame: "hello", favorite: ENV["NHL_FAVORITE_TEAM"], dwell: NhlScoreboard::GamePicker::DEFAULT_DWELL, delay: 0}
+options = {rows: 32, cols: 32, chain: 4, frame: "hello", favorite: ENV["NHL_FAVORITE_TEAM"], dwell: NhlScoreboard::GamePicker::DEFAULT_DWELL, delay: 0, stat_seconds: NhlScoreboard::StatRotation::DEFAULT_SECONDS}
 parser = OptionParser.new do |opts|
   opts.banner = "usage: bin/fake_panels path/to/font.bdf [options]"
   opts.on("--rows N", Integer, "rows per panel (default 32)") { |n| options[:rows] = n }
@@ -59,12 +59,14 @@ parser = OptionParser.new do |opts|
   opts.on("--dwell SECONDS", Float, "with --live, seconds each game holds its board (default #{NhlScoreboard::GamePicker::DEFAULT_DWELL})") { |s| options[:dwell] = s }
   opts.on("--panels N", Integer, "with --live, boards on the panels, each 64 columns wide (default: a full grid of the panels)") { |n| options[:panels] = n }
   opts.on("--columns N", Integer, "with --live, boards per row (default: all on one row); needs --panels") { |n| options[:columns] = n }
+  opts.on("--stat-seconds SECONDS", Float, "seconds each team stat holds the band under the boards (default #{NhlScoreboard::StatRotation::DEFAULT_SECONDS})") { |s| options[:stat_seconds] = s }
   opts.on("--delay SECONDS", Float, "with --live, hold the boards back from the feed, as bin/scoreboard --delay does (default 0)") { |s| options[:delay] = s }
 end
 parser.parse!
 
 font_path = ARGV.fetch(0) { abort parser.banner }
 abort "--delay can't be negative" if options[:delay]&.negative?
+abort "--stat-seconds must be positive" unless options[:stat_seconds].positive?
 
 if options[:demo] && !(options[:serve] && options[:frame] == "scoreboard")
   abort "--demo needs --serve and --frame scoreboard"
@@ -100,9 +102,10 @@ if options[:live]
     abort e.message
   end
   server = NhlScoreboard::PreviewServer.new(port: options[:serve])
-  display = NhlScoreboard::GameDisplay.for_font(matrix, font, NhlScoreboard::LogoLibrary.load, favorite: options[:favorite], grid: grid)
+  display = NhlScoreboard::GameDisplay.for_font(matrix, font, NhlScoreboard::LogoLibrary.load, favorite: options[:favorite], grid: grid, stat_seconds: options[:stat_seconds])
   served = NhlScoreboard::ServedDisplay.new(display: display, server: server, scale: options[:scale] || 7)
-  live_games = NhlScoreboard::LiveGames.new(goals: ->(id) { SportsIngest::NHL.goals(id) }, player: ->(id) { SportsIngest::NHL.player(id) })
+  live_games = NhlScoreboard::LiveGames.new(goals: ->(id) { SportsIngest::NHL.goals(id) }, player: ->(id) { SportsIngest::NHL.player(id) },
+    team_stats: ->(id) { SportsIngest::NHL.team_stats(id) })
   loop_ = NhlScoreboard::MainLoop.new(
     source: NhlScoreboard::DayScores.new(scores: ->(date) { live_games.call(SportsIngest::NHL.scores(date: date)) }),
     display: served,
@@ -129,10 +132,11 @@ if options[:frame] == "scoreboard"
   rescue NhlScoreboard::Error, Errno::ENOENT => e
     abort e.message
   end
-  display = NhlScoreboard::GameDisplay.for_font(matrix, font, NhlScoreboard::LogoLibrary.load, scroll_history: options[:demo] == "ticker")
+  display = NhlScoreboard::GameDisplay.for_font(matrix, font, NhlScoreboard::LogoLibrary.load, scroll_history: options[:demo] == "ticker",
+    stat_seconds: options[:stat_seconds])
   # The boards come from the canvas, so a wider canvas shows more games, one per board.
-  second = state.with(home_team: NhlScoreboard::GameState::Team.new(tri_code: "VGK", score: 2, shots: 21),
-    away_team: NhlScoreboard::GameState::Team.new(tri_code: "CHI", score: 1, shots: 9), clock: "07:45", goals: [])
+  second = state.with(home_team: NhlScoreboard::GameState::Team.new(tri_code: "VGK", score: 2, shots: 21, hits: 14, power_play: "1/2"),
+    away_team: NhlScoreboard::GameState::Team.new(tri_code: "CHI", score: 1, shots: 9, hits: 22, power_play: "0/3"), clock: "07:45", goals: [])
   boards = (matrix.offscreen_canvas.width >= 2 * NhlScoreboard::ScoreboardLayout::BOARD_WIDTH) ? [state, second] : [state]
   others = boards.drop(1)
   canvas = display.show(boards)

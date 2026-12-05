@@ -1,6 +1,6 @@
 # systemd unit for bin/scoreboard (C1-07, ADR 0008). script/pi/provision fills in the @...@
 # placeholders and copies it to /etc/systemd/system; don't edit the installed copy. The settings
-# (favorite, boards, columns, dwell, delay, refresh cap) live in /etc/nhl-scoreboard.env.
+# (favorite, boards, columns, dwell, delay, stat seconds, refresh cap) live in /etc/nhl-scoreboard.env.
 [Unit]
 Description=NHL scoreboard on the LED panels
 Wants=network-online.target

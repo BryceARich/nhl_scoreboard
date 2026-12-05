@@ -28,6 +28,7 @@ Every setting is a `script/pi/provision` flag. The values are kept in `/etc/nhl-
 | Boards | `--boards N` | a full grid of the panels | How many boards to show. |
 | Columns | `--columns N` | all on one row | Boards per row, such as 2 boards per row for a 2×2 grid. |
 | Dwell | `--dwell SECONDS` | 10 | How long each game holds its board in the rotation. |
+| Stat seconds | `--stat-seconds SECONDS` | 5 | How long each team stat holds the band under the boards. |
 | Delay | `--delay SECONDS` | 0 | Holds the boards back from the live feed, to match a TV broadcast that runs behind ([ADR 0030](adr/0030-delay-the-boards-in-the-main-loop.md)). |
 | Refresh cap | `--refresh-limit HZ` | 0 (the library's own) | Caps the panels' refresh rate, as `--led-limit-refresh-rate-hz` does in librgbmatrix. Lower it if the panels flicker or the Pi is busy. |
 | CPU for the service | `--isolcpus CPU` | none | Keeps CPU core `CPU` for the scoreboard, so other work doesn't share it (see below). |

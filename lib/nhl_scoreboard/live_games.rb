@@ -5,11 +5,14 @@ require_relative "game_state"
 module NhlScoreboard
   # Turns the day's live games from `sports_ingest` into {GameState}s the display can draw. The
   # scores (`SportsIngest::NHL::GameScore`) have no goals, and the ticker needs them, so each live or
-  # final game also gets its goals (read through the gem) with the scorer's name. Goals are read only
-  # for games that have started, and each scorer's name is looked up once.
+  # final game also gets its goals (read through the gem) with the scorer's name, and its team stats.
+  # Goals and stats are read only for games that have started, and each scorer's name is looked up
+  # once. A failed stats read doesn't fail the whole read: it is logged, and the game keeps the last
+  # stats read for it (ADR 0060). A final game's stats are read once, since a slow read holds up the
+  # boards. Shots on goal come with the score.
   #
-  # The goal and player reads are passed in, so this class calls no endpoint itself. `bin/scoreboard`
-  # and `bin/fake_panels --live` pass `SportsIngest::NHL.goals` and `SportsIngest::NHL.player`.
+  # The reads are passed in, so this class calls no endpoint itself. `bin/scoreboard` and
+  # `bin/fake_panels --live` pass `SportsIngest::NHL.goals`, `.player` and `.team_stats`.
   #
   # @example
   #   live = NhlScoreboard::LiveGames.new(goals: ->(id) { SportsIngest::NHL.goals(id) },
@@ -22,17 +25,27 @@ module NhlScoreboard
     # @return [#call] reads a player by NHL ID, with +full_name+.
     attr_reader :player
 
+    # @return [#call] reads a game's team stats by its NHL ID.
+    attr_reader :team_stats
+
     # @param goals [#call] given a game ID, returns its goals (see +SportsIngest::NHL.goals+).
     # @param player [#call] given a player ID, returns the player with +full_name+ (see +SportsIngest::NHL.player+).
+    # @param team_stats [#call] given a game ID, returns both sides' stats (see +SportsIngest::NHL.team_stats+),
+    #   or nil for none.
+    # @param logger [IO, #puts] where a failed stats read is reported.
     # @example
     #   NhlScoreboard::LiveGames.new(goals: ->(_id) { [] }, player: ->(_id) { nil })
-    def initialize(goals:, player:)
+    def initialize(goals:, player:, team_stats: ->(_id) {}, logger: $stderr)
       @goals = goals
       @player = player
+      @team_stats = team_stats
+      @logger = logger
       @names = {}
+      @last_stats = {}
+      @settled = Set.new
     end
 
-    # The games as states, in the order given, with each team's shots on goal. Games that haven't started get no goal read.
+    # The games as states, in the order given, with each team's stats. Games that haven't started get no goal or stats read.
     #
     # @param scores [Array<#id, #home_team, #away_team, #home_shots, #away_shots, #phase, #live?, #final?>] the day's games.
     # @return [Array<GameState>] one state per game.
@@ -48,13 +61,44 @@ module NhlScoreboard
     # @param score [#id, #home_team, #away_team, #home_shots, #away_shots, #phase, #live?, #final?] one game.
     # @return [GameState] the game as the display draws it, with its goals.
     def state_for(score)
-      home = GameState::Team.new(tri_code: score.home_team.tri_code, score: score.home_team.score, shots: score.home_shots)
-      away = GameState::Team.new(tri_code: score.away_team.tri_code, score: score.away_team.score, shots: score.away_shots)
+      started = score.live? || score.final?
+      stats = started ? stats_for(score) : nil
+      home = team_for(score.home_team, score.home_shots, stats&.home)
+      away = team_for(score.away_team, score.away_shots, stats&.away)
       GameState.new(
         phase: score.phase, period: score.period, period_type: score.period_type, clock: score.clock,
         home_team: home, away_team: away,
-        goals: (score.live? || score.final?) ? goals_for(score, home, away) : []
+        goals: started ? goals_for(score, home, away) : []
       )
+    end
+
+    # @param team [#tri_code, #score] one side of the score.
+    # @param shots [Integer, nil] its shots on goal, from the score.
+    # @param stats [#hits, nil] its side of the team stats, or nil with none.
+    # @return [GameState::Team]
+    def team_for(team, shots, stats)
+      taken = stats&.faceoffs_taken
+      GameState::Team.new(
+        tri_code: team.tri_code, score: team.score, shots: shots,
+        hits: stats&.hits, blocked_shots: stats&.blocked_shots,
+        faceoff_pct: taken&.positive? ? stats.faceoff_pct : nil,
+        giveaways: stats&.giveaways, takeaways: stats&.takeaways,
+        penalty_minutes: stats&.penalty_minutes, power_play: stats&.power_play&.to_s
+      )
+    end
+
+    # @param score [#id] a game that has started.
+    # @return [#home, #away, nil] its team stats, the last ones read if this read fails, or nil. Once
+    #   a final game's stats have been read, they aren't read again.
+    def stats_for(score)
+      return @last_stats[score.id] if @settled.include?(score.id)
+
+      @last_stats[score.id] = team_stats.call(score.id)
+      @settled << score.id if score.final?
+      @last_stats[score.id]
+    rescue => e
+      @logger.puts "scoreboard: team stats read for game #{score.id} failed (#{e.class}: #{e.message}); keeping the last ones"
+      @last_stats[score.id]
     end
 
     # @param score [#id] the game.

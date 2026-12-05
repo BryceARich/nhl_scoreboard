@@ -35,12 +35,20 @@ bundle exec standardrb # lint
 To line the boards up with a TV broadcast that runs behind the live feed, `bin/scoreboard --delay SECONDS`
 holds them back by that many seconds (see [setup and running](docs/RESUME.md#running-the-app)).
 
-## Watching shots on goal in a replay
+## Team stats under the boards
 
-While no goal is ticking, the band under each row of boards shows each game's shots on goal. A replay
-with `--pace events` steps one play a second by default, so goals arrive faster than the ticker can
-scroll them and the shots barely show. Slow it with `--step 10` (seconds between plays; a full night
-takes about an hour):
+While no goal is ticking, the band under each row of boards shows one team stat per game, away on the
+left and home on the right: `SOG`, `HITS`, `BLK`, `FO%`, `GV`, `TK`, `PIM` and `PP`
+(goals/opportunities). Each game moves to its next stat every 5 seconds while it's shown, and keeps its
+place while another game has its board, so neighbouring boards can show different stats; `--stat-seconds SECONDS` changes that on
+`bin/scoreboard`, `bin/replay_night`, `bin/fake_panels` and `script/pi/provision`. A goal takes the
+band, and the games in that row resume at their next stat once the scorer has scrolled off. A stat a game
+doesn't have is skipped; replays from play-by-play have no `PP`
+([ADR 0060](docs/adr/0060-rotate-team-stats-in-the-idle-band.md)).
+
+A replay with `--pace events` steps one play a second by default, so goals arrive faster than the
+ticker can scroll them and the stats barely show. Slow it with `--step 10` (seconds between plays; a
+full night takes about an hour):
 
 ```bash
 script/claude/run bin/replay_night ~/rpi-rgb-led-matrix/fonts/5x7.bdf ~/nhl-games/2026-11-25 --panels 4 --columns 2 --pace events --step 10 --serve 8080
