@@ -19,10 +19,10 @@ module NhlScoreboard
     BOARD_WIDTH = 64
     # @return [Integer] the height of one board's scoreboard, in rows; the ticker band starts below.
     BOARD_HEIGHT = 24
-    # @return [Integer] the column of the home logo's left edge, from the board's left edge.
-    HOME_LOGO_X = 0
-    # @return [Integer] the column of the away logo's left edge, from the board's left edge.
-    AWAY_LOGO_X = 44
+    # @return [Integer] the column of the home logo's left edge, from the board's left edge (the right slot).
+    HOME_LOGO_X = 44
+    # @return [Integer] the column of the away logo's left edge, from the board's left edge (the left slot).
+    AWAY_LOGO_X = 0
     # @return [Integer] the row of both logos' top edge.
     LOGO_Y = 2
     # @return [Integer] the logo box's width and height.
@@ -59,8 +59,8 @@ module NhlScoreboard
     #
     # @param canvas [Canvas, FakeCanvas] the canvas to draw on.
     # @param game [#phase, #period, #period_type, #clock, #home_team, #away_team] the game's state.
-    # @param home_logo [PpmImage, nil] the home team's logo, drawn in the left slot.
-    # @param away_logo [PpmImage, nil] the away team's logo, drawn in the right slot.
+    # @param home_logo [PpmImage, nil] the home team's logo, drawn in the right slot.
+    # @param away_logo [PpmImage, nil] the away team's logo, drawn in the left slot.
     # @param x [Integer] the board's left column on the canvas; 0 for the first board.
     # @param y [Integer] the board's top row on the canvas; 0 for the first row of boards.
     # @return [nil]

@@ -100,12 +100,12 @@ RSpec.describe NhlScoreboard::ScoreboardLayout do
     expect(texts(game)).to eq([[24, 6, ""], [19, 13, ""], [24, 20, ""]])
   end
 
-  it "draws the home logo on the left and the away logo on the right, 20×20 at row 2" do
+  it "draws the home logo on the right and the away logo on the left, 20×20 at row 2" do
     home = NhlScoreboard::PpmImage.new(20, 20, "\xFF\x00\x00".b * 400)
     away = NhlScoreboard::PpmImage.new(20, 20, "\x00\x00\xFF".b * 400)
     pixels = paint(ScoreboardLayoutSpec.game, home_logo: home, away_logo: away).pixels
-    expect(pixels).to include([0, 2, 255, 0, 0], [19, 21, 255, 0, 0])
-    expect(pixels).to include([44, 2, 0, 0, 255], [63, 21, 0, 0, 255])
+    expect(pixels).to include([44, 2, 255, 0, 0], [63, 21, 255, 0, 0])
+    expect(pixels).to include([0, 2, 0, 0, 255], [19, 21, 0, 0, 255])
   end
 
   it "draws a grey placeholder box in a slot with no logo" do

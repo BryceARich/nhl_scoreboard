@@ -21,6 +21,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Home logo on the right (C1-20): `ScoreboardLayout` drew the home team's logo on the left and the
+  away team's on the right, so every board read backwards. The slots are swapped on every board
+  (score, names and goal ticker are unchanged). Build order: C1-20.
+
 - Goal ticker on the panels (C1-18): the first goal on the real panels crashed `bin/replay_night
   --hardware` with `NoMethodError` in `GoalTicker#gap_width`, which asked the font for a glyph, a
   method only the Mac's `BdfFont` has. Both fonts now answer `character_width(codepoint)`; `Font`
