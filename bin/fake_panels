@@ -95,18 +95,12 @@ if options[:live]
 
   blank = matrix.offscreen_canvas
   grid = begin
-    if options[:panels]
-      NhlScoreboard::BoardGrid.new(boards: options[:panels], columns: options[:columns] || options[:panels])
-    else
-      NhlScoreboard::BoardGrid.for_canvas(width: blank.width, height: blank.height)
-    end
+    NhlScoreboard::BoardGrid.from_options(canvas_width: blank.width, canvas_height: blank.height, boards: options[:panels], columns: options[:columns])
   rescue ArgumentError => e
     abort e.message
   end
-  abort "a #{grid.width}x#{grid.height} grid doesn't fit the #{blank.width}x#{blank.height} panels" unless grid.width <= blank.width && grid.height <= blank.height
   server = NhlScoreboard::PreviewServer.new(port: options[:serve])
-  display = NhlScoreboard::GameDisplay.new(matrix, NhlScoreboard::ScoreboardLayout.new(font), NhlScoreboard::LogoLibrary.load,
-    ticker: NhlScoreboard::GoalTicker.new(font, favorite: options[:favorite]), grid: grid)
+  display = NhlScoreboard::GameDisplay.for_font(matrix, font, NhlScoreboard::LogoLibrary.load, favorite: options[:favorite], grid: grid)
   served = NhlScoreboard::ServedDisplay.new(display: display, server: server, scale: options[:scale] || 7)
   live_games = NhlScoreboard::LiveGames.new(goals: ->(id) { SportsIngest::NHL.goals(id) }, player: ->(id) { SportsIngest::NHL.player(id) })
   loop_ = NhlScoreboard::MainLoop.new(
@@ -135,9 +129,7 @@ if options[:frame] == "scoreboard"
   rescue NhlScoreboard::Error, Errno::ENOENT => e
     abort e.message
   end
-  ticker = NhlScoreboard::GoalTicker.new(font)
-  display = NhlScoreboard::GameDisplay.new(matrix, NhlScoreboard::ScoreboardLayout.new(font), NhlScoreboard::LogoLibrary.load, ticker: ticker,
-    scroll_history: options[:demo] == "ticker")
+  display = NhlScoreboard::GameDisplay.for_font(matrix, font, NhlScoreboard::LogoLibrary.load, scroll_history: options[:demo] == "ticker")
   # The boards come from the canvas, so a wider canvas shows more games, one per board.
   second = state.with(home_team: NhlScoreboard::GameState::Team.new(tri_code: "VGK", score: 2),
     away_team: NhlScoreboard::GameState::Team.new(tri_code: "CHI", score: 1), clock: "07:45", goals: [])

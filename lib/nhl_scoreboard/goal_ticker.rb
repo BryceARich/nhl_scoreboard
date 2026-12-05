@@ -62,12 +62,8 @@ module NhlScoreboard
     def draw(canvas, goal, step: 0, x: 0, top: @top, width: canvas.width)
       return nil unless goal
 
-      text = text_for(goal)
-      cycle = text_width(canvas, text, top) + width
-      enter = x + width - (step % cycle)
-      canvas.draw_text(font, enter, baseline(top), *TeamColors.rgb_for(goal.tri_code), text)
-      clear_outside(canvas, x, width, top)
-      nil
+      enter = x + width - (step % span(canvas, goal, top: top, width: width))
+      paint(canvas, goal, enter, x: x, top: top, width: width)
     end
 
     # The number of steps a goal takes to scroll once across its band and out at the left edge: the
@@ -122,9 +118,7 @@ module NhlScoreboard
     def draw_once(canvas, goal, step:, x: 0, top: @top, width: canvas.width)
       return nil unless goal && step >= 0 && step < span(canvas, goal, top: top, width: width)
 
-      canvas.draw_text(font, x + width - step, baseline(top), *TeamColors.rgb_for(goal.tri_code), text_for(goal))
-      clear_outside(canvas, x, width, top)
-      nil
+      paint(canvas, goal, x + width - step, x: x, top: top, width: width)
     end
 
     # The text the ticker scrolls for one goal: the team and scorer, when, and in which period. A goal
@@ -145,6 +139,22 @@ module NhlScoreboard
 
     # @param goal [#tri_code] the goal.
     # @return [Boolean] true when the favorite team scored it.
+    # Draws a goal's text with its left edge at +column+, in the scoring team's colour, then blacks out
+    # the band's rows outside its columns.
+    #
+    # @param canvas [Canvas, FakeCanvas] the canvas.
+    # @param goal [GameState::Goal] the goal.
+    # @param column [Integer] the column the text starts at; it may be past the band's edges.
+    # @param x [Integer] the band's left column.
+    # @param top [Integer] the band's top row.
+    # @param width [Integer] the band's width in columns.
+    # @return [nil]
+    def paint(canvas, goal, column, x:, top:, width:)
+      canvas.draw_text(font, column, baseline(top), *TeamColors.rgb_for(goal.tri_code), text_for(goal))
+      clear_outside(canvas, x, width, top)
+      nil
+    end
+
     def favorite_goal?(goal)
       !favorite.nil? && goal.tri_code.to_s.upcase == favorite
     end

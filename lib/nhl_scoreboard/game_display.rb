@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "board_grid"
+require_relative "goal_ticker"
 require_relative "scoreboard_layout"
 require_relative "team_logos"
 
@@ -46,6 +47,8 @@ module NhlScoreboard
     # @param scroll_history [Boolean] true to scroll a game's goals from before it first appeared,
     #   too; for a demo, where the goals are all history.
     # @return [GameDisplay]
+    # @example
+    #   NhlScoreboard::GameDisplay.new(matrix, layout, logos, ticker: ticker, grid: grid)
     def initialize(matrix, layout, logos, ticker: nil, grid: nil, scroll_history: false)
       @matrix = matrix
       @layout = layout
@@ -57,6 +60,24 @@ module NhlScoreboard
       @queued_goals = Set.new
       @queues = Hash.new { |hash, row| hash[row] = [] }
       @row_free_at = {}
+    end
+
+    # A display built the way every command builds one: the boards laid out with +font+, and a goal
+    # ticker in the same font, in +favorite+'s colours for its goals. Use it rather than wiring the
+    # layout, ticker and display by hand, so they can't drift apart.
+    #
+    # @param matrix [Matrix, FakeMatrix] the matrix to draw on.
+    # @param font [Font, BdfFont] the font for the boards and the ticker; either kind works.
+    # @param logos [Hash{String => PpmImage}] the logos by name, from {LogoLibrary.load}.
+    # @param favorite [String, nil] the favorite team's code, whose goals read as a shout; nil for none.
+    # @param grid [BoardGrid, nil] the board grid; nil lays the games out side by side.
+    # @param scroll_history [Boolean] as for {#initialize}.
+    # @return [GameDisplay] the display, ready to {#show} games.
+    # @example
+    #   display = NhlScoreboard::GameDisplay.for_font(matrix, font, logos, favorite: "COL", grid: grid)
+    def self.for_font(matrix, font, logos, favorite: nil, grid: nil, scroll_history: false)
+      new(matrix, ScoreboardLayout.new(font), logos, ticker: GoalTicker.new(font, favorite: favorite),
+        grid: grid, scroll_history: scroll_history)
     end
 
     # Draws the games on the offscreen canvas, each on its board, queues any goals scored since the
@@ -155,9 +176,7 @@ module NhlScoreboard
     def check_fit!(layout_grid, states, canvas)
       raise ArgumentError, "#{states.size} games don't fit #{layout_grid.boards} boards" if states.size > layout_grid.boards
 
-      return if layout_grid.width <= canvas.width && layout_grid.height <= canvas.height
-
-      raise ArgumentError, "a #{layout_grid.width}x#{layout_grid.height} grid doesn't fit the #{canvas.width}x#{canvas.height} panels"
+      layout_grid.fit!(width: canvas.width, height: canvas.height)
     end
 
     # The logo for a team, or nil for a team with no logo, which the layout draws as a placeholder.

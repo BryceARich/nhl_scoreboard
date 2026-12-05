@@ -2,6 +2,7 @@
 
 require_relative "error"
 require_relative "png_encoder"
+require_relative "color_check"
 
 module NhlScoreboard
   # A canvas kept in memory, with the same methods as {Canvas}, for the Mac. Layout code draws on
@@ -53,7 +54,7 @@ module NhlScoreboard
     # @example
     #   canvas.set_pixel(10, 4, 255, 0, 0)
     def set_pixel(x, y, r, g, b)
-      check_color!(r, g, b)
+      ColorCheck.check!(r, g, b)
       put(x, y, pack(r, g, b))
       nil
     end
@@ -68,7 +69,7 @@ module NhlScoreboard
     # @example
     #   canvas.fill(0, 0, 0)
     def fill(r, g, b)
-      check_color!(r, g, b)
+      ColorCheck.check!(r, g, b)
       @pixels.fill(pack(r, g, b))
       nil
     end
@@ -98,7 +99,7 @@ module NhlScoreboard
     # @example
     #   canvas.draw_text(font, 0, 20, 255, 255, 255, "NHL")
     def draw_text(font, x, y, r, g, b, text, kerning_offset: 0)
-      check_color!(r, g, b)
+      ColorCheck.check!(r, g, b)
       color = pack(r, g, b)
       cursor = x
       text.each_char do |char|
@@ -214,12 +215,6 @@ module NhlScoreboard
 
     def pack(r, g, b)
       (r << 16) | (g << 8) | b
-    end
-
-    def check_color!(*channels)
-      channels.each do |channel|
-        raise Error, "color channel must be 0..255, got #{channel}" unless (0..255).cover?(channel)
-      end
     end
   end
 end

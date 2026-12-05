@@ -4,6 +4,7 @@ require "ffi"
 
 require_relative "error"
 require_relative "native"
+require_relative "color_check"
 
 module NhlScoreboard
   # A drawing surface owned by a Matrix. The matrix owns the memory, so a Canvas is only valid
@@ -56,7 +57,7 @@ module NhlScoreboard
     # @example
     #   canvas.set_pixel(10, 4, 255, 0, 0)
     def set_pixel(x, y, r, g, b)
-      check_color!(r, g, b)
+      ColorCheck.check!(r, g, b)
       Native.led_canvas_set_pixel(pointer, x, y, r, g, b)
       nil
     end
@@ -71,7 +72,7 @@ module NhlScoreboard
     # @example
     #   canvas.fill(0, 0, 0)
     def fill(r, g, b)
-      check_color!(r, g, b)
+      ColorCheck.check!(r, g, b)
       Native.led_canvas_fill(pointer, r, g, b)
       nil
     end
@@ -101,7 +102,7 @@ module NhlScoreboard
     # @example
     #   canvas.draw_text(font, 0, 20, 255, 255, 255, "hello")
     def draw_text(font, x, y, r, g, b, text, kerning_offset: 0)
-      check_color!(r, g, b)
+      ColorCheck.check!(r, g, b)
       Native.draw_text(pointer, font.pointer, x, y, r, g, b, text, kerning_offset)
     end
 
@@ -112,12 +113,6 @@ module NhlScoreboard
       height_pointer = FFI::MemoryPointer.new(:int)
       Native.led_canvas_get_size(pointer, width_pointer, height_pointer)
       [width_pointer.read_int, height_pointer.read_int]
-    end
-
-    def check_color!(*channels)
-      channels.each do |channel|
-        raise Error, "color channel must be 0..255, got #{channel}" unless (0..255).cover?(channel)
-      end
     end
   end
 end

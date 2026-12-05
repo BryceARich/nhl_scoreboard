@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "zlib"
 require_relative "../../lib/nhl_scoreboard"
 
 # Fakes for the served display: a server that records published frames, and a display that records draws.
@@ -13,6 +14,20 @@ module ServedFakes
 
     def publish(canvas, scale: 7)
       @published << [canvas, scale]
+    end
+  end
+
+  # A server whose first few publishes fail to encode, as a frame can on a thread under load.
+  class FlakyServer < RecordingServer
+    def initialize(failures)
+      super()
+      @failures = failures
+    end
+
+    def publish(canvas, scale: 7)
+      raise Zlib::DataError, "bad frame" if @failures.positive? && (@failures -= 1) >= 0
+
+      super
     end
   end
 
@@ -51,5 +66,19 @@ RSpec.describe NhlScoreboard::ServedDisplay do
   it "defaults the scale to 7 pixels per LED" do
     described_class.new(display: display, server: server).show(["x"])
     expect(server.published.last.last).to eq(7)
+  end
+
+  it "retries a frame that fails to encode once, then publishes it" do
+    flaky = ServedFakes::FlakyServer.new(1)
+    described_class.new(display: display, server: flaky, scale: 5).show(%w[a])
+    expect(flaky.published).to eq([["canvas for 1 boards", 5]])
+  end
+
+  it "skips a frame that fails to encode twice, and keeps serving" do
+    flaky = ServedFakes::FlakyServer.new(2)
+    served_twice = described_class.new(display: display, server: flaky, scale: 5)
+    expect { served_twice.show(%w[a]) }.to output(/frame skipped/).to_stderr
+    served_twice.show(%w[a b])
+    expect(flaky.published).to eq([["canvas for 2 boards", 5]])
   end
 end
