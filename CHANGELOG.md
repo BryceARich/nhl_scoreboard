@@ -5,6 +5,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- The boards keep drawing while the NHL is read (C1-26): reads run on their own thread, one at a
+  time, so the goal ticker, the stat rotation and each board's dwell carry on, showing the last
+  finished read. A read still running after 30 s is logged, and one past 300 s is stopped and
+  retried. Fixes the short board holds in #46. Decision in ADR 0062. Build order: C1-26.
+
 ### Added
 
 - Rotating team stats in the bottom band (C1-25): while no goal is ticking, each board's band moves

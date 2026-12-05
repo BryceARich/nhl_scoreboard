@@ -9,7 +9,7 @@ module NhlScoreboard
   # Goals and stats are read only for games that have started, and each scorer's name is looked up
   # once. A failed stats read doesn't fail the whole read: it is logged, and the game keeps the last
   # stats read for it (ADR 0060). A final game's stats are read once, since a slow read holds up the
-  # boards. Shots on goal come with the score.
+  # newer scores. Shots on goal come with the score.
   #
   # The reads are passed in, so this class calls no endpoint itself. `bin/scoreboard` and
   # `bin/fake_panels --live` pass `SportsIngest::NHL.goals`, `.player` and `.team_stats`.

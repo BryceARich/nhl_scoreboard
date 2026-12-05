@@ -87,7 +87,8 @@ RSpec.describe NhlScoreboard::NightReplay do
       nil
     end
     loop = NhlScoreboard::MainLoop.new(source: -> { night.states_at(now) }, display: display, picker: picker,
-      poll_interval: ->(_game) { 1 }, clock: -> { now }, logger: StringIO.new)
+      poll_interval: ->(_game) { 1 }, clock: -> { now }, logger: StringIO.new,
+      spawner: ->(&work) { Thread.new(&work).tap(&:join) }) # waits for each read, so the draws don't depend on timing
     # The loop wakes every SCROLL_SECONDS; time comes from a tick count, so the clock never drifts.
     (0..(seconds / NhlScoreboard::MainLoop::SCROLL_SECONDS).round).each do |i|
       now = i * NhlScoreboard::MainLoop::SCROLL_SECONDS

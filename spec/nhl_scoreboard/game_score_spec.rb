@@ -50,7 +50,8 @@ RSpec.describe "a real SportsIngest::NHL::GameScore", if: defined?(SportsIngest:
       display: shown_display,
       picker: NhlScoreboard::GamePicker.new(favorite: "COL", dwell: 10),
       poll_interval: ->(game) { SportsIngest::NHL::PollInterval.for(game) },
-      logger: StringIO.new
+      logger: StringIO.new,
+      spawner: ->(&work) { Thread.new(&work).tap(&:join) } # waits for the read, so one tick shows it
     )
     expect(loop_.tick(0)).to eq(NhlScoreboard::MainLoop::SCROLL_SECONDS)
     expect(shown).to eq([[live]])
