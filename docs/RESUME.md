@@ -2,7 +2,7 @@
 
 Start here after time away. Update this file when status or setup changes.
 
-_Last updated: 2026-12-04 (C1-23)._
+_Last updated: 2026-12-04 (C1-23, C1-24)._
 
 ## Current status
 
@@ -44,6 +44,9 @@ Its specs pass offline; checking it during a live game on the panels is for the 
 slow it down ([README](../README.md#watching-shots-on-goal-in-a-replay)).
 **C1-23** (#56) draws the score as `away-home`, matching the logos and shots. Its specs pass offline;
 checking it on the panels is for the maintainer.
+**C1-24** (#57) documents the ruleset that requires @BryceARich's code owner approval and both CI checks
+to merge into `main` (ADR 0057). The maintainer creates it in the repo settings
+([BOT_ACCOUNT](BOT_ACCOUNT.md#the-ruleset-on-main)).
 CI runs the licensed-data guard and the specs and lint on every pull request and on `main`. Check each issue's
 "Blocked by", which can name `sports_ingest` issues. `script/claude/ready-issues --all` does that
 for you, and `/spawn_unblocked` starts sessions for the ready ones.
