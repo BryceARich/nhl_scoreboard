@@ -17,7 +17,7 @@ Python scoreboard in NHL_Apps (`led_scoreboard.py`).
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | How the pieces fit, and what each issue adds |
 | [`docs/adr/`](docs/adr/README.md) | Decisions and why |
 | [`CLAUDE.md`](CLAUDE.md) | Project rules: code, docs, branches, licensed data |
-| [`docs/BOT_ACCOUNT.md`](docs/BOT_ACCOUNT.md) | Setting up the account Claude contributes as |
+| [`docs/BOT_ACCOUNT.md`](docs/BOT_ACCOUNT.md) | Setting up the account Claude contributes as, and the ruleset on `main` |
 | [`CHANGELOG.md`](CHANGELOG.md) | What changed |
 | [`docs/WORKTREES.md`](docs/WORKTREES.md) | Finding a ticket's branch and worktree |
 | [`docs/GAME_DATA.md`](docs/GAME_DATA.md) | Where game data lives, and fetching it |

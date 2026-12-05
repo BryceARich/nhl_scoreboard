@@ -7,6 +7,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Code owner approval on `main` (C1-24): `docs/BOT_ACCOUNT.md` describes the ruleset that makes
+  @BryceARich's approval and the two CI checks required to merge, with an admin bypass for pull
+  requests, and `.github/rulesets/main.json` is the file to import. The maintainer creates it in the
+  repo settings. Decision in ADR 0057. Build order: C1-24.
+
 - Shots on goal in the bottom band (C1-22): while no goal is ticking in a row, the band under each
   board shows the away team's shots on the left, `SOG`, and the home team's on the right. A goal takes
   the band as before. It is empty before a game, in a shootout, and for recordings without shots.
