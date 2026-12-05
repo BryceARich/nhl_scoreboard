@@ -117,6 +117,62 @@ RSpec.describe NhlScoreboard::PlayByPlay do
       end
     end
 
+    describe "team stats" do
+      # A synthetic play owned by a team, at a time in the first period unless given.
+      def play(type, team, time:, remaining:, period: 1, period_type: "REG", **details)
+        {"typeDescKey" => type, "periodDescriptor" => {"number" => period, "periodType" => period_type},
+         "timeInPeriod" => time, "timeRemaining" => remaining,
+         "details" => {"eventOwnerTeamId" => team}.merge(details.transform_keys(&:to_s))}
+      end
+
+      let(:extra) do
+        [
+          play("hit", 1, time: "01:00", remaining: "19:00"),
+          play("faceoff", 1, time: "01:00", remaining: "19:00"),
+          play("faceoff", 2, time: "03:00", remaining: "17:00"),
+          play("faceoff", 2, time: "03:00", remaining: "17:00"),
+          play("giveaway", 2, time: "03:00", remaining: "17:00"),
+          play("takeaway", 1, time: "04:00", remaining: "16:00"),
+          play("penalty", 2, time: "04:00", remaining: "16:00", duration: 2),
+          play("penalty", 2, time: "04:00", remaining: "16:00", duration: 5),
+          play("blocked-shot", 2, time: "04:00", remaining: "16:00", reason: "blocked"),
+          play("blocked-shot", 2, time: "04:00", remaining: "16:00", reason: "teammate-blocked")
+        ]
+      end
+      let(:counted) { described_class.snapshots(payload.merge("plays" => payload["plays"] + extra)).map(&:state) }
+
+      def stats(team)
+        [team.hits, team.blocked_shots, team.giveaways, team.takeaways, team.penalty_minutes]
+      end
+
+      it "starts at zero, with no faceoff share before a faceoff is won" do
+        first = counted.first
+        expect(stats(first.home_team)).to eq([0, 0, 0, 0, 0])
+        expect(first.home_team.faceoff_pct).to be_nil
+      end
+
+      it "keeps running totals, giving a block to the team that didn't shoot and none for a teammate's" do
+        expect(stats(counted[60].home_team)).to eq([1, 0, 0, 0, 0])
+        expect(counted[60].home_team.faceoff_pct).to eq(1.0)
+        expect(stats(counted.last.home_team)).to eq([1, 1, 0, 1, 0])
+        expect(stats(counted.last.away_team)).to eq([0, 0, 1, 0, 7])
+        expect(counted.last.home_team.faceoff_pct).to be_within(0.001).of(1.0 / 3)
+        expect(counted.last.away_team.faceoff_pct).to be_within(0.001).of(2.0 / 3)
+      end
+
+      it "counts the same totals one play at a time" do
+        by_play = described_class.snapshots(payload.merge("plays" => payload["plays"] + extra), pace: :events)
+        expect(by_play.last.state.away_team).to eq(counted.last.away_team)
+      end
+
+      it "leaves the shootout out, and gives no power play" do
+        shootout = [play("hit", 1, time: "00:00", remaining: "00:00", period: 5, period_type: "SO")]
+        last = described_class.snapshots(payload.merge("plays" => payload["plays"] + shootout)).last.state
+        expect(last.home_team.hits).to eq(0)
+        expect(last.home_team.power_play).to be_nil
+      end
+    end
+
     it "gives a recording that replays with the same states" do
       replayed = NhlScoreboard::GameSequence.replay(snapshots).first(3)
       expect(replayed).to eq(states.first(3))

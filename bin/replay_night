@@ -43,7 +43,7 @@ def parse_list(text, name)
   end
 end
 
-options = {panels: [2], favorite: ENV["NHL_FAVORITE_TEAM"], dwell: NhlScoreboard::GamePicker::DEFAULT_DWELL, delay: 0}
+options = {panels: [2], favorite: ENV["NHL_FAVORITE_TEAM"], dwell: NhlScoreboard::GamePicker::DEFAULT_DWELL, delay: 0, stat_seconds: NhlScoreboard::StatRotation::DEFAULT_SECONDS}
 parser = OptionParser.new do |opts|
   opts.banner = "usage: bin/replay_night path/to/font.bdf RECORDINGS_DIR [options]"
   opts.on("--panels LIST", "boards on the panels, such as 2 or 2,4,6 (default 2)") { |s| options[:panels] = s }
@@ -52,6 +52,7 @@ parser = OptionParser.new do |opts|
   opts.on("--step SECONDS", Float, "with --pace events, the seconds between plays (default 1)") { |s| options[:step] = s }
   opts.on("--favorite TRI", "favorite team's code, such as COL; its game takes the first board while it plays (default $NHL_FAVORITE_TEAM)") { |tri| options[:favorite] = tri }
   opts.on("--dwell SECONDS", Float, "seconds each game holds its board in the rotation (default #{NhlScoreboard::GamePicker::DEFAULT_DWELL})") { |s| options[:dwell] = s }
+  opts.on("--stat-seconds SECONDS", Float, "seconds each team stat holds the band under the boards (default #{NhlScoreboard::StatRotation::DEFAULT_SECONDS})") { |s| options[:stat_seconds] = s }
   opts.on("--delay SECONDS", Float, "hold the boards back this many seconds, as bin/scoreboard --delay does (default 0)") { |s| options[:delay] = s }
   opts.on("--serve PORT", Integer, "play the layouts in a browser at real speed, at http://127.0.0.1:PORT until Ctrl-C") { |port| options[:serve] = port }
   opts.on("--hold SECONDS", Float, "with --serve, seconds each layout plays before the next (default: the whole night)") { |s| options[:hold] = s }
@@ -65,6 +66,7 @@ parser.parse!
 
 font_path, directory = ARGV.fetch(0) { abort parser.banner }, ARGV.fetch(1) { abort parser.banner }
 abort "--delay can't be negative" if options[:delay].negative?
+abort "--stat-seconds must be positive" unless options[:stat_seconds].positive?
 abort "give --serve PORT, --png FILE or --hardware" unless options[:serve] || options[:png] || options[:hardware]
 abort "--hardware plays on the real panels; don't combine it with --serve or --png" if options[:hardware] && (options[:serve] || options[:png])
 abort "--at needs --png" if options[:at] && !options[:png]
@@ -137,7 +139,7 @@ if options[:hardware]
   font = NhlScoreboard::Font.load(font_path)
   begin
     NhlScoreboard::Matrix.open(settings) do |matrix|
-      display = NhlScoreboard::GameDisplay.for_font(matrix, font, logos, favorite: options[:favorite], grid: grid)
+      display = NhlScoreboard::GameDisplay.for_font(matrix, font, logos, favorite: options[:favorite], grid: grid, stat_seconds: options[:stat_seconds])
       elapsed = stopwatch.call
       NhlScoreboard::MainLoop.new(
         source: -> { night.states_at(elapsed.call) },
@@ -158,11 +160,12 @@ font = NhlScoreboard::BdfFont.load(font_path)
 
 # Builds the main loop's parts for one layout: the grid, the fake panels sized to it, the display and
 # the picker. The loop itself is made by {build_loop}.
-build_layout = lambda do |panels, columns|
+build_layout = lambda do |panels, columns, clock = nil|
   grid = NhlScoreboard::BoardGrid.new(boards: panels, columns: columns)
   settings = NhlScoreboard::MatrixSettings.new(rows: grid.height, cols: grid.width, chain_length: 1)
   matrix = NhlScoreboard::FakeMatrix.new(settings)
-  display = NhlScoreboard::GameDisplay.for_font(matrix, font, logos, favorite: options[:favorite], grid: grid)
+  display = NhlScoreboard::GameDisplay.for_font(matrix, font, logos, favorite: options[:favorite], grid: grid,
+    stat_seconds: options[:stat_seconds], clock: clock)
   picker = NhlScoreboard::GamePicker.new(favorite: options[:favorite], dwell: options[:dwell], board_count: grid.boards)
   [display, picker]
 end
@@ -172,8 +175,13 @@ if options[:png]
   at = options[:at] || 0.0
   base = options[:png].delete_suffix(".png")
   written = layouts.map do |panels, columns|
-    display, picker = build_layout.call(panels, columns)
-    canvas = display.show(picker.boards(night.states_at(at - options[:delay]), now: at))
+    # The stat rotation starts with the night, so the frame shows the stat that second would, goals aside.
+    now = 0.0
+    display, picker = build_layout.call(panels, columns, -> { now })
+    boards = picker.boards(night.states_at(at - options[:delay]), now: at)
+    display.show(boards)
+    now = at
+    canvas = display.show(boards)
     file = (layouts.size == 1) ? options[:png] : "#{base}-#{panels}x#{columns}.png"
     File.binwrite(file, canvas.to_png(scale: options[:scale] || 1))
     "#{file} (#{panels} boards, #{columns} per row)"

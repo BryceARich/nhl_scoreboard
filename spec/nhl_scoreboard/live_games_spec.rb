@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "stringio"
 require_relative "../../lib/nhl_scoreboard"
 
 # Fakes shaped like the sports_ingest objects LiveGames reads: a game score, its goals and a player.
@@ -12,6 +13,9 @@ module LiveFakes
   end
   Goal = Struct.new(:side, :period, :time_remaining, :scorer_id)
   Player = Struct.new(:full_name)
+  Stats = Struct.new(:home, :away)
+  TeamStats = Struct.new(:hits, :blocked_shots, :faceoffs_taken, :faceoff_pct, :giveaways, :takeaways,
+    :penalty_minutes, :power_play)
 end
 
 RSpec.describe NhlScoreboard::LiveGames do
@@ -52,6 +56,67 @@ RSpec.describe NhlScoreboard::LiveGames do
   it "takes each team's shots on goal from the score" do
     state = live.call([score(1, phase: :regulation)]).first
     expect([state.home_team.shots, state.away_team.shots]).to eq([18, 12])
+  end
+
+  describe "team stats" do
+    let(:log) { StringIO.new }
+    let(:stats) do
+      home = LiveFakes::TeamStats.new(17, 15, 45, 0.511111, 6, 4, 8, "1/3")
+      away = LiveFakes::TeamStats.new(20, 9, 45, 0.488889, 7, 5, 4, "0/2")
+      LiveFakes::Stats.new(home, away)
+    end
+    let(:stat_reads) { [] }
+    let(:answers) { [] }
+    let(:live) do
+      described_class.new(goals: ->(_id) { [] }, player: ->(_id) {}, logger: log, team_stats: ->(id) {
+        stat_reads << id
+        answer = answers.shift || stats
+        answer.is_a?(Exception) ? raise(answer) : answer
+      })
+    end
+
+    def hits(state) = [state.home_team.hits, state.away_team.hits]
+
+    it "takes each team's stats from the team stats read" do
+      home = live.call([score(1, phase: :regulation)]).first.home_team
+      expect(home.to_h).to include(shots: 18, hits: 17, blocked_shots: 15, faceoff_pct: 0.511111, giveaways: 6,
+        takeaways: 4, penalty_minutes: 8, power_play: "1/3")
+    end
+
+    it "gives no faceoff share before the first faceoff" do
+      stats.home.faceoffs_taken = 0
+      expect(live.call([score(1, phase: :regulation)]).first.home_team.faceoff_pct).to be_nil
+    end
+
+    it "reads none for a game that hasn't started" do
+      expect(hits(live.call([score(2, phase: :pre)]).first)).to eq([nil, nil])
+      expect(stat_reads).to be_empty
+    end
+
+    it "keeps the last stats, and the rest of the read, when a stats read fails" do
+      answers.push(stats, RuntimeError.new("down"))
+      live.call([score(3, phase: :regulation)])
+      state = live.call([score(3, phase: :regulation)]).first
+      expect(hits(state)).to eq([17, 20])
+      expect(log.string).to include("team stats read for game 3 failed", "down")
+    end
+
+    it "reads a final game's stats once, after any read from while it was live" do
+      live.call([score(5, phase: :regulation)])
+      answers.push(RuntimeError.new("down"))
+      live.call([score(5, phase: :final)])
+      live.call([score(5, phase: :final)])
+      state = live.call([score(5, phase: :final)]).first
+      expect(stat_reads).to eq([5, 5, 5])
+      expect(hits(state)).to eq([17, 20])
+    end
+
+    it "leaves the stats unknown when the first read fails" do
+      answers.push(RuntimeError.new("down"))
+      state = live.call([score(4, phase: :regulation)]).first
+      expect(hits(state)).to eq([nil, nil])
+      expect(state.home_team.shots).to eq(18)
+    end
   end
 
   it "reads no goals for a game that hasn't started" do

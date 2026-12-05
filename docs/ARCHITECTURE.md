@@ -32,8 +32,10 @@ board is 64×24: its scoreboard (logos, period, clock and score) takes rows 0 to
 rectangle. Each row of boards is 32 rows tall, with its own goal ticker in the 8 rows under its
 boards, sized to the boards in that row. The grid's size comes from the panels or from configuration,
 and a row's ticker only shows that row's games.
-While a row has no goal ticking, each board's part of the band shows that game's shots on goal
-(`ShotsLine`, [ADR 0054](adr/0054-shots-on-goal-in-the-idle-band.md)). Panels and matrix options are in
+While a row has no goal ticking, each board's part of the band shows one of that game's team stats,
+moving to the next every few seconds (`StatsLine` and `StatRotation`, ADRs
+[0054](adr/0054-shots-on-goal-in-the-idle-band.md) and
+[0060](adr/0060-rotate-team-stats-in-the-idle-band.md)). Panels and matrix options are in
 [`HARDWARE.md`](HARDWARE.md).
 
 ## What exists now
@@ -53,7 +55,7 @@ While a row has no goal ticking, each board's part of the band shows that game's
 | `lib/nhl_scoreboard/game_picker.rb`, `main_loop.rb`, `day_scores.rb`, `bin/scoreboard` | `GamePicker` chooses the games for every board (the favorite on the first board, live games preferred on the rest, no game on two boards; the board count comes from the grid); `MainLoop` reads through `sports_ingest` with adaptive polling, keeps the last games when a read fails, drops a final game after one dwell, and blanks the boards with no games; `DayScores` reads the local day's games; `DelayedGames` holds each read back by `--delay` seconds so the boards can line up with a delayed TV feed; `bin/scoreboard` runs it on the panels (C1-06, C1-11, C1-12, ADRs 0007, 0029 and 0030) |
 | `lib/nhl_scoreboard/scoreboard_layout.rb`, `team_logos.rb` | `ScoreboardLayout` draws the left 64 columns from a game's state by its methods ([ADR 0005](adr/0005-layout-reads-game-state-by-duck-type.md)); `TeamLogos` maps tri-codes to logos (C1-04) |
 | `lib/nhl_scoreboard/game_state.rb`, `game_display.rb`, `game_sequence.rb` | `GameState` (JSON in, same readers as `GameScore`), `GameDisplay` (shows any state on a matrix), `GameSequence` (demos that play a state out: `countdown`, `cycle_home_logos`) (C1-04) |
-| `lib/nhl_scoreboard/shots_line.rb` | `ShotsLine` draws one game's shots on goal in an idle band, away left and home right ([ADR 0054](adr/0054-shots-on-goal-in-the-idle-band.md)) (C1-22) |
+| `lib/nhl_scoreboard/stats_line.rb`, `team_stat.rb`, `stat_rotation.rb` | `TeamStat` lists the stats; `StatsLine` draws one in an idle band, away left and home right; `StatRotation` times each row's move to the next ([ADR 0060](adr/0060-rotate-team-stats-in-the-idle-band.md)) (C1-22, C1-25) |
 | `lib/nhl_scoreboard/game_recording.rb` | `GameRecording`: a game's reads as JSON Lines with their times, read back for replay; `GameSequence.replay` plays them one frame a second ([ADR 0019](adr/0019-replay-recordings-one-frame-a-second.md)) (C1-09) |
 | `lib/nhl_scoreboard/night_replay.rb`, `bin/replay_night` | `NightReplay` plays a night of recorded games on one clock, through the main loop's picker and grid, on the fake panels ([ADR 0019 (night)](adr/0019-night-replay-through-the-main-loop.md)) (C1-09) |
 | `lib/nhl_scoreboard/play_by_play.rb` | `PlayByPlay` turns one finished game's play-by-play into a state a second, with the clock interpolated between plays ([ADR 0019 (backfill)](adr/0019-backfill-recordings-from-play-by-play.md)) (C1-09) |

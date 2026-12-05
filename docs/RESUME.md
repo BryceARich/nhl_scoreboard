@@ -2,7 +2,7 @@
 
 Start here after time away. Update this file when status or setup changes.
 
-_Last updated: 2026-12-04 (C1-23, C1-24)._
+_Last updated: 2026-12-04 (C1-25)._
 
 ## Current status
 
@@ -40,8 +40,10 @@ redraws ten times a second (ADR 0025). Its specs pass; a run on the panels is fo
 **C1-20** (#47) puts the home logo on the right on every board (the slots were swapped). Its specs pass offline; checking the real panels is for the maintainer.
 **C1-21** (#48) centres `FINAL` on a finished game, and a shootout's `SO` (live and finished) on the board. Its specs pass offline; checking it on the panels is for the maintainer.
 **C1-22** (#54) shows each game's shots on goal in the band under its board while no goal is ticking (ADR 0054).
-Its specs pass offline; checking it during a live game on the panels is for the maintainer. To see it in a replay,
-slow it down ([README](../README.md#watching-shots-on-goal-in-a-replay)).
+Its specs pass offline; checking it during a live game on the panels is for the maintainer.
+**C1-25** (#60) rotates that band through every team stat ([README](../README.md#team-stats-under-the-boards),
+ADR 0060); the `sports_ingest` pin moves to `4c9d6de` for `team_stats`. Its specs pass offline; checking it during a
+live game on the panels is for the maintainer.
 **C1-23** (#56) draws the score as `away-home`, matching the logos and shots. Its specs pass offline;
 checking it on the panels is for the maintainer.
 **C1-24** (#57) documents the ruleset that requires @BryceARich's code owner approval and both CI checks
@@ -87,7 +89,8 @@ sudo NHL_FAVORITE_TEAM=COL "$(mise which bundle)" exec "$(mise which ruby)" bin/
 `--favorite TRI` does the same as `NHL_FAVORITE_TEAM`, and `--dwell SECONDS` sets how long each
 game holds its board (10 by default). `--delay SECONDS` holds the boards back from the live feed (0 by
 default), to line them up with a TV broadcast that runs behind; the score, clock and goal ticker move
-together ([ADR 0030](adr/0030-delay-the-boards-in-the-main-loop.md)). The boards default to a full grid of the panels;
+together ([ADR 0030](adr/0030-delay-the-boards-in-the-main-loop.md)). `--stat-seconds SECONDS` sets how long
+each team stat holds the band under the boards (5 by default). The boards default to a full grid of the panels;
 `--boards N --columns N` lays out another grid, such as 7 boards in 4 columns, if it fits the panels. It reads the NHL through `sports_ingest`, which the Pi
 must reach over the network. On the Pi, `script/pi/provision` sets it up as a boot service with these settings; see
 [`PI_SERVICE.md`](PI_SERVICE.md).

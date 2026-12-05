@@ -33,5 +33,6 @@ didn't, and what follows.
 | [0030](0030-delay-the-boards-in-the-main-loop.md) | Hold the boards back by a delay, by buffering the reads in the main loop | Proposed |
 | [0039](0039-keep-the-favorites-final-board.md) | Keep the favorite's final game on its board after a win, and drop it at once after a loss | Proposed |
 | [0054](0054-shots-on-goal-in-the-idle-band.md) | Show shots on goal under each board while its row's ticker band is idle | Proposed |
+| [0060](0060-rotate-team-stats-in-the-idle-band.md) | Rotate each row's idle band through the team stats, resuming at the next after a goal | Proposed |
 | [0057](0057-require-code-owner-approval-with-a-ruleset.md) | Require code owner approval and passing CI on `main` with a ruleset, with an admin bypass for pull requests | Proposed |
 | [0008](0008-systemd-service-and-provision-script.md) | Run the scoreboard as a systemd service, set up by one provision script, with its settings in an env file | Proposed |

@@ -30,7 +30,7 @@ module NhlScoreboard
       end
     end
 
-    # Puts each current team's logo in the home slot in turn, forever. Scores, shots and the away
+    # Puts each current team's logo in the home slot in turn, forever. Scores, stats and the away
     # team stay as they are.
     #
     # @param state [GameState] the state to start from.
@@ -40,7 +40,8 @@ module NhlScoreboard
     def self.cycle_home_logos(state)
       Enumerator.new do |yielder|
         TeamLogos::FILES.keys.cycle do |tri_code|
-          home = GameState::Team.new(tri_code: tri_code, score: state.home_team.score, shots: state.home_team.shots)
+          home = state.home_team.dup
+          home.tri_code = tri_code
           yielder << state.with(home_team: home)
         end
       end

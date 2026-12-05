@@ -6,7 +6,7 @@ require_relative "error"
 
 module NhlScoreboard
   # One game's state as the scoreboard shows it: the period, the clock, both teams with their
-  # scores and shots on goal, and the goals so far. It has the same readers the layout uses on a
+  # scores and team stats, and the goals so far. It has the same readers the layout uses on a
   # `SportsIngest::NHL::GameScore` (ADR 0005), so the live game and a hand-written one draw the
   # same way.
   #
@@ -31,7 +31,25 @@ module NhlScoreboard
     # @!attribute [rw] shots
     #   @return [Integer, nil] the team's shots on goal, or nil when unknown (before the game starts,
     #     or in a recording made without them).
-    Team = Struct.new(:tri_code, :score, :shots)
+    # @!attribute [rw] hits
+    #   @return [Integer, nil] hits, or nil when unknown, as for every stat below.
+    # @!attribute [rw] blocked_shots
+    #   @return [Integer, nil] shots the team blocked.
+    # @!attribute [rw] faceoff_pct
+    #   @return [Float, nil] the share of faceoffs won, from 0.0 to 1.0; nil before the first faceoff.
+    # @!attribute [rw] giveaways
+    #   @return [Integer, nil]
+    # @!attribute [rw] takeaways
+    #   @return [Integer, nil]
+    # @!attribute [rw] penalty_minutes
+    #   @return [Integer, nil]
+    # @!attribute [rw] power_play
+    #   @return [String, nil] power-play goals and opportunities, as "1/3".
+    Team = Struct.new(:tri_code, :score, :shots, :hits, :blocked_shots, :faceoff_pct, :giveaways, :takeaways,
+      :penalty_minutes, :power_play)
+
+    # @return [Array<Symbol>] a team's stats, the fields a recording may lack.
+    TEAM_STATS = (Team.members - %i[tri_code score]).freeze
 
     # One goal, for the goal ticker (C1-05).
     #
@@ -145,7 +163,8 @@ module NhlScoreboard
     # @param data [Hash] one team's object.
     # @return [Team]
     def self.team_from(data)
-      Team.new(tri_code: data.fetch("tri_code"), score: data["score"], shots: data["shots"])
+      Team.new(tri_code: data.fetch("tri_code"), score: data["score"],
+        **TEAM_STATS.to_h { |stat| [stat, data[stat.to_s]] })
     end
 
     # @api private
@@ -160,7 +179,7 @@ module NhlScoreboard
     # @param team [Team] one team.
     # @return [Hash{String => Object}]
     def team_hash(team)
-      {"tri_code" => team.tri_code, "score" => team.score, "shots" => team.shots}
+      team.to_h.transform_keys(&:to_s)
     end
 
     # @api private
