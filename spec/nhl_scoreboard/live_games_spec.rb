@@ -5,7 +5,7 @@ require_relative "../../lib/nhl_scoreboard"
 # Fakes shaped like the sports_ingest objects LiveGames reads: a game score, its goals and a player.
 module LiveFakes
   Team = Struct.new(:tri_code, :score)
-  Score = Struct.new(:id, :home_team, :away_team, :phase, :period, :period_type, :clock) do
+  Score = Struct.new(:id, :home_team, :away_team, :phase, :period, :period_type, :clock, :home_shots, :away_shots) do
     def live? = %i[regulation overtime shootout intermission].include?(phase)
 
     def final? = phase == :final
@@ -35,7 +35,7 @@ RSpec.describe NhlScoreboard::LiveGames do
 
   def score(id, phase:, home: "COL", away: "CHI", home_score: 0, away_score: 0)
     LiveFakes::Score.new(id, LiveFakes::Team.new(home, home_score), LiveFakes::Team.new(away, away_score),
-      phase, 2, :regulation, "12:34")
+      phase, 2, :regulation, "12:34", 18, 12)
   end
 
   it "turns each score into a state the display draws, with the teams, phase, period and clock" do
@@ -47,6 +47,11 @@ RSpec.describe NhlScoreboard::LiveGames do
     expect(state.clock).to eq("12:34")
     expect([state.home_team.tri_code, state.home_team.score]).to eq(["COL", 2])
     expect([state.away_team.tri_code, state.away_team.score]).to eq(["CHI", 1])
+  end
+
+  it "takes each team's shots on goal from the score" do
+    state = live.call([score(1, phase: :regulation)]).first
+    expect([state.home_team.shots, state.away_team.shots]).to eq([18, 12])
   end
 
   it "reads no goals for a game that hasn't started" do

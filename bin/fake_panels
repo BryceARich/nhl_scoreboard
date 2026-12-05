@@ -131,8 +131,8 @@ if options[:frame] == "scoreboard"
   end
   display = NhlScoreboard::GameDisplay.for_font(matrix, font, NhlScoreboard::LogoLibrary.load, scroll_history: options[:demo] == "ticker")
   # The boards come from the canvas, so a wider canvas shows more games, one per board.
-  second = state.with(home_team: NhlScoreboard::GameState::Team.new(tri_code: "VGK", score: 2),
-    away_team: NhlScoreboard::GameState::Team.new(tri_code: "CHI", score: 1), clock: "07:45", goals: [])
+  second = state.with(home_team: NhlScoreboard::GameState::Team.new(tri_code: "VGK", score: 2, shots: 21),
+    away_team: NhlScoreboard::GameState::Team.new(tri_code: "CHI", score: 1, shots: 9), clock: "07:45", goals: [])
   boards = (matrix.offscreen_canvas.width >= 2 * NhlScoreboard::ScoreboardLayout::BOARD_WIDTH) ? [state, second] : [state]
   others = boards.drop(1)
   canvas = display.show(boards)

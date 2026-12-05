@@ -32,9 +32,9 @@ module NhlScoreboard
       @names = {}
     end
 
-    # The games as states, in the order given. Games that haven't started get no goal read.
+    # The games as states, in the order given, with each team's shots on goal. Games that haven't started get no goal read.
     #
-    # @param scores [Array<#id, #home_team, #away_team, #phase, #live?, #final?>] the day's games.
+    # @param scores [Array<#id, #home_team, #away_team, #home_shots, #away_shots, #phase, #live?, #final?>] the day's games.
     # @return [Array<GameState>] one state per game.
     # @raise [StandardError] whatever the goal or player read raises when it fails.
     # @example
@@ -45,11 +45,11 @@ module NhlScoreboard
 
     private
 
-    # @param score [#id, #home_team, #away_team, #phase, #live?, #final?] one game.
+    # @param score [#id, #home_team, #away_team, #home_shots, #away_shots, #phase, #live?, #final?] one game.
     # @return [GameState] the game as the display draws it, with its goals.
     def state_for(score)
-      home = GameState::Team.new(tri_code: score.home_team.tri_code, score: score.home_team.score)
-      away = GameState::Team.new(tri_code: score.away_team.tri_code, score: score.away_team.score)
+      home = GameState::Team.new(tri_code: score.home_team.tri_code, score: score.home_team.score, shots: score.home_shots)
+      away = GameState::Team.new(tri_code: score.away_team.tri_code, score: score.away_team.score, shots: score.away_shots)
       GameState.new(
         phase: score.phase, period: score.period, period_type: score.period_type, clock: score.clock,
         home_team: home, away_team: away,

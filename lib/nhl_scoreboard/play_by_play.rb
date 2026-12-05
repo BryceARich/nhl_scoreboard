@@ -12,6 +12,9 @@ module NhlScoreboard
   # payload comes from `/gamecenter/{id}/play-by-play` through `sports_ingest`, and this class only
   # interprets it.
   #
+  # Each team's shots on goal are counted as the game goes: its `shot-on-goal` and `goal` plays so
+  # far, leaving out the shootout, as the NHL counts them (ADR 0054).
+  #
   # Between two plays the clock is interpolated in a straight line, so a stoppage runs down at the
   # same rate as play. A live clock stops at whistles, so a replay drifts from the real clock by the
   # length of each stoppage.
@@ -41,7 +44,12 @@ module NhlScoreboard
     #   @return [GameState::Goal, nil] the goal this play scored, if any.
     # @!attribute [r] score
     #   @return [Array(Integer, Integer), nil] the home and away scores after a goal.
-    Event = Struct.new(:elapsed, :period, :period_type, :remaining, :final, :goal, :score)
+    # @!attribute [r] shooter
+    #   @return [String, nil] the tri-code of the team this play counts a shot on goal for, if any.
+    Event = Struct.new(:elapsed, :period, :period_type, :remaining, :final, :goal, :score, :shooter)
+
+    # The play types that count as a shot on goal; a goal is one too.
+    SHOT_PLAYS = %w[shot-on-goal goal].freeze
 
     # The period types the layout knows, keyed by the NHL's code.
     PERIOD_TYPES = {"REG" => :regulation, "OT" => :overtime, "SO" => :shootout}.freeze
@@ -111,8 +119,8 @@ module NhlScoreboard
         period: event.period,
         period_type: event.period_type,
         clock: clock ? format("%02d:%02d", *clock.divmod(60)) : clock_at(second, event, nxt),
-        home_team: GameState::Team.new(tri_code: home_code, score: scores[0]),
-        away_team: GameState::Team.new(tri_code: away_code, score: scores[1]),
+        home_team: GameState::Team.new(tri_code: home_code, score: scores[0], shots: shots_by(second, home_code)),
+        away_team: GameState::Team.new(tri_code: away_code, score: scores[1], shots: shots_by(second, away_code)),
         goals: goals_by(second)
       )
     end
@@ -134,6 +142,13 @@ module NhlScoreboard
 
     def goals_by(second)
       @events.select { |event| event.goal && event.elapsed <= second }.map(&:goal)
+    end
+
+    # @param second [Integer] seconds from the start of the game.
+    # @param tri_code [String] a team's code.
+    # @return [Integer] the team's shots on goal up to and including that second.
+    def shots_by(second, tri_code)
+      @events.count { |event| event.shooter == tri_code && event.elapsed <= second }
     end
 
     def home_code
@@ -179,8 +194,9 @@ module NhlScoreboard
         period_type = PERIOD_TYPES.fetch(descriptor.fetch("periodType")) { :regulation }
         event = Event.new(
           offsets.fetch(number) + seconds_for(play.fetch("timeInPeriod")), number, period_type,
-          seconds_for(play.fetch("timeRemaining")), play.fetch("typeDescKey") == "game-end", nil, nil
+          seconds_for(play.fetch("timeRemaining")), play.fetch("typeDescKey") == "game-end"
         )
+        shot_for(play, event)
         goal_for(play, event)
       end
       # Plays come in game order; sorting keeps ties in that order, so the last one at a second wins.
@@ -196,15 +212,31 @@ module NhlScoreboard
       return event unless play.fetch("typeDescKey") == "goal" && event.period_type != :shootout
 
       details = play.fetch("details")
-      team = details.fetch("eventOwnerTeamId")
-      tri_code = (team == @payload.fetch("homeTeam").fetch("id")) ? home_code : away_code
       goal = GameState::Goal.new(
-        tri_code: tri_code, period: event.period,
+        tri_code: owner_code(details), period: event.period,
         clock: format("%02d:%02d", *event.remaining.divmod(60)), scorer: scorer_name(details.fetch("scoringPlayerId"))
       )
       event.goal = goal
       event.score = [details.fetch("homeScore"), details.fetch("awayScore")]
       event
+    end
+
+    # Notes the team a play counts a shot on goal for: its `shot-on-goal` and `goal` plays outside
+    # the shootout.
+    #
+    # @param play [Hash] one play.
+    # @param event [Event] the play as an event.
+    # @return [void]
+    def shot_for(play, event)
+      return unless SHOT_PLAYS.include?(play.fetch("typeDescKey")) && event.period_type != :shootout
+
+      event.shooter = owner_code(play.fetch("details"))
+    end
+
+    # @param details [Hash] a play's details.
+    # @return [String] the code of the team that owns the play.
+    def owner_code(details)
+      (details.fetch("eventOwnerTeamId") == @payload.fetch("homeTeam").fetch("id")) ? home_code : away_code
     end
 
     def scorer_name(player_id)

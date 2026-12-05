@@ -2,7 +2,7 @@
 
 Start here after time away. Update this file when status or setup changes.
 
-_Last updated: 2026-12-04 (C1-21)._
+_Last updated: 2026-12-04 (C1-22)._
 
 ## Current status
 
@@ -39,6 +39,9 @@ redraws ten times a second (ADR 0025). Its specs pass; a run on the panels is fo
 **C1-19** (#49) adds a screenshot step to `/work_issue` for UI tickets ([below](#screenshots-for-ui-tickets)).
 **C1-20** (#47) puts the home logo on the right on every board (the slots were swapped). Its specs pass offline; checking the real panels is for the maintainer.
 **C1-21** (#48) centres `FINAL` on a finished game, and a shootout's `SO` (live and finished) on the board. Its specs pass offline; checking it on the panels is for the maintainer.
+**C1-22** (#54) shows each game's shots on goal in the band under its board while no goal is ticking (ADR 0054).
+Its specs pass offline; checking it during a live game on the panels is for the maintainer. To see it in a replay,
+slow it down ([README](../README.md#watching-shots-on-goal-in-a-replay)).
 CI runs the licensed-data guard and the specs and lint on every pull request and on `main`. Check each issue's
 "Blocked by", which can name `sports_ingest` issues. `script/claude/ready-issues --all` does that
 for you, and `/spawn_unblocked` starts sessions for the ready ones.
