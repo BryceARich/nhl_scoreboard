@@ -2,7 +2,7 @@
 
 Start here after time away. Update this file when status or setup changes.
 
-_Last updated: 2026-12-04 (C1-24)._
+_Last updated: 2026-12-04 (C1-23, C1-24)._
 
 ## Current status
 
@@ -42,6 +42,8 @@ redraws ten times a second (ADR 0025). Its specs pass; a run on the panels is fo
 **C1-22** (#54) shows each game's shots on goal in the band under its board while no goal is ticking (ADR 0054).
 Its specs pass offline; checking it during a live game on the panels is for the maintainer. To see it in a replay,
 slow it down ([README](../README.md#watching-shots-on-goal-in-a-replay)).
+**C1-23** (#56) draws the score as `away-home`, matching the logos and shots. Its specs pass offline;
+checking it on the panels is for the maintainer.
 **C1-24** (#57) documents the ruleset that requires @BryceARich's code owner approval and both CI checks
 to merge into `main` (ADR 0057). The maintainer creates it in the repo settings
 ([BOT_ACCOUNT](BOT_ACCOUNT.md#the-ruleset-on-main)).

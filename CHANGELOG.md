@@ -26,6 +26,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Score order (C1-23): boards draw the score as `away-home`, so each number is on the same side as
+  its team's logo and shots on goal. It was `home-away`. Nothing else moves. Build order: C1-23.
+
 - Favorite's final game (C1-15): when the favorite team's game goes final, `MainLoop` keeps it on
   its board after a win, with no refresh, and drops it at once after a loss. Other final games still
   leave after one dwell (ADR 0029). `GamePicker` is unchanged; it already keeps the favorite on the
