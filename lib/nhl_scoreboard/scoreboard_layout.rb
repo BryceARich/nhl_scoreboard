@@ -70,8 +70,8 @@ module NhlScoreboard
       clear_board(canvas, x, y)
       draw_logo(canvas, x + HOME_LOGO_X, y, home_logo)
       draw_logo(canvas, x + AWAY_LOGO_X, y, away_logo)
-      canvas.draw_text(font, x + TEXT_X, y + ORDINAL_Y, *TEXT_COLOR, ordinal(game))
-      canvas.draw_text(font, x + CLOCK_X, y + CLOCK_Y, *TEXT_COLOR, clock_text(game))
+      canvas.draw_text(font, x + period_column(game), y + ORDINAL_Y, *TEXT_COLOR, ordinal(game))
+      canvas.draw_text(font, x + clock_column(game), y + CLOCK_Y, *TEXT_COLOR, clock_text(game))
       canvas.draw_text(font, x + TEXT_X, y + SCORE_Y, *TEXT_COLOR, score_text(game))
       nil
     end
@@ -124,6 +124,41 @@ module NhlScoreboard
       when :shootout then "SO"
       else ""
       end
+    end
+
+    # The column the period text starts at. A finished game's `FINAL` and a shootout's `SO` are
+    # centred on the board (C1-21); every other period text starts at {TEXT_X}.
+    #
+    # @param game [#phase, #period] the game's state.
+    # @return [Integer] the column, from the board's left edge.
+    def period_column(game)
+      return TEXT_X unless game.phase == :final || game.phase == :shootout
+
+      (BOARD_WIDTH - text_width(ordinal(game))) / 2
+    end
+
+    # The column the clock text starts at. A finished shootout's `SO` is centred in the gap between
+    # the two logos (C1-21), where the board has room for it; every other clock text starts at
+    # {CLOCK_X}.
+    #
+    # @param game [#phase, #period_type] the game's state.
+    # @return [Integer] the column, from the board's left edge.
+    def clock_column(game)
+      return CLOCK_X unless game.phase == :final && extra_time_text(game) == "SO"
+
+      # The gap runs from the edge of the left logo slot to the edge of the right one, whichever
+      # team has which slot (C1-20 swapped them).
+      gap_start = [HOME_LOGO_X, AWAY_LOGO_X].min + LOGO_SIZE
+      gap_end = [HOME_LOGO_X, AWAY_LOGO_X].max
+      gap_start + (gap_end - gap_start - text_width("SO")) / 2
+    end
+
+    # The width of some text, as the font advances over it.
+    #
+    # @param text [String] the text to measure.
+    # @return [Integer] the width in columns; a character the font lacks takes no space.
+    def text_width(text)
+      text.each_char.sum { |char| font.character_width(char.ord) || 0 }
     end
 
     # The score as `home-away`, as the old layout showed it, or blank until both sides have one.

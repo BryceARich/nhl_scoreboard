@@ -58,9 +58,10 @@ Once the change works, render the fake canvas to a PNG in the session's scratch 
 
 Look at the PNG yourself and fix what's wrong. Then show it in the session with the send-file tool
 (`SendUserFile`), with a caption naming the game and the moment, and whether the data is synthetic.
-Without that tool, give its full path. **Never commit the PNG, the recording or anything else the
-render made**, or attach them to the issue or PR: boards carry team logos, and the licensed-data
-rule applies.
+Without that tool, give its full path. **The render stays in the session.** Never commit the PNG,
+the recording or anything else the render made, and never attach them to the issue, a comment or
+the PR, even when the ticket asks for a screenshot in the PR description. Boards carry team logos,
+and the licensed-data rule applies, so the maintainer looks at the render in the session.
 
 ## 5. Open the PR
 
