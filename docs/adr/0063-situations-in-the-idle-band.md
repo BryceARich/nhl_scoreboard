@@ -19,12 +19,16 @@ play-by-play play has a `situationCode`.
 - Nothing shows outside regulation and overtime play, or when a side has no skaters (a penalty shot).
 - Three-on-three with both goalies in shows nothing in any overtime: it's normal play in the regular
   season. The state doesn't say whether a game is a playoff game.
+- The strength reads `away-home`, each number on the same side as its team's logo and score.
 - `PP` goes under the side with more skaters while both goalies are in. With a net empty, `EN` goes
-  under that side instead, and its skaters read first.
+  under that side instead.
 - No penalty time: it would only move when a read arrives.
 
 ## Alternatives
 
+- **Larger side first, or the empty net's side first, as the issue proposed:** a home power play
+  read `5v4` with `PP` under the home logo, so the 5 sat on the short-handed team's side. The
+  maintainer rejected it on seeing the renders.
 - **Store the `situationCode`:** compact, but a hand-written state would be cryptic, and the live
   and replay sources would both be read through its digits.
 - **Store the labels and strength:** changing the display would make old recordings stale.

@@ -33,23 +33,24 @@ RSpec.describe NhlScoreboard::SituationLine do
     drawn.map(&:first)
   end
 
-  # A situationCode reads away goalie, away skaters, home skaters, home goalie.
+  # A situationCode reads away goalie, away skaters, home skaters, home goalie. The strength reads
+  # away-home, like the score.
   {
     "an away 5v4 power play" => ["1541", ["PP", "5v4"]],
-    "a home 5v4 power play" => ["1451", ["5v4", "PP"]],
+    "a home 5v4 power play" => ["1451", ["4v5", "PP"]],
     "an away 5v3 power play" => ["1531", ["PP", "5v3"]],
-    "a home 5v3 power play" => ["1351", ["5v3", "PP"]],
+    "a home 5v3 power play" => ["1351", ["3v5", "PP"]],
     "an away 4v3 power play" => ["1431", ["PP", "4v3"]],
-    "a home 4v3 power play" => ["1341", ["4v3", "PP"]],
+    "a home 4v3 power play" => ["1341", ["3v4", "PP"]],
     "4v4" => ["1441", ["4v4"]],
     "3v3 outside overtime" => ["1331", ["3v3"]],
     "an away empty net at 6v5" => ["0651", ["EN", "6v5"]],
-    "a home empty net at 6v5" => ["1560", ["6v5", "EN"]],
-    "an away empty net at 6v4" => ["0641", ["EN", "6v4"]],
-    "a home empty net at 6v4" => ["1460", ["6v4", "EN"]],
-    "a short-handed side's empty net, its skaters first" => ["0551", ["EN", "5v5"]],
-    "an empty net with fewer skaters, still first" => ["1540", ["4v5", "EN"]],
-    "two empty nets, larger side first" => ["0560", ["EN", "6v5", "EN"]]
+    "a home empty net at 6v5" => ["1560", ["5v6", "EN"]],
+    "an away empty net on a power play" => ["0641", ["EN", "6v4"]],
+    "a home empty net on a power play" => ["1460", ["4v6", "EN"]],
+    "a short-handed away side's empty net" => ["0551", ["EN", "5v5"]],
+    "a short-handed home side's empty net" => ["1550", ["5v5", "EN"]],
+    "two empty nets" => ["0560", ["EN", "5v6", "EN"]]
   }.each do |name, (code, expected)|
     it "shows #{name}" do
       expect(texts(state(code))).to eq(expected)
@@ -61,7 +62,7 @@ RSpec.describe NhlScoreboard::SituationLine do
     expect(drawn).to eq([["PP", 70], ["5v4", 90]])
     drawn.clear
     line.draw(canvas, state("1451"), x: 64)
-    expect(drawn).to eq([["5v4", 90], ["PP", 114]])
+    expect(drawn).to eq([["4v5", 90], ["PP", 114]])
   end
 
   it "shows nothing at five-on-five" do
@@ -87,7 +88,7 @@ RSpec.describe NhlScoreboard::SituationLine do
   end
 
   it "shows a power play or an empty net in overtime" do
-    expect(texts(overtime("1341"))).to eq(["4v3", "PP"])
+    expect(texts(overtime("1341"))).to eq(["3v4", "PP"])
     expect(texts(overtime("0431"))).to eq(["EN", "4v3"])
   end
 
@@ -110,13 +111,13 @@ RSpec.describe NhlScoreboard::SituationLine do
     end
 
     it "takes only its own board, while the other board keeps rotating" do
-      expect(bands(0.0, state("1451"))).to eq([["5v4", "PP"], ["SOG"]])
-      expect(bands(5.0, state("1451"))).to eq([["5v4", "PP"], ["HITS"]])
+      expect(bands(0.0, state("1451"))).to eq([["4v5", "PP"], ["SOG"]])
+      expect(bands(5.0, state("1451"))).to eq([["4v5", "PP"], ["HITS"]])
     end
 
     it "resumes the game's stats at the next one when the situation ends" do
       expect(bands(0.0, state(nil))).to eq([["SOG"], ["SOG"]])
-      expect(bands(1.0, state("1451"))).to eq([["5v4", "PP"], ["SOG"]])
+      expect(bands(1.0, state("1451"))).to eq([["4v5", "PP"], ["SOG"]])
       expect(bands(12.0, state(nil))).to eq([["HITS"], ["SOG"]])
       expect(bands(17.0, state(nil))).to eq([["SOG"], ["HITS"]])
     end
@@ -124,7 +125,7 @@ RSpec.describe NhlScoreboard::SituationLine do
     it "keeps cycling stats at overtime three-on-three, with a power play or empty net over them" do
       expect(bands(0.0, overtime("1331"))).to eq([["SOG"], ["SOG"]])
       expect(bands(5.0, overtime("1331"))).to eq([["HITS"], ["HITS"]])
-      expect(bands(6.0, overtime("1341")).first).to eq(["4v3", "PP"])
+      expect(bands(6.0, overtime("1341")).first).to eq(["3v4", "PP"])
       expect(bands(7.0, overtime("1331")).first).to eq(["SOG"])
       expect(bands(8.0, overtime("0431")).first).to eq(["EN", "4v3"])
       expect(bands(9.0, overtime("1331")).first).to eq(["HITS"])
@@ -136,14 +137,14 @@ RSpec.describe NhlScoreboard::SituationLine do
       bands(0.0, state("1451"))
       expect(bands(1.0, scored, step: 1)).to eq([[], []])
       expect(bands(2.0, scored, step: 40)).to eq([[], []])
-      expect(bands(30.0, scored, step: 1000).first).to eq(["5v4", "PP"])
+      expect(bands(30.0, scored, step: 1000).first).to eq(["4v5", "PP"])
     end
 
     it "shows a situation for a game with no stats" do
       bare = state("1451")
       bare = bare.with(home_team: NhlScoreboard::GameState::Team.new(tri_code: "COL", score: 1),
         away_team: NhlScoreboard::GameState::Team.new(tri_code: "CHI", score: 1))
-      expect(bands(0.0, bare).first).to eq(["5v4", "PP"])
+      expect(bands(0.0, bare).first).to eq(["4v5", "PP"])
     end
   end
 end

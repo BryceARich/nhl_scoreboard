@@ -9,7 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Power plays, empty nets and short-handed play in the bottom band (C1-27): while a game isn't at
   five-on-five, its part of the band shows `PP` or `EN` under the team concerned and the strength,
-  such as `5v4`, in place of its team stats, which resume at the next one afterwards. A goal still
+  as `away-home` skaters such as `4v5`, in place of its team stats, which resume at the next one afterwards. A goal still
   takes the whole row's band, and three-on-three with both goalies in is left as normal overtime.
   `GameState` gains `situation`, filled from `sports_ingest` live and from each play's
   `situationCode` by `PlayByPlay`; older recordings still load. Decision in ADR 0063. Build order:

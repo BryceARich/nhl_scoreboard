@@ -51,11 +51,13 @@ doesn't have is skipped; replays from play-by-play have no `PP`
 While a game isn't at five-on-five, its part of the band shows that in place of its stats; the other
 boards keep rotating, and a goal still takes the whole row's band.
 
+The middle is the skaters as `away-home`, like the score, so a home power play reads `4v5`.
+
 | Case | Under the away logo | Middle | Under the home logo |
 |---|---|---|---|
-| Power play | `PP` if away has it | `5v4`, larger side first | `PP` if home has it |
+| Power play | `PP` if away has it | `5v4` or `4v5` | `PP` if home has it |
 | Even, short-handed | | `4v4`, `3v3` | |
-| Empty net | `EN` if away's net is empty | `6v5`, that side first | `EN` if home's net is empty |
+| Empty net | `EN` if away's net is empty | `6v5` or `5v6` | `EN` if home's net is empty |
 
 Three-on-three with both goalies in is normal overtime, so the stats keep rotating then. Nothing
 shows before a game, in intermission, a shootout or a penalty shot, or when it is final. In replays the situation only

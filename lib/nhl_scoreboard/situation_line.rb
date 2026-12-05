@@ -6,13 +6,12 @@ require_relative "scoreboard_layout"
 module NhlScoreboard
   # One board's power play, short-handed play or empty net, for the band under it while it lasts
   # (C1-27, ADR 0063). It takes the place of the team stats on that board only. Laid out as
-  # {BandLine} does:
+  # {BandLine} does, with the strength in the middle as `away-home` skaters, such as `5v4`, each
+  # number on the same side as its team's logo and score:
   #
-  # - a power play: `PP` under the team that has it, and the strength in the middle, such as `5v4`,
-  #   larger side first;
+  # - a power play: `PP` under the team that has it;
   # - even strength short of five, such as `4v4`: the strength alone;
-  # - an empty net: `EN` under each team whose net is empty, and the strength with that team's
-  #   skaters first, such as `6v5` (larger first when both nets are empty).
+  # - an empty net: `EN` under each team whose net is empty.
   #
   # Nothing is special outside regulation and overtime play, in a penalty shot (a side with no
   # skaters), at five-on-five with both goalies in, or at three-on-three with both goalies in during
@@ -85,20 +84,13 @@ module NhlScoreboard
     def texts(situation)
       away = situation.away_skaters
       home = situation.home_skaters
-      larger_first = [away, home].max, [away, home].min
       empty = [!situation.away_goalie_in, !situation.home_goalie_in]
-      if empty.any?
-        order = case empty
-        when [true, false] then [away, home]
-        when [false, true] then [home, away]
-        else larger_first
-        end
-        labels = empty.map { |gone| gone ? "EN" : "" }
+      labels = if empty.any?
+        empty.map { |gone| gone ? "EN" : "" }
       else
-        order = larger_first
-        labels = [(away > home) ? "PP" : "", (home > away) ? "PP" : ""]
+        [(away > home) ? "PP" : "", (home > away) ? "PP" : ""]
       end
-      [labels.first, order.join("v"), labels.last]
+      [labels.first, "#{away}v#{home}", labels.last]
     end
   end
 end
