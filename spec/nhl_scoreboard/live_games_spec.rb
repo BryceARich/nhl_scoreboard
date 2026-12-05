@@ -1,12 +1,13 @@
 # frozen_string_literal: true
 
+require "sports_ingest"
 require "stringio"
 require_relative "../../lib/nhl_scoreboard"
 
 # Fakes shaped like the sports_ingest objects LiveGames reads: a game score, its goals and a player.
 module LiveFakes
   Team = Struct.new(:tri_code, :score)
-  Score = Struct.new(:id, :home_team, :away_team, :phase, :period, :period_type, :clock, :home_shots, :away_shots) do
+  Score = Struct.new(:id, :home_team, :away_team, :phase, :period, :period_type, :clock, :home_shots, :away_shots, :situation) do
     def live? = %i[regulation overtime shootout intermission].include?(phase)
 
     def final? = phase == :final
@@ -56,6 +57,23 @@ RSpec.describe NhlScoreboard::LiveGames do
   it "takes each team's shots on goal from the score" do
     state = live.call([score(1, phase: :regulation)]).first
     expect([state.home_team.shots, state.away_team.shots]).to eq([18, 12])
+  end
+
+  describe "situation" do
+    def live_state(situation)
+      read = score(1, phase: :regulation)
+      read.situation = situation
+      live.call([read]).first
+    end
+
+    it "takes who is on the ice from the gem's situation on the score" do
+      state = live_state(SportsIngest::NHL::Situation.new(code: "0641"))
+      expect(state.situation.to_h).to eq(away_skaters: 6, home_skaters: 4, away_goalie_in: false, home_goalie_in: true)
+    end
+
+    it "has none when the score has none, as at five-on-five" do
+      expect(live_state(nil).situation).to be_nil
+    end
   end
 
   describe "team stats" do

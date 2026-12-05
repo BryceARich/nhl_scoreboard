@@ -69,6 +69,37 @@ RSpec.describe NhlScoreboard::PlayByPlay do
       expect(states.map { |state| state.away_team.tri_code }.uniq).to eq(["CHI"])
     end
 
+    describe "situation" do
+      # The synthetic game with a faceoff or a whistle at a few more times in the first period.
+      let(:plays) do
+        [["03:00", "17:00", "1451"], ["04:00", "16:00", nil], ["05:00", "15:00", "1551"], ["06:00", "14:00", "0651"]]
+          .map do |time, remaining, code|
+            {"typeDescKey" => "stoppage", "periodDescriptor" => {"number" => 1, "periodType" => "REG"},
+             "timeInPeriod" => time, "timeRemaining" => remaining, "situationCode" => code}.compact
+          end
+      end
+      let(:with_plays) { payload.merge("plays" => payload["plays"] + plays) }
+      let(:read) { described_class.snapshots(with_plays).map(&:state) }
+
+      it "reads each play's situationCode, which holds until the next play" do
+        expect(read[179].situation).to be_nil
+        expect(read[180].situation.to_h).to eq(away_skaters: 4, home_skaters: 5, away_goalie_in: true, home_goalie_in: true)
+        expect(read[299].situation).to eq(read[180].situation)
+        expect(read[300].situation).to be_nil
+        expect(read[360].situation.away_goalie_in).to be(false)
+      end
+
+      it "reads it with a snapshot per play too" do
+        states = described_class.snapshots(with_plays, pace: :events).map(&:state)
+        expect(states.filter_map { |state| state.situation&.home_skaters }).to eq([5, 5, 5])
+      end
+
+      it "rejects a code that isn't four digits" do
+        bad = payload.merge("plays" => [payload["plays"].first.merge("situationCode" => "15")])
+        expect { described_class.snapshots(bad) }.to raise_error(NhlScoreboard::Error, /situationCode/)
+      end
+    end
+
     describe "shots on goal" do
       # A synthetic shot or other attempt, at a time in a period.
       def attempt(type, team, period:, time:, remaining:, period_type: "REG")
