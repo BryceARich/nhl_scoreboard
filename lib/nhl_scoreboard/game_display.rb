@@ -3,6 +3,7 @@
 require_relative "board_grid"
 require_relative "goal_ticker"
 require_relative "scoreboard_layout"
+require_relative "situation_line"
 require_relative "stat_rotation"
 require_relative "stats_line"
 require_relative "team_logos"
@@ -20,7 +21,9 @@ module NhlScoreboard
   #
   # While a row's band has no goal on it, it shows one team stat of each of the row's games under that
   # game's board ({StatsLine}), moving each game to its next stat every few seconds ({StatRotation},
-  # ADRs 0054 and 0060). A goal takes the whole row's band until its queue is empty.
+  # ADRs 0054 and 0060). A goal takes the whole row's band until its queue is empty. A game with a
+  # power play, short-handed play or an empty net shows that under its own board instead of a stat
+  # ({SituationLine}, ADR 0063); its stats resume at the next one when it ends.
   #
   # Without a grid, the games sit side by side in one row, as they did before the grid existed.
   #
@@ -48,6 +51,10 @@ module NhlScoreboard
     # @return [StatRotation] says which stat each game's idle band shows.
     attr_reader :stat_rotation
 
+    # @return [SituationLine, nil] draws a game's power play or empty net in place of its stats, or
+    #   nil to leave the stats.
+    attr_reader :situation_line
+
     # @return [BoardGrid, nil] where the boards sit, or nil to lay the games out in one row.
     attr_reader :grid
 
@@ -61,11 +68,13 @@ module NhlScoreboard
     # @param stats_line [StatsLine, nil] draws each game's team stats in an idle band; needs a
     #   +ticker+, which is what gives the boards their bands. nil leaves an idle band empty.
     # @param stat_rotation [StatRotation] times the move from one stat to the next.
+    # @param situation_line [SituationLine, nil] draws a game's power play or empty net in an idle
+    #   band; needs a +ticker+, as +stats_line+ does. nil shows the stats through them.
     # @return [GameDisplay]
     # @example
     #   NhlScoreboard::GameDisplay.new(matrix, layout, logos, ticker: ticker, grid: grid)
     def initialize(matrix, layout, logos, ticker: nil, grid: nil, scroll_history: false, stats_line: nil,
-      stat_rotation: StatRotation.new)
+      stat_rotation: StatRotation.new, situation_line: nil)
       @matrix = matrix
       @layout = layout
       @logos = logos
@@ -74,6 +83,7 @@ module NhlScoreboard
       @scroll_history = scroll_history
       @stats_line = stats_line
       @stat_rotation = stat_rotation
+      @situation_line = situation_line
       @known_games = Set.new
       @queued_goals = Set.new
       @queues = Hash.new { |hash, row| hash[row] = [] }
@@ -81,8 +91,9 @@ module NhlScoreboard
     end
 
     # A display built the way every command builds one: the boards laid out with +font+, and a goal
-    # ticker in the same font, in +favorite+'s colours for its goals, with team stats in an idle
-    # band. Use it rather than wiring the layout, ticker, stats line and display by hand, so they can't drift apart.
+    # ticker in the same font, in +favorite+'s colours for its goals, with team stats and
+    # situations in an idle band. Use it rather than wiring the layout, ticker, band lines and
+    # display by hand, so they can't drift apart.
     #
     # @param matrix [Matrix, FakeMatrix] the matrix to draw on.
     # @param font [Font, BdfFont] the font for the boards and the ticker; either kind works.
@@ -100,7 +111,8 @@ module NhlScoreboard
       stat_seconds: StatRotation::DEFAULT_SECONDS, clock: nil)
       rotation = StatRotation.new(seconds: stat_seconds, **(clock ? {clock: clock} : {}))
       new(matrix, ScoreboardLayout.new(font), logos, ticker: GoalTicker.new(font, favorite: favorite),
-        grid: grid, scroll_history: scroll_history, stats_line: StatsLine.new(font), stat_rotation: rotation)
+        grid: grid, scroll_history: scroll_history, stats_line: StatsLine.new(font), stat_rotation: rotation,
+        situation_line: SituationLine.new(font))
     end
 
     # Draws the games on the offscreen canvas, each on its board, queues any goals scored since the
@@ -133,7 +145,7 @@ module NhlScoreboard
     private
 
     # Queues new goals and draws each row's queue. A goal leaves its band's queue once its text has
-    # left the band's left edge. A row with nothing queued shows its games' team stats.
+    # left the band's left edge. A row with nothing queued shows its games' situations and team stats.
     #
     # @param canvas [Canvas, FakeCanvas] the canvas.
     # @param states [Array<GameState>] the games, board order.
@@ -154,24 +166,33 @@ module NhlScoreboard
           ticker.draw_once(canvas, entry[:goal], step: step - entry[:start], x: band.x, top: band.top, width: band.width) if step >= entry[:start]
         end
       end
-      draw_stats(canvas, idle_rows, states, layout_grid)
+      draw_idle_bands(canvas, idle_rows, states, layout_grid)
     end
 
-    # Draws a stat under each game in the idle rows. The rotation is told about all of them at once,
-    # so the games in a row with a goal, and those off the boards, wait.
+    # Draws under each game in the idle rows its situation, or a stat when it has none to show. The
+    # rotation is told about all the games showing a stat at once, so the games in a row with a goal,
+    # those with a situation and those off the boards wait.
     #
     # @param canvas [Canvas, FakeCanvas] the canvas.
     # @param rows [Array<Integer>] the rows whose bands are idle.
     # @param states [Array<GameState>] the games, board order.
     # @param layout_grid [BoardGrid] the grid.
     # @return [void]
-    def draw_stats(canvas, rows, states, layout_grid)
-      return unless stats_line
-
+    def draw_idle_bands(canvas, rows, states, layout_grid)
       boards = rows.flat_map do |row|
         top = layout_grid.ticker_band(row).top
         layout_grid.boards_in_row(row).filter_map { |index| [states[index], layout_grid.origin(index).first, top] if states[index] }
       end
+      special, plain = boards.partition { |state, _x, _top| situation_line&.shows?(state) }
+      special.each { |state, x, top| situation_line.draw(canvas, state, x: x, top: top) }
+      draw_stats(canvas, plain) if stats_line
+    end
+
+    # @param canvas [Canvas, FakeCanvas] the canvas.
+    # @param boards [Array<Array(GameState, Integer, Integer)>] each game with its board's left
+    #   column and its band's top row.
+    # @return [void]
+    def draw_stats(canvas, boards)
       positions = stat_rotation.positions(boards.map { |state, _x, _top| key(state) })
       boards.each do |state, x, top|
         stats_line.draw(canvas, state, tick: positions.fetch(key(state)), x: x, top: top)

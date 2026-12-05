@@ -6,7 +6,7 @@ require_relative "error"
 
 module NhlScoreboard
   # One game's state as the scoreboard shows it: the period, the clock, both teams with their
-  # scores and team stats, and the goals so far. It has the same readers the layout uses on a
+  # scores and team stats, the goals so far, and who is on the ice when it isn't five-on-five. It has the same readers the layout uses on a
   # `SportsIngest::NHL::GameScore` (ADR 0005), so the live game and a hand-written one draw the
   # same way.
   #
@@ -15,7 +15,7 @@ module NhlScoreboard
   # @example
   #   state = NhlScoreboard::GameState.load("assets/demo_game.json")
   #   state.with(clock: "05:00").clock # => "05:00"
-  class GameState < Struct.new(:phase, :period, :period_type, :clock, :home_team, :away_team, :goals)
+  class GameState < Struct.new(:phase, :period, :period_type, :clock, :home_team, :away_team, :goals, :situation)
     # @return [Array<Symbol>] the phases the layout knows, as {GameScore#phase} gives them.
     PHASES = %i[pre regulation overtime shootout intermission final].freeze
 
@@ -63,11 +63,52 @@ module NhlScoreboard
     #   @return [String] who scored, as the ticker will show it.
     Goal = Struct.new(:tri_code, :period, :clock, :scorer)
 
+    # Who is on the ice while a game isn't at five-on-five with both goalies in: a power play,
+    # short-handed play or an empty net (C1-27). It has the same readers as the gem's
+    # `SportsIngest::NHL::Situation` for these.
+    #
+    # @!attribute [rw] away_skaters
+    #   @return [Integer] away skaters on the ice, goalie not counted.
+    # @!attribute [rw] home_skaters
+    #   @return [Integer] home skaters on the ice, goalie not counted.
+    # @!attribute [rw] away_goalie_in
+    #   @return [Boolean] whether the away goalie is in net.
+    # @!attribute [rw] home_goalie_in
+    #   @return [Boolean] whether the home goalie is in net.
+    Situation = Struct.new(:away_skaters, :home_skaters, :away_goalie_in, :home_goalie_in) do
+      # Reads the NHL's four-digit `situationCode`: away goalie, away skaters, home skaters, home
+      # goalie.
+      #
+      # @param code [String] such as "1451", a home power play.
+      # @return [GameState::Situation, nil] nil at five-on-five with both goalies in.
+      # @raise [Error] if the code isn't four digits with 0 or 1 for each goalie.
+      # @example
+      #   NhlScoreboard::GameState::Situation.from_code("1451").home_skaters # => 5
+      def self.from_code(code)
+        unless code.is_a?(String) && code.match?(/\A[01]\d\d[01]\z/)
+          raise Error, "situationCode must be four digits such as \"1451\", got #{code.inspect}"
+        end
+
+        away_goalie, away_skaters, home_skaters, home_goalie = code.chars.map(&:to_i)
+        situation = new(away_skaters: away_skaters, home_skaters: home_skaters,
+          away_goalie_in: away_goalie == 1, home_goalie_in: home_goalie == 1)
+        situation.full_strength? ? nil : situation
+      end
+
+      # @return [Boolean] whether it is plain five-on-five with both goalies in.
+      # @example
+      #   situation.full_strength? # => false during a power play
+      def full_strength?
+        away_skaters == 5 && home_skaters == 5 && away_goalie_in && home_goalie_in
+      end
+    end
+
     # Reads a state from a Hash with string keys, as JSON gives it. Missing sections are an error;
-    # missing `goals` is an empty list.
+    # missing `goals` is an empty list, and a
+    # missing or null `situation` is five-on-five, as in older recordings.
     #
     # @param data [Hash] the state, with keys `phase`, `period`, `period_type`, `clock`,
-    #   `home_team`, `away_team`, and optionally `goals`.
+    #   `home_team`, `away_team`, and optionally `goals` and `situation`.
     # @return [GameState]
     # @raise [Error] if a key is missing, or a phase or period type isn't one the layout knows.
     # @example
@@ -82,7 +123,8 @@ module NhlScoreboard
         clock: data["clock"],
         home_team: team_from(data.fetch("home_team")),
         away_team: team_from(data.fetch("away_team")),
-        goals: (data["goals"] || []).map { |goal| goal_from(goal) }
+        goals: (data["goals"] || []).map { |goal| goal_from(goal) },
+        situation: data["situation"] && situation_from(data["situation"])
       )
     rescue KeyError => e
       raise Error, "game state is missing #{e.key.inspect}"
@@ -142,7 +184,8 @@ module NhlScoreboard
         "clock" => clock,
         "home_team" => team_hash(home_team),
         "away_team" => team_hash(away_team),
-        "goals" => goals.map { |goal| goal_hash(goal) }
+        "goals" => goals.map { |goal| goal_hash(goal) },
+        "situation" => situation&.to_h&.transform_keys(&:to_s)
       }
     end
 
@@ -176,6 +219,13 @@ module NhlScoreboard
     end
 
     # @api private
+    # @param data [Hash] the situation's object.
+    # @return [Situation]
+    def self.situation_from(data)
+      Situation.new(**Situation.members.to_h { |member| [member, data.fetch(member.to_s)] })
+    end
+
+    # @api private
     # @param team [Team] one team.
     # @return [Hash{String => Object}]
     def team_hash(team)
@@ -190,6 +240,6 @@ module NhlScoreboard
     end
 
     private :team_hash, :goal_hash
-    private_class_method :coded, :team_from, :goal_from
+    private_class_method :coded, :team_from, :goal_from, :situation_from
   end
 end
