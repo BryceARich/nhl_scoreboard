@@ -33,7 +33,36 @@ you need, and read only the files the issue touches.
 - `script/claude/run bundle exec rspec`, `script/claude/run bundle exec standardrb` and
   `script/licensed-data-guard --all` must pass.
 
-## 4. Open the PR
+## 4. Screenshot (UI tickets only)
+
+A UI ticket changes what a viewer sees on the boards: layout, text, goal ticker, logos, colours or
+which game a board shows. Docs, scripts, CI, provisioning and changes that draw the same pixels are
+not UI tickets; skip this step for them.
+
+Once the change works, render the fake canvas to a PNG in the session's scratch folder (or a
+`mktemp -d` folder if it has none), always outside the repo. `$FONT` is
+`~/rpi-rgb-led-matrix/fonts/5x7.bdf`, and `$SCRATCH` is that folder.
+
+- **From a recording (the default):** put one game's recording alone in `$SCRATCH/game`, since the
+  script plays every file in the folder. Use a real one from outside the repo
+  (`docs/GAME_DATA.md`), or else a copy of the synthetic `spec/fixtures/replay_game.jsonl`. Pick the
+  `--at` second that shows the change:
+  `script/claude/run bin/replay_night $FONT $SCRATCH/game --panels 1 --png $SCRATCH/board.png --scale 8 --at 4`
+- **Goal ticker:** a still from a recording doesn't show it. In the background, run
+  `script/claude/run bin/fake_panels $FONT --cols 64 --chain 1 --frame scoreboard --serve 8080 --demo ticker`
+  (any free port; `--state` takes a game state JSON). Once the goal has scrolled into view, run
+  `curl -sf -o $SCRATCH/board.png http://127.0.0.1:8080/frame.png`, then stop the server.
+- **A live game, only when the ticket is about live behavior:** do the same with
+  `SSL_CERT_FILE=/etc/ssl/cert.pem script/claude/run bundle exec ruby bin/fake_panels $FONT --cols 64 --chain 1 --frame scoreboard --serve 8080 --live`.
+  With no game to show, say so and render a recording instead.
+
+Look at the PNG yourself and fix what's wrong. Then show it in the session with the send-file tool
+(`SendUserFile`), with a caption naming the game and the moment, and whether the data is synthetic.
+Without that tool, give its full path. **Never commit the PNG, the recording or anything else the
+render made**, or attach them to the issue or PR: boards carry team logos, and the licensed-data
+rule applies.
+
+## 5. Open the PR
 
 1. Work through the Definition of Done: tests, YARD, docs, ADR, CHANGELOG. If the issue changes
    status, setup or commands, update `docs/RESUME.md` in the same PR.
@@ -43,9 +72,13 @@ you need, and read only the files the issue touches.
 3. `script/claude/set-status $ARGUMENTS "Awaiting Human Review"`
 4. Never merge, never push to `main`.
 
-## 5. Hand off
+## 6. Hand off
 
 If you learned something a dependent needs that isn't obvious from the code or docs, comment on it
 as BryceAIRich, starting `Handoff from #$ARGUMENTS:`. Find dependents with
 `gh api repos/{owner}/{repo}/issues/$ARGUMENTS/dependencies/blocking --jq '.[] | "#\(.number) \(.title)"'`.
+For a UI ticket only, offer a screenshot as a follow-up action when you wrap up: another game or
+moment, rendered and sent as in step 4. In the desktop app, make it the wrap-up's question, with
+buttons to take or skip it; elsewhere, offer it in one line. Don't offer it for any other ticket.
+
 Finish with the PR link and: "After merging, run `/spawn_unblocked` in the desktop app."

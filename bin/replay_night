@@ -12,10 +12,12 @@
 # count that fits it, so --panels 2,4 --columns 1,2 gives 2x1, 2x2 and 4x1, 4x2. Without --columns a
 # layout is one row. --png writes one frame per layout, at --at seconds into the night; --serve
 # plays the layouts in turn in a browser, each for the whole night (or --hold seconds) at real speed.
+# --scale makes each LED that many pixels square in the PNG (default 1).
 #
 #   bin/replay_night path/to/font.bdf games/2026-11-25 --panels 2 --serve 8080
 #   bin/replay_night path/to/font.bdf games/2026-11-25 --panels 2,4,6 --columns 1,2,3 --png night.png --at 2400
 #   bin/replay_night path/to/font.bdf games/2026-11-25 --panels 4,6 --columns 2,3 --serve 8080 --hold 60
+#   bin/replay_night path/to/font.bdf games/2026-11-25 --panels 1 --png board.png --scale 8 --at 2400
 #   bin/replay_night path/to/font.bdf games/2026-11-25 --panels 12 --columns 4 --pace events --serve 8080
 #
 # The favorite team comes from --favorite or $NHL_FAVORITE_TEAM, as in bin/scoreboard.
@@ -94,6 +96,7 @@ parser = OptionParser.new do |opts|
   opts.on("--hold SECONDS", Float, "with --serve, seconds each layout plays before the next (default: the whole night)") { |s| options[:hold] = s }
   opts.on("--hardware", "play on the real panels, one layout sized to them, as bin/scoreboard does (run as root on the Pi)") { options[:hardware] = true }
   opts.on("--png FILE", "write one frame per layout as a PNG instead of playing") { |file| options[:png] = file }
+  opts.on("--scale N", Integer, "with --png, pixels per LED, e.g. 8 for a readable image (default 1)") { |n| options[:scale] = n }
   opts.on("--at SECONDS", Float, "with --png, the frame this many seconds into the night (default 0)") { |s| options[:at] = s }
   opts.on("--from-period N", Integer, "with --serve and --favorite, start the night when the favorite's game reaches period N, such as 2") { |n| options[:from_period] = n }
 end
@@ -104,6 +107,8 @@ abort "--delay can't be negative" if options[:delay].negative?
 abort "give --serve PORT, --png FILE or --hardware" unless options[:serve] || options[:png] || options[:hardware]
 abort "--hardware plays on the real panels; don't combine it with --serve or --png" if options[:hardware] && (options[:serve] || options[:png])
 abort "--at needs --png" if options[:at] && !options[:png]
+abort "--scale needs --png" if options[:scale] && !options[:png]
+abort "--scale must be at least 1" if options[:scale] && options[:scale] < 1
 abort "--hold needs --serve" if options[:hold] && !options[:serve]
 pace = options[:pace] || :game
 abort "--step needs --pace events" if options[:step] && pace != :events
@@ -204,7 +209,7 @@ if options[:png]
     display, picker = build_layout.call(panels, columns)
     canvas = display.show(picker.boards(night.states_at(at - options[:delay]), now: at))
     file = (layouts.size == 1) ? options[:png] : "#{base}-#{panels}x#{columns}.png"
-    File.binwrite(file, canvas.to_png(scale: 1))
+    File.binwrite(file, canvas.to_png(scale: options[:scale] || 1))
     "#{file} (#{panels} boards, #{columns} per row)"
   end
   puts "wrote #{written.join(", ")} at #{at}s, #{night.size} games"
