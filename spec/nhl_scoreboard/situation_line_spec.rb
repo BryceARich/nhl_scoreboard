@@ -87,9 +87,28 @@ RSpec.describe NhlScoreboard::SituationLine do
     expect(line.shows?(overtime("1331"))).to be(false)
   end
 
-  it "shows a power play or an empty net in overtime" do
-    expect(texts(overtime("1341"))).to eq(["3v4", "PP"])
-    expect(texts(overtime("0431"))).to eq(["EN", "4v3"])
+  describe "in overtime" do
+    {
+      "an away 4v3 power play" => ["1431", ["PP", "4v3"]],
+      "a home 4v3 power play" => ["1341", ["3v4", "PP"]],
+      "an away 5v3 power play" => ["1531", ["PP", "5v3"]],
+      "a home 5v3 power play" => ["1351", ["3v5", "PP"]],
+      "4v4" => ["1441", ["4v4"]],
+      "an away 5v4 power play" => ["1541", ["PP", "5v4"]],
+      "a home 5v4 power play" => ["1451", ["4v5", "PP"]],
+      "an away empty net at 4v3" => ["0431", ["EN", "4v3"]],
+      "a home empty net at 4v3" => ["1340", ["3v4", "EN"]],
+      "an away empty net on a power play" => ["0531", ["EN", "5v3"]],
+      "a home empty net on a power play" => ["1350", ["3v5", "EN"]]
+    }.each do |name, (code, expected)|
+      it "shows #{name}" do
+        expect(texts(overtime(code))).to eq(expected)
+      end
+    end
+
+    it "shows nothing at five-on-five, as playoff overtime is played, or in a penalty shot" do
+      %w[1551 1010 0101].each { |code| expect(line.shows?(overtime(code))).to be(false) }
+    end
   end
 
   describe "on the display" do
@@ -138,6 +157,69 @@ RSpec.describe NhlScoreboard::SituationLine do
       expect(bands(1.0, scored, step: 1)).to eq([[], []])
       expect(bands(2.0, scored, step: 40)).to eq([[], []])
       expect(bands(30.0, scored, step: 1000).first).to eq(["4v5", "PP"])
+    end
+
+    describe "while a goal ticks" do
+      let(:goal) { NhlScoreboard::GameState::Goal.new(tri_code: "CHI", period: 2, clock: "12:34", scorer: "0") }
+      let(:neighbour) { other.with(situation: NhlScoreboard::GameState::Situation.from_code("1541")) }
+
+      # Shows the games at a step, and returns each board's band texts and the colours lit in the band.
+      def frame(games, seconds, step)
+        time[0] = seconds
+        drawn.clear
+        shown = display.show(games, step: step)
+        colors = (0...128).flat_map { |x| (24...32).map { |y| shown.pixel(x, y) } }.uniq - [[0, 0, 0]]
+        band = drawn.select { |text, _| text.match?(/\A(PP|EN|SOG|HITS|\dv\d)\z/) }
+        [band.partition { |_, x| x < 64 }.map { |texts| texts.map(&:first) }, colors]
+      end
+
+      {
+        "a 5v4 power play" => ["1451", :regulation, ["4v5", "PP"]],
+        "a 5v3 power play" => ["1531", :regulation, ["PP", "5v3"]],
+        "4v4" => ["1441", :regulation, ["4v4"]],
+        "an empty net" => ["0651", :regulation, ["EN", "6v5"]],
+        "a short-handed empty net" => ["1550", :regulation, ["5v5", "EN"]],
+        "an overtime power play" => ["1341", :overtime, ["3v4", "PP"]],
+        "overtime 4v4" => ["1441", :overtime, ["4v4"]],
+        "an overtime empty net" => ["0431", :overtime, ["EN", "4v3"]],
+        "five-on-five" => ["1551", :regulation, ["SOG"]],
+        "overtime three-on-three" => ["1331", :overtime, ["SOG"]]
+      }.each do |name, (code, phase, idle)|
+        [["its own board", 0], ["the board beside it", 1]].each do |where, scorer|
+          it "gives a goal the band over #{name}, scored on #{where}, then brings it back" do
+            games = [state(code, phase: phase, period_type: phase), neighbour]
+            scored = games.each_with_index.map { |game, index| (index == scorer) ? game.with(goals: [goal]) : game }
+
+            expect(frame(games, 0.0, 0).first.first).to eq(idle)
+            frame(scored, 1.0, 1)
+            texts, colors = frame(scored, 2.0, 60)
+            expect(texts).to eq([[], []])
+            expect(colors).to eq([NhlScoreboard::TeamColors.rgb_for("CHI")])
+            texts, _ = frame(scored, 3.0, 1000)
+            expect(texts.last).to eq(["PP", "5v4"])
+            expect(texts.first).to eq((idle == ["SOG"]) ? ["HITS"] : idle)
+          end
+        end
+      end
+
+      it "shows the situation as it stands once the goal has scrolled off, such as stats after a power-play goal" do
+        frame([state("1451"), neighbour], 0.0, 0)
+        scored = [state(nil, goals: [goal]), neighbour]
+        expect(frame(scored, 1.0, 1).first).to eq([[], []])
+        expect(frame(scored, 30.0, 1000).first.first).to eq(["SOG"])
+      end
+
+      it "leaves the other row's situation showing" do
+        matrix = NhlScoreboard::FakeMatrix.new(NhlScoreboard::MatrixSettings.new(rows: 64, cols: 64, chain_length: 1))
+        stacked = NhlScoreboard::GameDisplay.for_font(matrix, font, NhlScoreboard::LogoLibrary.load,
+          grid: NhlScoreboard::BoardGrid.new(boards: 2, columns: 1))
+        games = [state("1451"), neighbour]
+        stacked.show(games, step: 0)
+        drawn.clear
+        stacked.show([games.first.with(goals: [goal]), neighbour], step: 40)
+        expect(drawn.map(&:first)).to include("PP", "5v4")
+        expect(drawn.map(&:first)).not_to include("4v5")
+      end
     end
 
     it "shows a situation for a game with no stats" do
