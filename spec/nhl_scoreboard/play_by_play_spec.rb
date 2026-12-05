@@ -69,6 +69,54 @@ RSpec.describe NhlScoreboard::PlayByPlay do
       expect(states.map { |state| state.away_team.tri_code }.uniq).to eq(["CHI"])
     end
 
+    describe "shots on goal" do
+      # A synthetic shot or other attempt, at a time in a period.
+      def attempt(type, team, period:, time:, remaining:, period_type: "REG")
+        {"typeDescKey" => type, "periodDescriptor" => {"number" => period, "periodType" => period_type},
+         "timeInPeriod" => time, "timeRemaining" => remaining, "details" => {"eventOwnerTeamId" => team}}
+      end
+
+      let(:with_shots) do
+        extra = [
+          attempt("shot-on-goal", 2, period: 1, time: "01:00", remaining: "19:00"),
+          attempt("missed-shot", 2, period: 1, time: "03:00", remaining: "17:00"),
+          attempt("blocked-shot", 1, period: 1, time: "04:00", remaining: "16:00"),
+          attempt("shot-on-goal", 1, period: 2, time: "01:00", remaining: "19:00")
+        ]
+        payload.merge("plays" => payload["plays"] + extra)
+      end
+      let(:counted) { described_class.snapshots(with_shots).map(&:state) }
+
+      def shots(state) = [state.home_team.shots, state.away_team.shots]
+
+      it "starts at none for both teams" do
+        expect(shots(counted.first)).to eq([0, 0])
+      end
+
+      it "counts each shot on goal and goal from the second it happened, and no misses or blocks" do
+        expect(shots(counted[59])).to eq([0, 0])
+        expect(shots(counted[60])).to eq([0, 1])
+        expect(shots(counted[120])).to eq([1, 1])
+        expect(shots(counted[599])).to eq([1, 1])
+        expect(shots(counted.last)).to eq([3, 2])
+      end
+
+      it "counts the same running totals one play at a time" do
+        by_play = described_class.snapshots(with_shots, pace: :events).map(&:state)
+        expect(shots(by_play[1])).to eq([0, 1])
+        expect(shots(by_play.last)).to eq([3, 2])
+      end
+
+      it "leaves the shootout's attempts out" do
+        shootout = [
+          attempt("shot-on-goal", 1, period: 5, time: "00:00", remaining: "00:00", period_type: "SO"),
+          attempt("goal", 2, period: 5, time: "00:00", remaining: "00:00", period_type: "SO")
+        ]
+        last = described_class.snapshots(payload.merge("plays" => payload["plays"] + shootout)).last.state
+        expect(shots(last)).to eq([2, 1])
+      end
+    end
+
     it "gives a recording that replays with the same states" do
       replayed = NhlScoreboard::GameSequence.replay(snapshots).first(3)
       expect(replayed).to eq(states.first(3))

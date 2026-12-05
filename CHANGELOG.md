@@ -7,6 +7,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Shots on goal in the bottom band (C1-22): while no goal is ticking in a row, the band under each
+  board shows the away team's shots on the left, `SOG`, and the home team's on the right. A goal takes
+  the band as before. It is empty before a game, in a shootout, and for recordings without shots.
+  `GameState` teams gain `shots`, filled from `sports_ingest` live and counted from the plays by
+  `PlayByPlay`. The README suggests `--step 10` for watching them in a replay. Decision in ADR 0054.
+  Build order: C1-22.
+
 - Screenshot step for UI tickets (C1-19): `/work_issue` now renders the fake canvas to a PNG in the
   session's scratch folder, shows it in the session, and offers another at wrap-up, for tickets that
   change what the boards show. Nothing it renders is committed. `bin/replay_night --png` takes

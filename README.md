@@ -35,5 +35,19 @@ bundle exec standardrb # lint
 To line the boards up with a TV broadcast that runs behind the live feed, `bin/scoreboard --delay SECONDS`
 holds them back by that many seconds (see [setup and running](docs/RESUME.md#running-the-app)).
 
+## Watching shots on goal in a replay
+
+While no goal is ticking, the band under each row of boards shows each game's shots on goal. A replay
+with `--pace events` steps one play a second by default, so goals arrive faster than the ticker can
+scroll them and the shots barely show. Slow it with `--step 10` (seconds between plays; a full night
+takes about an hour):
+
+```bash
+script/claude/run bin/replay_night ~/rpi-rgb-led-matrix/fonts/5x7.bdf ~/nhl-games/2026-11-25 --panels 4 --columns 2 --pace events --step 10 --serve 8080
+```
+
+Use 15 or 20 for longer gaps between goals. Fetching a night is in
+[`docs/RESUME.md`](docs/RESUME.md#fake-canvas-on-the-mac).
+
 Work is tracked in [issues](https://github.com/BryceARich/nhl_scoreboard/issues) titled
 `[C1-yy]`, in build order.

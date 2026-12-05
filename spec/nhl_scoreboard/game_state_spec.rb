@@ -27,6 +27,21 @@ RSpec.describe NhlScoreboard::GameState do
     expect(described_class.from_h(JSON.parse(JSON.generate(state.as_hash)))).to eq(state)
   end
 
+  it "reads each team's shots on goal and writes them back" do
+    state = described_class.from_h(data.merge(
+      "home_team" => {"tri_code" => "COL", "score" => 3, "shots" => 18},
+      "away_team" => {"tri_code" => "CHI", "score" => 2, "shots" => 12}
+    ))
+    expect([state.home_team.shots, state.away_team.shots]).to eq([18, 12])
+    expect(state.as_hash["away_team"]).to include("shots" => 12)
+    expect(described_class.from_h(JSON.parse(JSON.generate(state.as_hash)))).to eq(state)
+  end
+
+  it "reads a state recorded without shots on goal, with the shots unknown" do
+    state = described_class.from_h(data)
+    expect([state.home_team.shots, state.away_team.shots]).to eq([nil, nil])
+  end
+
   it "writes an absent period type and an empty goal list" do
     state = described_class.from_h(data.merge("period_type" => nil, "goals" => nil))
     expect(state.as_hash).to include("period_type" => nil, "goals" => [])

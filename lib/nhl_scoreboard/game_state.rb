@@ -5,8 +5,8 @@ require "json"
 require_relative "error"
 
 module NhlScoreboard
-  # One game's state as the scoreboard shows it: the period, the clock, both teams and their
-  # scores, and the goals so far. It has the same readers the layout uses on a
+  # One game's state as the scoreboard shows it: the period, the clock, both teams with their
+  # scores and shots on goal, and the goals so far. It has the same readers the layout uses on a
   # `SportsIngest::NHL::GameScore` (ADR 0005), so the live game and a hand-written one draw the
   # same way.
   #
@@ -28,7 +28,10 @@ module NhlScoreboard
     #   @return [String] the NHL's three-letter code, such as "COL"; {TeamLogos} maps it to a logo.
     # @!attribute [rw] score
     #   @return [Integer, nil] the team's goals, or nil before the game starts.
-    Team = Struct.new(:tri_code, :score)
+    # @!attribute [rw] shots
+    #   @return [Integer, nil] the team's shots on goal, or nil when unknown (before the game starts,
+    #     or in a recording made without them).
+    Team = Struct.new(:tri_code, :score, :shots)
 
     # One goal, for the goal ticker (C1-05).
     #
@@ -142,7 +145,7 @@ module NhlScoreboard
     # @param data [Hash] one team's object.
     # @return [Team]
     def self.team_from(data)
-      Team.new(tri_code: data.fetch("tri_code"), score: data["score"])
+      Team.new(tri_code: data.fetch("tri_code"), score: data["score"], shots: data["shots"])
     end
 
     # @api private
@@ -157,7 +160,7 @@ module NhlScoreboard
     # @param team [Team] one team.
     # @return [Hash{String => Object}]
     def team_hash(team)
-      {"tri_code" => team.tri_code, "score" => team.score}
+      {"tri_code" => team.tri_code, "score" => team.score, "shots" => team.shots}
     end
 
     # @api private
