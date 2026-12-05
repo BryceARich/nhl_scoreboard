@@ -2,7 +2,7 @@
 
 Start here after time away. Update this file when status or setup changes.
 
-_Last updated: 2026-12-04 (C1-19)._
+_Last updated: 2026-12-04 (C1-20)._
 
 ## Current status
 
@@ -37,6 +37,7 @@ from the NHL yet: the recorder for live games is still to come. A run on a real 
 **C1-10** (#25) fixes the goal ticker, which never scrolled: the main loop now keeps a scroll clock and
 redraws ten times a second (ADR 0025). Its specs pass; a run on the panels is for the maintainer.
 **C1-19** (#49) adds a screenshot step to `/work_issue` for UI tickets ([below](#screenshots-for-ui-tickets)).
+**C1-20** (#47) puts the home logo on the right on every board (the slots were swapped). Its specs pass offline; checking the real panels is for the maintainer.
 CI runs the licensed-data guard and the specs and lint on every pull request and on `main`. Check each issue's
 "Blocked by", which can name `sports_ingest` issues. `script/claude/ready-issues --all` does that
 for you, and `/spawn_unblocked` starts sessions for the ready ones.
