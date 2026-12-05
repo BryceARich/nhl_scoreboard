@@ -1,13 +1,15 @@
 # frozen_string_literal: true
 
 module NhlScoreboard
-  # When each row's idle band moves to the next team stat (C1-25, ADR 0060). Every row has its own
-  # position, which goes up by one each {#seconds}. A goal taking the band {#interrupt}s the row, and
-  # when the band is idle again the rotation resumes at the next stat, with a full interval.
+  # When each game's idle band moves to the next team stat (C1-25, ADR 0060). Every game has its own
+  # position, which goes up by one each {#seconds} while the game's band is idle on the boards. A game
+  # that stops being shown, because a goal took its row's band or another game took its board, keeps
+  # its place: when it's shown again it resumes at the next stat, with a full interval. So the rotation
+  # of games on a board can't lock a game to the same few stats.
   #
   # @example
   #   rotation = NhlScoreboard::StatRotation.new(seconds: 5, clock: -> { now })
-  #   rotation.position(0) # => 0, and 1 five seconds later
+  #   rotation.positions([game]) # => {game => 0}, and {game => 1} five seconds later
   class StatRotation
     # @return [Integer] the seconds each stat holds the band by default.
     DEFAULT_SECONDS = 5
@@ -25,39 +27,39 @@ module NhlScoreboard
 
       @seconds = seconds
       @clock = clock
-      @rows = {}
+      @games = {}
     end
 
-    # The position of an idle row's rotation now. The first call for a row starts it at 0.
+    # The positions now of the games whose bands are idle. Call it once a frame with all of them: any
+    # other game stops its rotation until it is passed again. A game's first call starts it at 0.
     #
-    # @param row [Integer] the row of boards.
-    # @return [Integer] how many stats the row has moved past; {StatsLine} wraps it around a game's stats.
+    # @param keys [Array<Object>] a key for each game showing a stat this frame, equal from frame to frame.
+    # @return [Hash{Object => Integer}] by key, how many stats the game has moved past; {StatsLine}
+    #   wraps it around the game's stats.
     # @example
-    #   rotation.position(0) # => 0
-    def position(row)
+    #   rotation.positions([["COL", "CHI"]]) # => {["COL", "CHI"] => 0}
+    def positions(keys)
       now = @clock.call
-      state = (@rows[row] ||= {position: 0, since: now})
-      if state[:since].nil?
-        state[:position] += 1
-        state[:since] = now
+      @games.each { |key, game| game[:since] = nil unless keys.include?(key) }
+      keys.to_h { |key| [key, advance(@games[key] ||= {position: 0, since: now}, now)] }
+    end
+
+    private
+
+    # @param game [Hash] one game's position and the time its current stat started, nil while it's stopped.
+    # @param now [Numeric] the current time.
+    # @return [Integer] the position after moving it on to +now+.
+    def advance(game, now)
+      if game[:since].nil?
+        game[:position] += 1
+        game[:since] = now
       else
         # Rounded before the floor, so float error can't hold a stat a frame too long.
-        steps = ((now - state[:since]) / seconds.to_f).round(6).floor
-        state[:position] += steps
-        state[:since] += steps * seconds
+        steps = ((now - game[:since]) / seconds.to_f).round(6).floor
+        game[:position] += steps
+        game[:since] += steps * seconds
       end
-      state[:position]
-    end
-
-    # Stops a row's rotation while a goal has its band. A row that never showed a stat still starts
-    # at the first.
-    #
-    # @param row [Integer] the row of boards.
-    # @return [void]
-    # @example
-    #   rotation.interrupt(0)
-    def interrupt(row)
-      @rows[row]&.store(:since, nil)
+      game[:position]
     end
   end
 end

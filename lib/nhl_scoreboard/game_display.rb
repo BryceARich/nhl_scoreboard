@@ -19,8 +19,8 @@ module NhlScoreboard
   # the game first appears are history: they aren't queued, unless +scroll_history+ says to replay them.
   #
   # While a row's band has no goal on it, it shows one team stat of each of the row's games under that
-  # game's board ({StatsLine}), moving to the next every few seconds ({StatRotation}, ADRs 0054 and
-  # 0060). A goal takes the whole row's band until its queue is empty.
+  # game's board ({StatsLine}), moving each game to its next stat every few seconds ({StatRotation},
+  # ADRs 0054 and 0060). A goal takes the whole row's band until its queue is empty.
   #
   # Without a grid, the games sit side by side in one row, as they did before the grid existed.
   #
@@ -45,7 +45,7 @@ module NhlScoreboard
     # @return [StatsLine, nil] draws a team stat in an idle band, or nil to leave it empty.
     attr_reader :stats_line
 
-    # @return [StatRotation] says which stat each row's idle band shows.
+    # @return [StatRotation] says which stat each game's idle band shows.
     attr_reader :stat_rotation
 
     # @return [BoardGrid, nil] where the boards sit, or nil to lay the games out in one row.
@@ -141,6 +141,7 @@ module NhlScoreboard
     # @param step [Integer] the scroll step.
     # @return [void]
     def draw_tickers(canvas, states, layout_grid, step)
+      idle_rows = []
       layout_grid.rows.times do |row|
         band = layout_grid.ticker_band(row)
         layout_grid.boards_in_row(row).each do |index|
@@ -148,30 +149,39 @@ module NhlScoreboard
         end
         queue = @queues[row]
         queue.reject! { |entry| step - entry[:start] >= entry[:span] }
-        if queue.empty?
-          draw_stats(canvas, row, band, states, layout_grid)
-        else
-          stat_rotation.interrupt(row)
-        end
+        idle_rows << row if queue.empty?
         queue.each do |entry|
           ticker.draw_once(canvas, entry[:goal], step: step - entry[:start], x: band.x, top: band.top, width: band.width) if step >= entry[:start]
         end
       end
+      draw_stats(canvas, idle_rows, states, layout_grid)
     end
 
+    # Draws a stat under each game in the idle rows. The rotation is told about all of them at once,
+    # so the games in a row with a goal, and those off the boards, wait.
+    #
     # @param canvas [Canvas, FakeCanvas] the canvas.
-    # @param row [Integer] a row whose band is idle.
-    # @param band [#top] the row's band.
+    # @param rows [Array<Integer>] the rows whose bands are idle.
     # @param states [Array<GameState>] the games, board order.
     # @param layout_grid [BoardGrid] the grid.
     # @return [void]
-    def draw_stats(canvas, row, band, states, layout_grid)
+    def draw_stats(canvas, rows, states, layout_grid)
       return unless stats_line
 
-      position = stat_rotation.position(row)
-      layout_grid.boards_in_row(row).each do |index|
-        stats_line.draw(canvas, states[index], tick: position, x: layout_grid.origin(index).first, top: band.top) if states[index]
+      boards = rows.flat_map do |row|
+        top = layout_grid.ticker_band(row).top
+        layout_grid.boards_in_row(row).filter_map { |index| [states[index], layout_grid.origin(index).first, top] if states[index] }
       end
+      positions = stat_rotation.positions(boards.map { |state, _x, _top| key(state) })
+      boards.each do |state, x, top|
+        stats_line.draw(canvas, state, tick: positions.fetch(key(state)), x: x, top: top)
+      end
+    end
+
+    # @param state [GameState] a game.
+    # @return [Array<String>] its identity across frames: the two teams' codes.
+    def key(state)
+      [state.home_team.tri_code, state.away_team.tri_code]
     end
 
     # Queues a game's goals that aren't queued yet. The first time a game appears its goals are
@@ -184,7 +194,7 @@ module NhlScoreboard
     # @param step [Integer] the scroll step the goal is queued at.
     # @return [void]
     def queue_new_goals(canvas, row, band, state, step)
-      game = [state.home_team.tri_code, state.away_team.tri_code]
+      game = key(state)
       new_game = @known_games.add?(game)
       state.goals.each do |goal|
         next unless @queued_goals.add?([game, goal.tri_code, goal.period, goal.clock, goal.scorer])

@@ -170,6 +170,34 @@ RSpec.describe NhlScoreboard::StatsLine do
         expect(label_at(36.0, scored, step: 1050)).to eq(["BLK"])
       end
 
+      it "shows every game every stat when the games also take turns on a board" do
+        games = %w[COL TOR BOS NYR DAL].map do |code|
+          full_state.with(home_team: NhlScoreboard::GameState::Team.new(tri_code: code, score: 1, shots: 18, **full(21)))
+        end
+        picker = NhlScoreboard::GamePicker.new(favorite: "COL", dwell: 10, board_count: 2)
+        seen = Hash.new { |hash, code| hash[code] = [] }
+        allow(display.stats_line).to receive(:draw) do |_canvas, game, tick:, **|
+          seen[game.home_team.tri_code] |= [tick % NhlScoreboard::TeamStat::ALL.size]
+        end
+
+        # Four games share the second board, 10 s each: a rotation per board would show each only two.
+        (0..160).each do |second|
+          time[0] = second.to_f
+          display.show(picker.boards(games, now: second), step: second)
+        end
+
+        expect(seen.keys).to match_array(%w[COL TOR BOS NYR DAL])
+        expect(seen.values.map(&:size)).to all(eq(NhlScoreboard::TeamStat::ALL.size))
+      end
+
+      it "starts a game's next turn on a board at the stat after the last it showed" do
+        other = full_state.with(home_team: NhlScoreboard::GameState::Team.new(tri_code: "TOR", score: 1, shots: 18, **full(21)))
+        expect(label_at(0.0)).to eq(["SOG"])
+        expect(label_at(5.0)).to eq(["HITS"])
+        expect(label_at(10.0, [other])).to eq(["SOG"])
+        expect(label_at(20.0)).to eq(["BLK"])
+      end
+
       it "stays on shots for a game with no other stat" do
         expect(label_at(0.0, [state])).to eq(["SOG"])
         expect(label_at(5.0, [state])).to eq(["SOG"])

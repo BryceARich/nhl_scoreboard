@@ -39,9 +39,10 @@ holds them back by that many seconds (see [setup and running](docs/RESUME.md#run
 
 While no goal is ticking, the band under each row of boards shows one team stat per game, away on the
 left and home on the right: `SOG`, `HITS`, `BLK`, `FO%`, `GV`, `TK`, `PIM` and `PP`
-(goals/opportunities). It moves to the next every 5 seconds; `--stat-seconds SECONDS` changes that on
+(goals/opportunities). Each game moves to its next stat every 5 seconds while it's shown, and keeps its
+place while another game has its board, so neighbouring boards can show different stats; `--stat-seconds SECONDS` changes that on
 `bin/scoreboard`, `bin/replay_night`, `bin/fake_panels` and `script/pi/provision`. A goal takes the
-band, and the rotation resumes at the next stat once the scorer has scrolled off. A stat a game
+band, and the games in that row resume at their next stat once the scorer has scrolled off. A stat a game
 doesn't have is skipped; replays from play-by-play have no `PP`
 ([ADR 0060](docs/adr/0060-rotate-team-stats-in-the-idle-band.md)).
 
