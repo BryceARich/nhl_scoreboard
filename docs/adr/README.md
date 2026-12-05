@@ -32,3 +32,4 @@ didn't, and what follows.
 | [0029](0029-follow-todays-games.md) | Follow the local day's games in the main loop, and drop a final game after one dwell | Proposed |
 | [0030](0030-delay-the-boards-in-the-main-loop.md) | Hold the boards back by a delay, by buffering the reads in the main loop | Proposed |
 | [0039](0039-keep-the-favorites-final-board.md) | Keep the favorite's final game on its board after a win, and drop it at once after a loss | Proposed |
+| [0008](0008-systemd-service-and-provision-script.md) | Run the scoreboard as a systemd service, set up by one provision script, with its settings in an env file | Proposed |

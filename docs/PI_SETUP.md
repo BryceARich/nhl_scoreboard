@@ -2,7 +2,7 @@
 
 Setting up a Raspberry Pi from a blank card, without a keyboard or monitor, and working on it from
 a Mac over SSH. Linked from [`RESUME.md`](RESUME.md#setup). The panels and librgbmatrix are in
-[`HARDWARE.md`](HARDWARE.md); starting the scoreboard on boot is C1-07.
+[`HARDWARE.md`](HARDWARE.md); starting the scoreboard on boot is in [`PI_SERVICE.md`](PI_SERVICE.md).
 
 Below, `<hostname>` and `<user>` are whatever you choose in Imager. Each step says where it runs:
 **[Mac]** is a Mac terminal, **[Pi]** is an SSH session into the Pi.

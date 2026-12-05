@@ -24,6 +24,9 @@ module NhlScoreboard
     attr_reader :hardware_mapping
     # @return [Integer] GPIO slowdown; higher is safer on a fast Pi (`--led-slowdown-gpio`).
     attr_reader :gpio_slowdown
+    # @return [Integer] cap on the panels' refresh rate in Hz, 0 for the library's own default
+    #   (`--led-limit-refresh-rate-hz`). Lower it if the panels flicker or the Pi is busy.
+    attr_reader :limit_refresh_rate_hz
 
     # Builds settings. Every argument has the RESUME default, so `new` gives the real panels.
     #
@@ -33,16 +36,18 @@ module NhlScoreboard
     # @param parallel [Integer] parallel chains on the Pi.
     # @param hardware_mapping [String] wiring name, `"regular"` for the RESUME wiring.
     # @param gpio_slowdown [Integer] GPIO slowdown, 0 for none.
+    # @param limit_refresh_rate_hz [Integer] refresh-rate cap in Hz, 0 for the library's default.
     # @return [MatrixSettings] the settings.
-    # @raise [Error] if a count is below 1 or the slowdown is negative.
+    # @raise [Error] if a count is below 1, or the slowdown or refresh cap is negative.
     # @example
     #   NhlScoreboard::MatrixSettings.new.chain_length # => 4
     def initialize(rows: 32, cols: 32, chain_length: 4, parallel: 1,
-      hardware_mapping: "regular", gpio_slowdown: 2)
+      hardware_mapping: "regular", gpio_slowdown: 2, limit_refresh_rate_hz: 0)
       {rows: rows, cols: cols, chain_length: chain_length, parallel: parallel}.each do |name, value|
         raise Error, "#{name} must be at least 1, got #{value}" if value < 1
       end
       raise Error, "gpio_slowdown can't be negative, got #{gpio_slowdown}" if gpio_slowdown.negative?
+      raise Error, "limit_refresh_rate_hz can't be negative, got #{limit_refresh_rate_hz}" if limit_refresh_rate_hz.negative?
 
       @rows = rows
       @cols = cols
@@ -50,6 +55,7 @@ module NhlScoreboard
       @parallel = parallel
       @hardware_mapping = hardware_mapping
       @gpio_slowdown = gpio_slowdown
+      @limit_refresh_rate_hz = limit_refresh_rate_hz
     end
 
     # Width of the whole chain in pixels, `cols * chain_length`.
@@ -72,6 +78,7 @@ module NhlScoreboard
         options[:cols] = cols
         options[:chain_length] = chain_length
         options[:parallel] = parallel
+        options[:limit_refresh_rate_hz] = limit_refresh_rate_hz
         options.use_hardware_mapping(hardware_mapping)
       end
     end
@@ -85,6 +92,9 @@ module NhlScoreboard
       Native::RuntimeOptions.new.tap do |options|
         options[:gpio_slowdown] = gpio_slowdown
         options[:do_gpio_init] = true
+        # -1 turns dropping privileges off. The C library copies only non-zero values, so 0 would keep
+        # its default (drop to `daemon`), and the scoreboard would then lose access to the checkout.
+        options[:drop_privileges] = -1
       end
     end
   end

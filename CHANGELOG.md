@@ -36,6 +36,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Pi service (C1-07): `script/pi/provision --font FONT` sets up Ruby and the gems, builds librgbmatrix
+  at its pinned commit if it isn't installed, and installs and enables `deploy/nhl-scoreboard.service`,
+  a systemd unit that starts `bin/scoreboard` on boot and restarts it after a crash. Its settings
+  (`--favorite`, `--boards`, `--columns`, `--dwell`, `--delay`, `--refresh-limit`, `--isolcpus`) are kept in
+  `/etc/nhl-scoreboard.env`, so a change is an edit and a restart; `--isolcpus` pins the service to a
+  CPU kept off the scheduler. Logs go to `/var/log/nhl-scoreboard/scoreboard.log`, rotated daily by
+  `deploy/nhl-scoreboard.logrotate`. `bin/scoreboard --refresh-limit HZ` caps the panels' refresh rate.
+  See `docs/PI_SERVICE.md` and ADR 0008. Build order: C1-07.
 - Pi setup guide (C1-17): `docs/PI_SETUP.md` covers flashing Raspberry Pi OS Lite (64-bit) headless
   with Imager, SSH from a Mac, running `bin/setup` in `tmux`, and reaching a Pi-side `--serve`
   preview through an SSH tunnel, since the preview server listens on `127.0.0.1` only. It warns that

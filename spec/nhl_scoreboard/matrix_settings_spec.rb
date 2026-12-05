@@ -34,6 +34,11 @@ RSpec.describe NhlScoreboard::MatrixSettings do
       expect(options[:hardware_mapping].get_string(0)).to eq("regular")
     end
 
+    it "passes the refresh-rate cap through, 0 meaning the library's default" do
+      expect(options[:limit_refresh_rate_hz]).to eq(0)
+      expect(described_class.new(limit_refresh_rate_hz: 120).native_options[:limit_refresh_rate_hz]).to eq(120)
+    end
+
     it "leaves unset options at zero, so the library uses its defaults" do
       expect(options[:brightness]).to eq(0)
       expect(options[:led_rgb_sequence].null?).to be(true)
@@ -50,7 +55,7 @@ RSpec.describe NhlScoreboard::MatrixSettings do
 
     it "keeps daemon mode and privilege dropping off" do
       expect(options[:daemon]).to eq(0)
-      expect(options[:drop_privileges]).to eq(0)
+      expect(options[:drop_privileges]).to eq(-1)
     end
   end
 
@@ -62,6 +67,10 @@ RSpec.describe NhlScoreboard::MatrixSettings do
 
     it "rejects a negative GPIO slowdown" do
       expect { described_class.new(gpio_slowdown: -1) }.to raise_error(NhlScoreboard::Error, /gpio_slowdown/)
+    end
+
+    it "rejects a negative refresh-rate cap" do
+      expect { described_class.new(limit_refresh_rate_hz: -1) }.to raise_error(NhlScoreboard::Error, /limit_refresh_rate_hz/)
     end
   end
 end

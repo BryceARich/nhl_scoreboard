@@ -23,6 +23,13 @@ RSpec.describe NhlScoreboard::GameDisplay do
     expect(shown.pixel(44, 2)).to eq(logos.fetch("blackhawks").pixel(0, 0))
   end
 
+  it "reuses one back buffer across frames instead of creating a canvas each time" do
+    allow(matrix).to receive(:offscreen_canvas).and_call_original
+    3.times { |frame| display.show(state(home: "COL", away: "CHI"), step: frame) }
+
+    expect(matrix).to have_received(:offscreen_canvas).once
+  end
+
   it "shows a different state with a different logo, from the same display" do
     display.show(state(home: "COL", away: "CHI"))
     shown = display.show(state(home: "VGK", away: "CHI"))

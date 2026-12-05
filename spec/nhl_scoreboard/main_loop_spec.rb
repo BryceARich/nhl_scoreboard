@@ -105,6 +105,13 @@ RSpec.describe NhlScoreboard::MainLoop do
     expect(logger.string).to include("read failed (SocketError: no route to host)")
   end
 
+  it "logs how long each successful read took" do
+    loop_ = build
+    loop_.tick(0)
+
+    expect(logger.string).to match(/scoreboard: read took \d+\.\d{2}s/)
+  end
+
   it "retries after 5, 10, 20 seconds while the source stays down, capped at 300" do
     failing = -> {
       source_calls << true

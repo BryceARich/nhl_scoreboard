@@ -72,15 +72,17 @@ module NhlScoreboard
     def show(states, step: 0)
       states = [states] unless states.is_a?(Array)
       layout_grid = grid || BoardGrid.new(boards: [states.size, 1].max, columns: [states.size, 1].max)
-      check_fit!(layout_grid, states)
-      canvas = matrix.offscreen_canvas
+      # One back buffer for the life of the display: swap_on_vsync hands back the free buffer, so each
+      # frame reuses it. Creating a canvas per frame leaks one in the C library (it warns after 500).
+      canvas = @back ||= matrix.offscreen_canvas
+      check_fit!(layout_grid, states, canvas)
       canvas.fill(0, 0, 0)
       states.each_with_index do |state, index|
         x, y = layout_grid.origin(index)
         layout.draw(canvas, state, home_logo: logo_for(state.home_team), away_logo: logo_for(state.away_team), x: x, y: y)
       end
       draw_tickers(canvas, states, layout_grid, step) if ticker
-      matrix.swap_on_vsync(canvas)
+      @back = matrix.swap_on_vsync(canvas)
       matrix.canvas
     end
 
@@ -147,12 +149,12 @@ module NhlScoreboard
 
     # @param layout_grid [BoardGrid] the grid the boards sit in.
     # @param states [Array<GameState>] the games to show.
+    # @param canvas [Canvas, FakeCanvas] the back buffer, for its size.
     # @return [void]
     # @raise [ArgumentError] if the games outnumber the boards, or the grid is bigger than the canvas.
-    def check_fit!(layout_grid, states)
+    def check_fit!(layout_grid, states, canvas)
       raise ArgumentError, "#{states.size} games don't fit #{layout_grid.boards} boards" if states.size > layout_grid.boards
 
-      canvas = matrix.offscreen_canvas
       return if layout_grid.width <= canvas.width && layout_grid.height <= canvas.height
 
       raise ArgumentError, "a #{layout_grid.width}x#{layout_grid.height} grid doesn't fit the #{canvas.width}x#{canvas.height} panels"

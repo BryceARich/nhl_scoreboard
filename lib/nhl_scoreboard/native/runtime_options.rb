@@ -5,7 +5,8 @@ require "ffi"
 module NhlScoreboard
   module Native
     # C struct `RGBLedRuntimeOptions` from `led-matrix-c.h`, at the commit pinned in
-    # docs/RESUME.md. `daemon` and `drop_privileges` are 0 (off) here; `do_gpio_init` must be
+    # docs/RESUME.md. `daemon` is 0 (off) here and `drop_privileges` is -1 (off, see MatrixSettings;
+    # 0 would keep the library's default of dropping to `daemon`); `do_gpio_init` must be
     # set to true, because a zeroed bool would skip GPIO setup.
     class RuntimeOptions < FFI::Struct
       layout :gpio_slowdown, :int,
