@@ -78,4 +78,28 @@ RSpec.describe NhlScoreboard::BoardGrid do
   it "rejects a row that isn't in the grid" do
     expect { described_class.new(boards: 2, columns: 2).ticker_band(1) }.to raise_error(ArgumentError, /row 1/)
   end
+
+  it "builds the grid a command asks for, or a full grid of the canvas without boards" do
+    given = described_class.from_options(canvas_width: 256, canvas_height: 64, boards: 3, columns: 2)
+    expect([given.boards, given.columns, given.rows]).to eq([3, 2, 2])
+
+    one_row = described_class.from_options(canvas_width: 256, canvas_height: 64, boards: 3)
+    expect([one_row.columns, one_row.rows]).to eq([3, 1])
+
+    full = described_class.from_options(canvas_width: 128, canvas_height: 32)
+    expect([full.boards, full.columns]).to eq([2, 2])
+  end
+
+  it "rejects a grid from options that is bigger than the canvas, with the panels in the message" do
+    expect { described_class.from_options(canvas_width: 128, canvas_height: 32, boards: 3, columns: 3) }
+      .to raise_error(ArgumentError, "a 192x32 grid doesn't fit the 128x32 panels")
+  end
+
+  it "checks a grid against a canvas with fit! and fits?" do
+    grid = described_class.new(boards: 2, columns: 2)
+    expect(grid.fits?(width: 128, height: 32)).to be(true)
+    expect(grid.fits?(width: 64, height: 32)).to be(false)
+    expect(grid.fit!(width: 128, height: 32)).to equal(grid)
+    expect { grid.fit!(width: 128, height: 31) }.to raise_error(ArgumentError, /doesn't fit the 128x31 panels/)
+  end
 end

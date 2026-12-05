@@ -76,6 +76,50 @@ module NhlScoreboard
       new(boards: columns * rows, columns: columns)
     end
 
+    # The grid a command asks for, checked against the canvas it draws on. With +boards+ it is that
+    # many boards, +columns+ to a row (all on one row by default); without it, a full grid of the canvas
+    # ({.for_canvas}). Used by `bin/scoreboard`, `bin/fake_panels --live` and `bin/replay_night --hardware`.
+    #
+    # @param canvas_width [Integer] the canvas width in columns.
+    # @param canvas_height [Integer] the canvas height in rows.
+    # @param boards [Integer, nil] how many boards, or nil for a full grid of the canvas.
+    # @param columns [Integer, nil] boards per row; defaults to +boards+ (one row).
+    # @return [BoardGrid] the grid, which fits the canvas.
+    # @raise [ArgumentError] if the numbers aren't positive, the canvas holds no boards, or the grid is bigger than the canvas.
+    # @example
+    #   NhlScoreboard::BoardGrid.from_options(canvas_width: 256, canvas_height: 32, boards: 4, columns: 2).rows # => 2
+    def self.from_options(canvas_width:, canvas_height:, boards: nil, columns: nil)
+      grid = if boards
+        new(boards: boards, columns: columns || boards)
+      else
+        for_canvas(width: canvas_width, height: canvas_height)
+      end
+      grid.fit!(width: canvas_width, height: canvas_height)
+    end
+
+    # Checks that the grid fits a canvas of the given size.
+    #
+    # @param width [Integer] the canvas width in columns.
+    # @param height [Integer] the canvas height in rows.
+    # @return [BoardGrid] self, so the check can end a constructor chain.
+    # @raise [ArgumentError] if the grid is wider or taller than the canvas.
+    # @example
+    #   NhlScoreboard::BoardGrid.new(boards: 2, columns: 2).fit!(width: 128, height: 32)
+    def fit!(width:, height:)
+      return self if fits?(width: width, height: height)
+
+      raise ArgumentError, "a #{self.width}x#{self.height} grid doesn't fit the #{width}x#{height} panels"
+    end
+
+    # @param width [Integer] the canvas width in columns.
+    # @param height [Integer] the canvas height in rows.
+    # @return [Boolean] true if the grid is no wider and no taller than the canvas.
+    # @example
+    #   NhlScoreboard::BoardGrid.new(boards: 2, columns: 2).fits?(width: 64, height: 32) # => false
+    def fits?(width:, height:)
+      self.width <= width && self.height <= height
+    end
+
     # @return [Integer] the number of rows of boards, the last one possibly short.
     # @example
     #   NhlScoreboard::BoardGrid.new(boards: 7, columns: 4).rows # => 2

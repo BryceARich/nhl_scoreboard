@@ -19,6 +19,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   leave after one dwell (ADR 0029). `GamePicker` is unchanged; it already keeps the favorite on the
   first board. Decision recorded in ADR 0039. Build order: C1-15.
 
+- Duplicated code consolidated (C1-16), with no change in behaviour or frame output. The groups:
+  `bin/replay_night`'s `BrowserDisplay` is now `ServedDisplay`, which also retries a frame that fails
+  to encode once, then skips it (so `bin/fake_panels --live` gets that retry too); the grid from
+  `--boards`/`--columns` and its fit check are `BoardGrid.from_options`, `#fit!` and `#fits?`, used by
+  `bin/scoreboard`, `bin/fake_panels` and `bin/replay_night`; the layout, ticker and display wired from
+  a font are `GameDisplay.for_font`; `GoalTicker#draw` and `#draw_once` share one paint step; and the
+  colour-channel check is `ColorCheck`, shared by `Canvas` and `FakeCanvas`; the pixel-by-pixel
+  blackout of a board or a band is `Blackout.rect`; the centring of the `FINAL` and `SO` text
+  is `ScoreboardLayout#centred_column`; and `bin/replay_night`'s two timers share one `stopwatch`. The tri-code tables
+  (`TeamLogos`, `TeamNames`, `TeamColors`) and the `sports_ingest` wiring in the two bins stay as they
+  are: each changes for its own reason, or must not move into `lib/`. Build order: C1-16.
+
 ### Fixed
 
 - Home logo on the right (C1-20): `ScoreboardLayout` drew the home team's logo on the left and the

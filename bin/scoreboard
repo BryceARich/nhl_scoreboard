@@ -34,15 +34,10 @@ settings = NhlScoreboard::MatrixSettings.new(limit_refresh_rate_hz: options[:ref
 canvas_width = settings.cols * settings.chain_length
 canvas_height = settings.rows
 grid = begin
-  if options[:boards]
-    NhlScoreboard::BoardGrid.new(boards: options[:boards], columns: options[:columns] || options[:boards])
-  else
-    NhlScoreboard::BoardGrid.for_canvas(width: canvas_width, height: canvas_height)
-  end
+  NhlScoreboard::BoardGrid.from_options(canvas_width: canvas_width, canvas_height: canvas_height, boards: options[:boards], columns: options[:columns])
 rescue ArgumentError => e
   abort e.message
 end
-abort "a #{grid.width}x#{grid.height} grid doesn't fit the #{canvas_width}x#{canvas_height} panels" unless grid.width <= canvas_width && grid.height <= canvas_height
 
 font = NhlScoreboard::Font.load(font_path)
 # Load the logos before the matrix opens: the library drops root's privileges once the GPIO is set up,
@@ -50,8 +45,7 @@ font = NhlScoreboard::Font.load(font_path)
 logos = NhlScoreboard::LogoLibrary.load
 begin
   NhlScoreboard::Matrix.open(settings) do |matrix|
-    display = NhlScoreboard::GameDisplay.new(matrix, NhlScoreboard::ScoreboardLayout.new(font), logos,
-      ticker: NhlScoreboard::GoalTicker.new(font, favorite: options[:favorite]), grid: grid)
+    display = NhlScoreboard::GameDisplay.for_font(matrix, font, logos, favorite: options[:favorite], grid: grid)
     live_games = NhlScoreboard::LiveGames.new(goals: ->(id) { SportsIngest::NHL.goals(id) }, player: ->(id) { SportsIngest::NHL.player(id) })
     loop_ = NhlScoreboard::MainLoop.new(
       source: NhlScoreboard::DayScores.new(scores: ->(date) { live_games.call(SportsIngest::NHL.scores(date: date)) }),

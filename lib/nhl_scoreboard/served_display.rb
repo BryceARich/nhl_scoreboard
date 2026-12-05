@@ -1,10 +1,15 @@
 # frozen_string_literal: true
 
+require "zlib"
+
 module NhlScoreboard
-  # The display the main loop draws to when it runs on the fake panels (`bin/fake_panels --live`):
-  # each set of boards is drawn by a {GameDisplay}, and the frame it returns goes to a
-  # {PreviewServer}, so the browser page shows what the real panels would. The loop calls it the
-  # same way it calls the real display, with +show(boards, step:)+.
+  # The display the main loop draws to when it runs on the fake panels (`bin/fake_panels --live`,
+  # `bin/replay_night --serve`): each set of boards is drawn by a {GameDisplay}, and the frame it
+  # returns goes to a {PreviewServer}, so the browser page shows what the real panels would. The loop
+  # calls it the same way it calls the real display, with +show(boards, step:)+.
+  #
+  # A frame that fails to encode (Zlib::DataError, seen on a thread under load) is retried once and
+  # then skipped, so one bad frame doesn't stop the preview: the next tick draws the next frame.
   #
   # @example
   #   served = NhlScoreboard::ServedDisplay.new(display: display, server: server, scale: 7)
@@ -38,7 +43,24 @@ module NhlScoreboard
     # @example
     #   served.show([], step: 0) # blanks the boards
     def show(boards, step: 0)
-      server.publish(display.show(boards, step: step), scale: scale)
+      publish(display.show(boards, step: step))
+    end
+
+    private
+
+    # Publishes a canvas, retrying a frame that fails to encode once, then skipping it.
+    #
+    # @param canvas [FakeCanvas] the frame to publish.
+    # @return [void]
+    def publish(canvas)
+      server.publish(canvas, scale: scale)
+    rescue Zlib::DataError => e
+      warn "preview: frame failed to encode (#{e.message}); retrying once"
+      begin
+        server.publish(canvas, scale: scale)
+      rescue Zlib::DataError => e2
+        warn "preview: frame skipped (#{e2.message})"
+      end
     end
   end
 end

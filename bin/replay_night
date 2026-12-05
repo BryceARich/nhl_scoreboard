@@ -29,46 +29,7 @@
 
 require "json"
 require "optparse"
-require "zlib"
 require_relative "../lib/nhl_scoreboard"
-
-# Draws each board list through a display and publishes the frame to the browser, so the main loop
-# can draw through it without knowing about the server.
-class BrowserDisplay
-  def initialize(display, server, scale)
-    @display = display
-    @server = server
-    @scale = scale
-  end
-
-  # Draws the boards and publishes the frame. A frame that fails to encode (Zlib::DataError, seen
-  # on a thread under load) is retried once and then skipped, so one bad frame doesn't stop the
-  # preview: the next tick draws the next frame.
-  #
-  # @param boards [Array<GameState>] the games on the boards.
-  # @param step [Integer] the goal ticker's scroll step, from the main loop.
-  # @return [void]
-  def show(boards, step: 0)
-    canvas = @display.show(boards, step: step)
-    publish(canvas)
-    nil
-  end
-
-  private
-
-  # @param canvas [FakeCanvas] the frame to publish.
-  # @return [void]
-  def publish(canvas)
-    @server.publish(canvas, scale: @scale)
-  rescue Zlib::DataError => e
-    warn "replay_night: frame failed to encode (#{e.message}); retrying once"
-    begin
-      @server.publish(canvas, scale: @scale)
-    rescue Zlib::DataError => e2
-      warn "replay_night: frame skipped (#{e2.message})"
-    end
-  end
-end
 
 # @param text [String] a comma-separated list of positive integers, such as "2,4".
 # @return [Array<Integer>] the numbers, in the order given.
@@ -156,22 +117,28 @@ if options[:from_period]
     abort("#{options[:favorite].upcase} never reaches period #{options[:from_period]} in these games")
 end
 
+# Returns a function giving the seconds on the monotonic clock since it was made, for the loop's clock.
+stopwatch = lambda do
+  started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+  -> { Process.clock_gettime(Process::CLOCK_MONOTONIC) - started }
+end
+
 if options[:hardware]
   # The real panels: one layout, sized to them, with the same loop as the fake panels. Run as root.
   abort "--hardware needs one layout; give one --panels and one --columns" unless layouts.size == 1
   panels, columns = layouts.first
-  grid = NhlScoreboard::BoardGrid.new(boards: panels, columns: columns)
   settings = NhlScoreboard::MatrixSettings.new
-  canvas_width = settings.cols * settings.chain_length
-  abort "a #{grid.width}x#{grid.height} grid doesn't fit the #{canvas_width}x#{settings.rows} panels" unless grid.width <= canvas_width && grid.height <= settings.rows
+  grid = begin
+    NhlScoreboard::BoardGrid.from_options(canvas_width: settings.cols * settings.chain_length, canvas_height: settings.rows, boards: panels, columns: columns)
+  rescue ArgumentError => e
+    abort e.message
+  end
 
   font = NhlScoreboard::Font.load(font_path)
   begin
     NhlScoreboard::Matrix.open(settings) do |matrix|
-      display = NhlScoreboard::GameDisplay.new(matrix, NhlScoreboard::ScoreboardLayout.new(font), logos,
-        ticker: NhlScoreboard::GoalTicker.new(font, favorite: options[:favorite]), grid: grid)
-      started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-      elapsed = -> { Process.clock_gettime(Process::CLOCK_MONOTONIC) - started }
+      display = NhlScoreboard::GameDisplay.for_font(matrix, font, logos, favorite: options[:favorite], grid: grid)
+      elapsed = stopwatch.call
       NhlScoreboard::MainLoop.new(
         source: -> { night.states_at(elapsed.call) },
         display: display,
@@ -195,8 +162,7 @@ build_layout = lambda do |panels, columns|
   grid = NhlScoreboard::BoardGrid.new(boards: panels, columns: columns)
   settings = NhlScoreboard::MatrixSettings.new(rows: grid.height, cols: grid.width, chain_length: 1)
   matrix = NhlScoreboard::FakeMatrix.new(settings)
-  display = NhlScoreboard::GameDisplay.new(matrix, NhlScoreboard::ScoreboardLayout.new(font), logos,
-    ticker: NhlScoreboard::GoalTicker.new(font, favorite: options[:favorite]), grid: grid)
+  display = NhlScoreboard::GameDisplay.for_font(matrix, font, logos, favorite: options[:favorite], grid: grid)
   picker = NhlScoreboard::GamePicker.new(favorite: options[:favorite], dwell: options[:dwell], board_count: grid.boards)
   [display, picker]
 end
@@ -225,12 +191,11 @@ else
     loop do
       layouts.each do |panels, columns|
         display, picker = build_layout.call(panels, columns)
-        started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-        real = -> { Process.clock_gettime(Process::CLOCK_MONOTONIC) - started }
+        real = stopwatch.call
         night_time = -> { offset + real.call }
         loop_ = NhlScoreboard::MainLoop.new(
           source: -> { night.states_at(night_time.call) },
-          display: BrowserDisplay.new(display, server, scale),
+          display: NhlScoreboard::ServedDisplay.new(display: display, server: server, scale: scale),
           picker: picker,
           poll_interval: ->(_game) { 1 },
           clock: night_time,
