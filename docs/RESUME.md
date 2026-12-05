@@ -2,7 +2,7 @@
 
 Start here after time away. Update this file when status or setup changes.
 
-_Last updated: 2026-11-29 (C1-07)._
+_Last updated: 2026-12-04 (C1-19)._
 
 ## Current status
 
@@ -36,6 +36,7 @@ the main loop on the fake panels. Its specs pass on synthetic data. The gem is i
 from the NHL yet: the recorder for live games is still to come. A run on a real night is for the maintainer.
 **C1-10** (#25) fixes the goal ticker, which never scrolled: the main loop now keeps a scroll clock and
 redraws ten times a second (ADR 0025). Its specs pass; a run on the panels is for the maintainer.
+**C1-19** (#49) adds a screenshot step to `/work_issue` for UI tickets ([below](#screenshots-for-ui-tickets)).
 CI runs the licensed-data guard and the specs and lint on every pull request and on `main`. Check each issue's
 "Blocked by", which can name `sports_ingest` issues. `script/claude/ready-issues --all` does that
 for you, and `/spawn_unblocked` starts sessions for the ready ones.
@@ -135,7 +136,7 @@ Run it with `bundle exec ruby` so the gem loads. `--favorite`, `--dwell` and `--
 A whole night goes through the main loop with `bin/replay_night`. Put one recording (`.jsonl`) or play-by-play
 payload (`.json`) per game in a directory outside the repo. `--panels` sets the boards, `--columns` the boards per
 row. Give lists (`--panels 2,4 --columns 1,2`) to try every layout that fits: `--png` writes one frame per layout at
-`--at` seconds, and `--serve` plays the layouts in turn, each for the whole night (or `--hold` seconds).
+`--at` seconds (`--scale N` makes each LED N pixels square), and `--serve` plays the layouts in turn, each for the whole night (or `--hold` seconds).
 `--serve --favorite COL --from-period 2` starts the night when COL's game reaches period 2:
 
 ```bash
@@ -158,6 +159,13 @@ The night is in [ADR 0019 (night)](adr/0019-night-replay-through-the-main-loop.m
 
 The terminal view needs 24-bit colour. Text uses `BdfFont`, a pure-Ruby reader, because `Font`
 needs librgbmatrix ([ADR 0003](adr/0003-pure-ruby-fake-canvas.md)).
+
+### Screenshots for UI tickets
+
+For a ticket that changes what the boards show, `/work_issue` renders the fake canvas to a PNG
+outside the repo, shows it in the session, and offers another at wrap-up. Other tickets skip this.
+The commands are in [`work_issue.md`](../.claude/commands/work_issue.md). No PNG or recording goes
+into git, an issue or a PR.
 
 ## Hardware
 

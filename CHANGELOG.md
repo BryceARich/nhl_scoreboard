@@ -5,6 +5,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Screenshot step for UI tickets (C1-19): `/work_issue` now renders the fake canvas to a PNG in the
+  session's scratch folder, shows it in the session, and offers another at wrap-up, for tickets that
+  change what the boards show. Nothing it renders is committed. `bin/replay_night --png` takes
+  `--scale N`, so a frame from a recording is big enough to read. Build order: C1-19.
+
 ### Changed
 
 - Favorite's final game (C1-15): when the favorite team's game goes final, `MainLoop` keeps it on
