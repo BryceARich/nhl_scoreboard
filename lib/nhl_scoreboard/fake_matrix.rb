@@ -84,7 +84,7 @@ module NhlScoreboard
     private
 
     def new_canvas
-      FakeCanvas.new(width: settings.width, height: settings.rows)
+      FakeCanvas.new(width: settings.width, height: settings.height)
     end
 
     def ensure_open!

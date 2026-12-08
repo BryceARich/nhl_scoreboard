@@ -44,6 +44,22 @@ RSpec.describe "Pi provisioning" do
     expect(text).to include("/boot/firmware/cmdline.txt", "CPUAffinity=", "NHL_SCOREBOARD_ARGS=")
   end
 
+  it "has a provision script that takes the panel layout and checks it" do
+    text = File.read(File.join(root, "script/pi/provision"))
+
+    expect(text).to include("--led-rows", "--led-cols", "--led-chain", "--led-parallel", "--led-pixel-mapper")
+    expect(text).to include("bin/scoreboard \"$font\"", "--check")
+  end
+
+  it "has a provision script that refuses bad panel flags before installing anything" do
+    script = File.join(root, "script/pi/provision")
+    _stdout, stderr, status = Open3.capture3(script, "--font", "x.bdf", "--led-pixel-mapper", "U-mapper; Rotate:90")
+
+    expect(status).not_to be_success
+    expect(stderr).to include("--led-pixel-mapper takes mappers without spaces")
+    expect(Open3.capture3(script, "--font", "x.bdf", "--led-chain", "0")[1]).to include("--led-chain takes a whole number")
+  end
+
   it "has a provision script that parses and refuses to run as root" do
     script = File.join(root, "script/pi/provision")
     stdout, stderr, status = Open3.capture3("bash", "-n", script)

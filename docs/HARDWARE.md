@@ -10,7 +10,7 @@ The pair is inferred from the old layout (128 columns, split at 64); check it ag
 
 ## Wiring
 
-Pi header to the first panel's **input** connector, for the library's `regular` mapping, chain 1
+For a larger wall see [A 4×4 wall](#a-44-wall-16-panels). Pi header to the first panel's **input** connector, for the library's `regular` mapping, chain 1
 ([upstream diagram](https://github.com/hzeller/rpi-rgb-led-matrix/blob/master/wiring.md)):
 
 | Signal | Pin | GPIO | | Signal | Pin | GPIO |
@@ -53,6 +53,53 @@ As in `led_scoreboard.py`, which C1-01 carries over:
 
 Chain 4 counts 32-column units: 4 × 32 = 128 columns. Two 64-wide panels can also be described as
 cols 64, chain 2. Don't mix them (cols 64 with chain 4 is 256). A faster Pi may need more slowdown.
+
+`bin/scoreboard`, `bin/replay_night --hardware` and `script/pi/provision` take `--led-rows`,
+`--led-cols`, `--led-chain`, `--led-parallel` and `--led-pixel-mapper`. `bin/scoreboard FONT --check`
+with those flags prints the canvas and boards they give, without panels.
+
+## A 4×4 wall (16 panels)
+
+Sixteen 64×32 panels make 256×128: 16 boards, 4 to a row. Not yet built or checked on hardware.
+Panel positions below are **seen from the front** (the LED side), so mirror them when wiring from
+behind. Data runs in a snake: along a row, down, and back, so **every other row is mounted upside
+down** (rotated 180°) to keep each OUT next to the following IN.
+
+| Row | Upright? | Two chains of 8 | One chain of 16 |
+|---|---|---|---|
+| 1 (top) | yes | chain 1, panels 1–4, right to left | panels 1–4, right to left |
+| 2 | upside down | chain 1, panels 5–8, left to right | panels 5–8, left to right |
+| 3 | yes | chain 2, panels 1–4, right to left | panels 9–12, right to left |
+| 4 | upside down | chain 2, panels 5–8, left to right | panels 13–16, left to right |
+
+**Two chains of 8 (recommended: it refreshes faster).**
+
+```
+--led-cols=64 --led-chain=8 --led-parallel=2 --led-pixel-mapper=U-mapper
+```
+
+Chain 1 is wired as above. Chain 2's input shares CLK, LAT, OE and A–D with chain 1, and takes its
+own colour pins:
+
+| Signal | R1 | G1 | B1 | R2 | G2 | B2 |
+|---|---|---|---|---|---|---|
+| Pin (GPIO) | 32 (12) | 29 (5) | 31 (6) | 35 (19) | 33 (13) | 38 (20) |
+
+**One chain of 16.** `U-mapper` folds only once (it would give 512×64), so place each panel with
+`Remap`: an `x,y` per panel in chain order, `n` upright or `s` upside down. Quote it in the shell.
+
+```
+--led-cols=64 --led-chain=16 --led-pixel-mapper='Remap:256,128|192,0n|128,0n|64,0n|0,0n|0,32s|64,32s|128,32s|192,32s|192,64n|128,64n|64,64n|0,64n|0,96s|64,96s|128,96s|192,96s'
+```
+
+The ribbons between rows drop down the left side (rows 1 to 2, and 3 to 4), except rows 2 to 3,
+which drops down the right.
+
+**Cables.** Mount the panels flush, measure each ribbon from the OUT connector to the next IN, and
+add about 4 cm. The turns between rows differ from the runs along a row, so measure both.
+
+**Power.** A 5 V 60 A supply, with one power lead for every 2 panels (8 leads), and its ground
+shared with the Pi. That is 3.75 A a panel: check it against the panel's rating.
 
 ## Building librgbmatrix (Pi)
 
