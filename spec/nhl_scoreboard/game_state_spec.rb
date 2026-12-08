@@ -59,6 +59,34 @@ RSpec.describe NhlScoreboard::GameState do
     expect([state.home_team.shots, state.away_team.shots]).to eq([nil, nil])
   end
 
+  it "reads who is on the ice and writes it back" do
+    situation = {"away_skaters" => 4, "home_skaters" => 5, "away_goalie_in" => true, "home_goalie_in" => true}
+    state = described_class.from_h(data.merge("situation" => situation))
+    expect(state.situation).to eq(described_class::Situation.from_code("1451"))
+    expect(state.as_hash["situation"]).to eq(situation)
+    expect(described_class.from_h(JSON.parse(JSON.generate(state.as_hash)))).to eq(state)
+  end
+
+  it "reads an older recording, without a situation, as five-on-five" do
+    state = described_class.from_h(data)
+    expect(state.situation).to be_nil
+    expect(state.as_hash).to include("situation" => nil)
+    recorded = NhlScoreboard::GameRecording.read(File.expand_path("../fixtures/replay_game.jsonl", __dir__))
+    expect(recorded.map { |snapshot| snapshot.state.situation }).to all(be_nil)
+  end
+
+  it "rejects a situation with a field missing" do
+    expect { described_class.from_h(data.merge("situation" => {"away_skaters" => 4})) }
+      .to raise_error(NhlScoreboard::Error, /home_skaters/)
+  end
+
+  it "reads a situationCode, with none at five-on-five with both goalies in" do
+    expect(described_class::Situation.from_code("0651").to_h)
+      .to eq(away_skaters: 6, home_skaters: 5, away_goalie_in: false, home_goalie_in: true)
+    expect(described_class::Situation.from_code("1551")).to be_nil
+    expect { described_class::Situation.from_code(nil) }.to raise_error(NhlScoreboard::Error)
+  end
+
   it "writes an absent period type and an empty goal list" do
     state = described_class.from_h(data.merge("period_type" => nil, "goals" => nil))
     expect(state.as_hash).to include("period_type" => nil, "goals" => [])

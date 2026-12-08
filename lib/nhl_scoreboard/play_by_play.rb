@@ -19,6 +19,9 @@ module NhlScoreboard
   # those a teammate blocked. Power plays aren't counted: opportunities can't be read off the plays
   # simply.
   #
+  # Who is on the ice comes from each play's `situationCode` ({GameState::Situation}), so it only
+  # changes when a play happens. A play without one leaves it as it was.
+  #
   # Between two plays the clock is interpolated in a straight line, so a stoppage runs down at the
   # same rate as play. A live clock stops at whistles, so a replay drifts from the real clock by the
   # length of each stoppage.
@@ -51,7 +54,9 @@ module NhlScoreboard
     # @!attribute [r] tally
     #   @return [Array(String, Symbol, Integer), nil] the team, the counter and the amount this play
     #     adds to a stat, if any.
-    Event = Struct.new(:elapsed, :period, :period_type, :remaining, :final, :goal, :score, :tally)
+    # @!attribute [r] situation_code
+    #   @return [String, nil] the play's `situationCode`, if it has one.
+    Event = Struct.new(:elapsed, :period, :period_type, :remaining, :final, :goal, :score, :tally, :situation_code)
 
     # The play types that add one to a counter for the team that owns them. A goal is a shot on goal
     # too.
@@ -92,6 +97,7 @@ module NhlScoreboard
       @start = start&.to_f || start_from_payload
       @events = build_events
       @totals = running_totals
+      @situations = running_situations
     end
 
     # @return [Array<GameRecording::Snapshot>] one snapshot a second, or one per play with +pace: :events+;
@@ -129,7 +135,8 @@ module NhlScoreboard
         clock: clock ? format("%02d:%02d", *clock.divmod(60)) : clock_at(second, event, nxt),
         home_team: team_at(event.elapsed, home_code, away_code, scores[0]),
         away_team: team_at(event.elapsed, away_code, home_code, scores[1]),
-        goals: goals_by(second)
+        goals: goals_by(second),
+        situation: @situations.fetch(event.elapsed)
       )
     end
 
@@ -162,6 +169,16 @@ module NhlScoreboard
           totals[[code, counter]] += amount
         end
         by_second[event.elapsed] = totals.dup
+      end
+    end
+
+    # @return [Hash{Integer => GameState::Situation, nil}] by a play's second, the situation after
+    #   the last play at that second.
+    def running_situations
+      situation = nil
+      @events.each_with_object({}) do |event, by_second|
+        situation = GameState::Situation.from_code(event.situation_code) if event.situation_code
+        by_second[event.elapsed] = situation
       end
     end
 
@@ -228,6 +245,7 @@ module NhlScoreboard
           offsets.fetch(number) + seconds_for(play.fetch("timeInPeriod")), number, period_type,
           seconds_for(play.fetch("timeRemaining")), play.fetch("typeDescKey") == "game-end"
         )
+        event.situation_code = play["situationCode"]
         tally_for(play, event)
         goal_for(play, event)
       end

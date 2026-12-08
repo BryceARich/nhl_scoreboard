@@ -35,7 +35,8 @@ and a row's ticker only shows that row's games.
 While a row has no goal ticking, each board's part of the band shows one of that game's team stats,
 moving each game to its next stat every few seconds (`StatsLine` and `StatRotation`, ADRs
 [0054](adr/0054-shots-on-goal-in-the-idle-band.md) and
-[0060](adr/0060-rotate-team-stats-in-the-idle-band.md)). Panels and matrix options are in
+[0060](adr/0060-rotate-team-stats-in-the-idle-band.md)). A game with a power play, short-handed play or an empty
+net shows that in its part instead (`SituationLine`, [ADR 0063](adr/0063-situations-in-the-idle-band.md)). Panels and matrix options are in
 [`HARDWARE.md`](HARDWARE.md).
 
 ## What exists now
@@ -56,6 +57,7 @@ moving each game to its next stat every few seconds (`StatsLine` and `StatRotati
 | `lib/nhl_scoreboard/scoreboard_layout.rb`, `team_logos.rb` | `ScoreboardLayout` draws the left 64 columns from a game's state by its methods ([ADR 0005](adr/0005-layout-reads-game-state-by-duck-type.md)); `TeamLogos` maps tri-codes to logos (C1-04) |
 | `lib/nhl_scoreboard/game_state.rb`, `game_display.rb`, `game_sequence.rb` | `GameState` (JSON in, same readers as `GameScore`), `GameDisplay` (shows any state on a matrix), `GameSequence` (demos that play a state out: `countdown`, `cycle_home_logos`) (C1-04) |
 | `lib/nhl_scoreboard/stats_line.rb`, `team_stat.rb`, `stat_rotation.rb` | `TeamStat` lists the stats; `StatsLine` draws one in an idle band, away left and home right; `StatRotation` keeps each game's place in the rotation ([ADR 0060](adr/0060-rotate-team-stats-in-the-idle-band.md)) (C1-22, C1-25) |
+| `lib/nhl_scoreboard/situation_line.rb`, `band_line.rb` | `SituationLine` draws a board's power play or empty net in place of its stats, from `GameState#situation`; `BandLine` is the layout it shares with `StatsLine` ([ADR 0063](adr/0063-situations-in-the-idle-band.md)) (C1-27) |
 | `lib/nhl_scoreboard/game_recording.rb` | `GameRecording`: a game's reads as JSON Lines with their times, read back for replay; `GameSequence.replay` plays them one frame a second ([ADR 0019](adr/0019-replay-recordings-one-frame-a-second.md)) (C1-09) |
 | `lib/nhl_scoreboard/night_replay.rb`, `bin/replay_night` | `NightReplay` plays a night of recorded games on one clock, through the main loop's picker and grid, on the fake panels ([ADR 0019 (night)](adr/0019-night-replay-through-the-main-loop.md)) (C1-09) |
 | `lib/nhl_scoreboard/play_by_play.rb` | `PlayByPlay` turns one finished game's play-by-play into a state a second, with the clock interpolated between plays ([ADR 0019 (backfill)](adr/0019-backfill-recordings-from-play-by-play.md)) (C1-09) |

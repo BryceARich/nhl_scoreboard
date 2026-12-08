@@ -6,6 +6,7 @@ module NhlScoreboard
   # Turns the day's live games from `sports_ingest` into {GameState}s the display can draw. The
   # scores (`SportsIngest::NHL::GameScore`) have no goals, and the ticker needs them, so each live or
   # final game also gets its goals (read through the gem) with the scorer's name, and its team stats.
+  # The power play or empty net under way comes with the score too.
   # Goals and stats are read only for games that have started, and each scorer's name is looked up
   # once. A failed stats read doesn't fail the whole read: it is logged, and the game keeps the last
   # stats read for it (ADR 0060). A final game's stats are read once, since a slow read holds up the
@@ -47,7 +48,8 @@ module NhlScoreboard
 
     # The games as states, in the order given, with each team's stats. Games that haven't started get no goal or stats read.
     #
-    # @param scores [Array<#id, #home_team, #away_team, #home_shots, #away_shots, #phase, #live?, #final?>] the day's games.
+    # @param scores [Array<#id, #home_team, #away_team, #home_shots, #away_shots, #situation, #phase, #live?, #final?>]
+    #   the day's games.
     # @return [Array<GameState>] one state per game.
     # @raise [StandardError] whatever the goal or player read raises when it fails.
     # @example
@@ -58,7 +60,8 @@ module NhlScoreboard
 
     private
 
-    # @param score [#id, #home_team, #away_team, #home_shots, #away_shots, #phase, #live?, #final?] one game.
+    # @param score [#id, #home_team, #away_team, #home_shots, #away_shots, #situation, #phase, #live?, #final?]
+    #   one game.
     # @return [GameState] the game as the display draws it, with its goals.
     def state_for(score)
       started = score.live? || score.final?
@@ -68,8 +71,18 @@ module NhlScoreboard
       GameState.new(
         phase: score.phase, period: score.period, period_type: score.period_type, clock: score.clock,
         home_team: home, away_team: away,
-        goals: started ? goals_for(score, home, away) : []
+        goals: started ? goals_for(score, home, away) : [],
+        situation: situation_for(score.situation)
       )
+    end
+
+    # @param situation [#away_skaters, #home_skaters, #away_goalie_in, #home_goalie_in, nil] the
+    #   score's situation; nil at five-on-five.
+    # @return [GameState::Situation, nil] it as the display draws it.
+    def situation_for(situation)
+      return nil unless situation
+
+      GameState::Situation.new(**GameState::Situation.members.to_h { |member| [member, situation.public_send(member)] })
     end
 
     # @param team [#tri_code, #score] one side of the score.
