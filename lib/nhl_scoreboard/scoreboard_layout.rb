@@ -118,8 +118,8 @@ module NhlScoreboard
       end
     end
 
-    # The column the period text starts at. A finished game's `FINAL` and a shootout's `SO` are
-    # centred on the board (C1-21); every other period text starts at {TEXT_X}.
+    # The column the period text starts at. A finished game's `FINAL` and a live shootout's `SO` are
+    # centred on the board (C1-21); every other period text, a live `OT` included, starts at {TEXT_X}.
     #
     # @param game [#phase, #period] the game's state.
     # @return [Integer] the column, from the board's left edge.
@@ -129,20 +129,21 @@ module NhlScoreboard
       centred_column(0, BOARD_WIDTH, ordinal(game))
     end
 
-    # The column the clock text starts at. A finished shootout's `SO` is centred in the gap between
-    # the two logos (C1-21), where the board has room for it; every other clock text starts at
-    # {CLOCK_X}.
+    # The column the clock text starts at. A finished game's `OT` or `SO` is centred in the gap
+    # between the two logos (C1-21, C1-29), where the board has room for it; every other clock text
+    # starts at {CLOCK_X}.
     #
     # @param game [#phase, #period_type] the game's state.
     # @return [Integer] the column, from the board's left edge.
     def clock_column(game)
-      return CLOCK_X unless game.phase == :final && extra_time_text(game) == "SO"
+      text = (game.phase == :final) ? extra_time_text(game) : ""
+      return CLOCK_X if text.empty?
 
       # The gap runs from the edge of the left logo slot to the edge of the right one, whichever
       # team has which slot (C1-20 swapped them).
       gap_start = [HOME_LOGO_X, AWAY_LOGO_X].min + LOGO_SIZE
       gap_end = [HOME_LOGO_X, AWAY_LOGO_X].max
-      centred_column(gap_start, gap_end, "SO")
+      centred_column(gap_start, gap_end, text)
     end
 
     # The column a text starts at to sit centred between two columns.
