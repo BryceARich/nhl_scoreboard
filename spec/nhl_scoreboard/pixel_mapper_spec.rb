@@ -35,6 +35,15 @@ RSpec.describe NhlScoreboard::PixelMapper do
     expect(size("U-mapper;Rotate:90", chain: 8, parallel: 2)).to eq([128, 256])
   end
 
+  it "sizes the wall in docs/HARDWARE.md, as two chains of 8 or one of 16" do
+    wall = "Remap:256,128|0,0s|64,0s|128,0s|192,0s|192,32n|128,32n|64,32n|0,32n" \
+           "|0,64s|64,64s|128,64s|192,64s|192,96n|128,96n|64,96n|0,96n"
+
+    expect(File.read(File.expand_path("../../docs/HARDWARE.md", __dir__))).to include(wall)
+    expect(size(wall, chain: 8, parallel: 2)).to eq([256, 128])
+    expect(size(wall, chain: 16)).to eq([256, 128])
+  end
+
   it "rejects an unknown mapper, naming the ones there are" do
     expect { size("Umapper", chain: 8) }
       .to raise_error(NhlScoreboard::Error, /invalid pixel mapper "Umapper": no such mapper \(use .*U-mapper/)

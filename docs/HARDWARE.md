@@ -61,44 +61,45 @@ with those flags prints the canvas and boards they give, without panels.
 ## A 4×4 wall (16 panels)
 
 Sixteen 64×32 panels make 256×128: 16 boards, 4 to a row. Not yet built or checked on hardware.
-**The chosen build is two chains of 8.** Positions below are **seen from the back**, where you wire.
-Each chain snakes downward (along a row, down, and back), so **every other row is mounted upside
-down** (rotated 180°) to keep each OUT next to the following IN.
+Two chains of 8, **seen from the front** (the LED side), both starting top left and snaking down:
 
-| Row | Upright? | Two chains of 8 | One chain of 16 |
+| Row | Chain | Panels, left to right | Mounted |
 |---|---|---|---|
-| 1 (top) | yes | chain 1, panels 1–4, left to right | panels 1–4, left to right |
-| 2 | upside down | chain 1, panels 5–8, right to left | panels 5–8, right to left |
-| 3 | yes | chain 2, panels 1–4, left to right | panels 9–12, left to right |
-| 4 | upside down | chain 2, panels 5–8, right to left | panels 13–16, right to left |
+| 1 (top) | A | 1, 2, 3, 4 | upside down |
+| 2 | A | 8, 7, 6, 5 | upright |
+| 3 | B | 9, 10, 11, 12 | upside down |
+| 4 | B | 16, 15, 14, 13 | upright |
 
-**Two chains of 8 (it refreshes faster).**
+"Upside down" is rotated 180°, so each OUT sits next to the following IN: seen from behind, the data
+arrows point left in rows 1 and 3, and right in rows 2 and 4.
 
 ```
---led-cols=64 --led-chain=8 --led-parallel=2 --led-pixel-mapper=U-mapper
+--led-cols=64 --led-chain=8 --led-parallel=2 --led-pixel-mapper='Remap:256,128|0,0s|64,0s|128,0s|192,0s|192,32n|128,32n|64,32n|0,32n|0,64s|64,64s|128,64s|192,64s|192,96n|128,96n|64,96n|0,96n'
 ```
 
-Each chain has its own ribbon from the Pi. Mount the Pi behind the left edge, level with row 2, so
-the ribbons to rows 1 and 3 are short and equal. A three-output adapter board is the easy way, such
-as [Adafruit's Triple LED Matrix Bonnet](https://www.adafruit.com/product/6358) (library's
-[adapter list](https://github.com/hzeller/rpi-rgb-led-matrix/tree/master/adapter)): chain 1 on its
-first output, chain 2 on its second, still the `regular` mapping. A single-output board won't do.
-To wire by hand instead, chain 2's input shares CLK, LAT, OE, A–D and ground with chain 1, and takes
+`Remap` lists an `x,y` per panel in chain order, `n` upright or `s` upside down. Quote it in the shell.
+
+**Building it up.** Keep those flags and add `--boards` and `--columns` for the panels you have, in
+panel order: `--boards 2 --columns 2` for panels 1–2, `--boards 4 --columns 4` for row 1, then 8 and
+12 boards in 4 columns. Drop both once all 16 are up.
+
+Each chain has its own ribbon from the Pi. Mount the Pi behind the edge where the chains start (your
+right when behind the wall), level with row 2, so the ribbons to rows 1 and 3 are short and equal. A
+three-output adapter board is the easy way, such as
+[Adafruit's Triple LED Matrix Bonnet](https://www.adafruit.com/product/6358) (library's
+[adapter list](https://github.com/hzeller/rpi-rgb-led-matrix/tree/master/adapter)): chain A on its
+first output, chain B on its second, still the `regular` mapping. A single-output board won't do.
+To wire by hand instead, chain B's input shares CLK, LAT, OE, A–D and ground with chain A, and takes
 its own colour pins:
 
 | Signal | R1 | G1 | B1 | R2 | G2 | B2 |
 |---|---|---|---|---|---|---|
 | Pin (GPIO) | 32 (12) | 29 (5) | 31 (6) | 35 (19) | 33 (13) | 38 (20) |
 
-**One chain of 16.** `U-mapper` folds only once (it would give 512×64), so place each panel with
-`Remap`: an `x,y` per panel in chain order, `n` upright or `s` upside down. Quote it in the shell.
-
-```
---led-cols=64 --led-chain=16 --led-pixel-mapper='Remap:256,128|192,0n|128,0n|64,0n|0,0n|0,32s|64,32s|128,32s|192,32s|192,64n|128,64n|64,64n|0,64n|0,96s|64,96s|128,96s|192,96s'
-```
-
-The ribbons between rows drop down the right side (rows 1 to 2, and 3 to 4), except rows 2 to 3,
-which drops down the left.
+**Other wirings.** The same `Remap` string with `--led-chain=16` and no `--led-parallel` runs one
+chain through panels 1–16 (it refreshes slower; the ribbon from 8 to 9 drops down the left, seen
+from the front). Chains that start top **right** can use `--led-pixel-mapper=U-mapper` instead.
+`U-mapper` folds a chain only once, so one chain of 16 would give 512×64.
 
 **Cables.** Mount the panels flush, measure each ribbon from the OUT connector to the next IN, and
 add about 4 cm. The turns between rows differ from the runs along a row, so measure both.
