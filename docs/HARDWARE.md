@@ -61,25 +61,30 @@ with those flags prints the canvas and boards they give, without panels.
 ## A 4×4 wall (16 panels)
 
 Sixteen 64×32 panels make 256×128: 16 boards, 4 to a row. Not yet built or checked on hardware.
-Panel positions below are **seen from the front** (the LED side), so mirror them when wiring from
-behind. Data runs in a snake: along a row, down, and back, so **every other row is mounted upside
+**The chosen build is two chains of 8.** Positions below are **seen from the back**, where you wire.
+Each chain snakes downward (along a row, down, and back), so **every other row is mounted upside
 down** (rotated 180°) to keep each OUT next to the following IN.
 
 | Row | Upright? | Two chains of 8 | One chain of 16 |
 |---|---|---|---|
-| 1 (top) | yes | chain 1, panels 1–4, right to left | panels 1–4, right to left |
-| 2 | upside down | chain 1, panels 5–8, left to right | panels 5–8, left to right |
-| 3 | yes | chain 2, panels 1–4, right to left | panels 9–12, right to left |
-| 4 | upside down | chain 2, panels 5–8, left to right | panels 13–16, left to right |
+| 1 (top) | yes | chain 1, panels 1–4, left to right | panels 1–4, left to right |
+| 2 | upside down | chain 1, panels 5–8, right to left | panels 5–8, right to left |
+| 3 | yes | chain 2, panels 1–4, left to right | panels 9–12, left to right |
+| 4 | upside down | chain 2, panels 5–8, right to left | panels 13–16, right to left |
 
-**Two chains of 8 (recommended: it refreshes faster).**
+**Two chains of 8 (it refreshes faster).**
 
 ```
 --led-cols=64 --led-chain=8 --led-parallel=2 --led-pixel-mapper=U-mapper
 ```
 
-Chain 1 is wired as above. Chain 2's input shares CLK, LAT, OE and A–D with chain 1, and takes its
-own colour pins:
+Each chain has its own ribbon from the Pi. Mount the Pi behind the left edge, level with row 2, so
+the ribbons to rows 1 and 3 are short and equal. A three-output adapter board is the easy way, such
+as [Adafruit's Triple LED Matrix Bonnet](https://www.adafruit.com/product/6358) (library's
+[adapter list](https://github.com/hzeller/rpi-rgb-led-matrix/tree/master/adapter)): chain 1 on its
+first output, chain 2 on its second, still the `regular` mapping. A single-output board won't do.
+To wire by hand instead, chain 2's input shares CLK, LAT, OE, A–D and ground with chain 1, and takes
+its own colour pins:
 
 | Signal | R1 | G1 | B1 | R2 | G2 | B2 |
 |---|---|---|---|---|---|---|
@@ -92,14 +97,19 @@ own colour pins:
 --led-cols=64 --led-chain=16 --led-pixel-mapper='Remap:256,128|192,0n|128,0n|64,0n|0,0n|0,32s|64,32s|128,32s|192,32s|192,64n|128,64n|64,64n|0,64n|0,96s|64,96s|128,96s|192,96s'
 ```
 
-The ribbons between rows drop down the left side (rows 1 to 2, and 3 to 4), except rows 2 to 3,
-which drops down the right.
+The ribbons between rows drop down the right side (rows 1 to 2, and 3 to 4), except rows 2 to 3,
+which drops down the left.
 
 **Cables.** Mount the panels flush, measure each ribbon from the OUT connector to the next IN, and
 add about 4 cm. The turns between rows differ from the runs along a row, so measure both.
 
-**Power.** A 5 V 60 A supply, with one power lead for every 2 panels (8 leads), and its ground
-shared with the Pi. That is 3.75 A a panel: check it against the panel's rating.
+**Power.** The ribbons carry only signals: every panel is fed from a 5 V 60 A supply, with one lead
+for every 2 panels (8 leads).
+
+- Take the leads from a distribution block, ideally fused per lead (about 10 A), not all stacked on
+  the supply's screw terminals. Use 18 AWG wire or thicker.
+- 60 A is 3.75 A a panel: check it against the panel's rating.
+- The Pi keeps its own supply. Share ground with the panel supply, **never its 5 V**.
 
 ## Building librgbmatrix (Pi)
 
