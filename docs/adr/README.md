@@ -38,3 +38,4 @@ didn't, and what follows.
 | [0063](0063-situations-in-the-idle-band.md) | Show a game's situation in its part of the idle band, ahead of its team stats | Proposed |
 | [0057](0057-require-code-owner-approval-with-a-ruleset.md) | Require code owner approval and passing CI on `main` with a ruleset, with an admin bypass for pull requests | Proposed |
 | [0008](0008-systemd-service-and-provision-script.md) | Run the scoreboard as a systemd service, set up by one provision script, with its settings in an env file | Proposed |
+| [0077](0077-reach-the-pi-with-tailscale.md) | Reach the Pi over the internet with Tailscale, not open router ports | Proposed |
