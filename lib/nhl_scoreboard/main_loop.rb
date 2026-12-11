@@ -1,5 +1,8 @@
 # frozen_string_literal: true
 
+require_relative "background_reader"
+require_relative "delayed_games"
+
 module NhlScoreboard
   # The scoreboard's loop (C1-06): reads the day's games, picks the boards with {GamePicker}, draws them with
   # {GameDisplay}, and sleeps until the next thing to do. It only decides when to read and what to
@@ -13,6 +16,10 @@ module NhlScoreboard
   #   after it is first seen final, then leaves the rotation, except the favorite's: a win stays on its
   #   board, and a loss leaves at once (C1-15, ADR 0039). With no game left to show, the boards
   #   go blank (the idle state) rather than keep the last frame.
+  # - **Reads on their own thread (C1-26, ADR 0062):** {BackgroundReader} runs one read at a time while
+  #   the loop keeps drawing the last finished one, so a slow read doesn't stop the ticker, the stats or
+  #   the rotation. Until the first read finishes, the boards are blank. +source+ and +poll_interval+ are
+  #   only called on the read thread.
   # - **Offline tolerance:** when a read fails, the loop keeps the last good games on the panels,
   #   retries after a backoff that doubles from {RETRY_SECONDS} up to {RETRY_MAX_SECONDS}, and
   #   logs the failure. It never exits on a read error (ADR 0007).
@@ -56,27 +63,31 @@ module NhlScoreboard
     attr_reader :picker
 
     # @param source [#call] returns the day's games (an Array of game objects); raises on failure.
+    #   Called on the read thread.
     # @param display [GameDisplay, #show] draws the boards with +show(boards, step:)+, where +step+ is the ticker's scroll step.
     # @param picker [GamePicker] chooses which game to show.
     # @param poll_interval [#call] given a game, returns seconds until it should be read again, or
-    #   nil when it needs no more reads.
+    #   nil when it needs no more reads. Called on the read thread.
     # @param clock [#call] returns the current time in seconds, monotonic.
     # @param logger [IO, #puts] where read failures are reported.
     # @param delay [Numeric] seconds to hold each read back before the boards show it (C1-12). The
     #   default 0 shows each read at once.
+    # @param spawner [#call] starts each read's thread (see {BackgroundReader#initialize}); a test can
+    #   pass one that waits for the read.
     # @raise [ArgumentError] if +delay+ is negative.
     # @example
     #   NhlScoreboard::MainLoop.new(source: -> { [] }, display: display, picker: picker,
     #     poll_interval: ->(_game) { 60 }, delay: 30)
     def initialize(source:, display:, picker:, poll_interval:,
-      clock: -> { Process.clock_gettime(Process::CLOCK_MONOTONIC) }, logger: $stderr, delay: 0)
+      clock: -> { Process.clock_gettime(Process::CLOCK_MONOTONIC) }, logger: $stderr, delay: 0,
+      spawner: BackgroundReader::THREAD)
       @source = source
       @display = display
       @picker = picker
       @poll_interval = poll_interval
       @clock = clock
       @logger = logger
-      @games = []
+      @reader = BackgroundReader.new(read: method(:read_games), clock: clock, logger: logger, spawner: spawner)
       @reads = DelayedGames.new(delay: delay)
       @finished_at = {}
       @next_read_at = nil
@@ -93,17 +104,20 @@ module NhlScoreboard
       loop { sleeper.call(tick(@clock.call)) }
     end
 
-    # One pass: read the games if one is due, draw the games the picker chooses with the ticker's
-    # scroll step, and say how long to sleep before the next pass.
+    # One pass: start a read if one is due, take the read that has finished, draw the games the picker
+    # chooses with the ticker's scroll step, and say how long to sleep before the next pass. It never
+    # waits for a read.
     #
     # @param now [Numeric] the current time, on the same clock as +clock+. The first call starts the
     #   scroll clock.
     # @return [Float] seconds to sleep: {SCROLL_SECONDS}.
+    # @raise [Error] if a hung read's thread won't stop (see {BackgroundReader}).
     # @example
     #   loop.tick(0) # => 0.1
     def tick(now)
       @scroll_started_at ||= now
-      read(now) if @next_read_at.nil? || now >= @next_read_at
+      @reader.start(now) if read_due?(now)
+      take_read(now)
       shown = @reads.at(now) || []
       remember_finals(shown, now)
       display.show(picker.boards(on_boards(shown, now), now: now), step: scroll_step(now))
@@ -121,29 +135,52 @@ module NhlScoreboard
       ((now - @scroll_started_at) / SCROLL_SECONDS).round(6).floor
     end
 
-    # Reads the games and sets when the next read is due. The read is kept for the boards (see
-    # {DelayedGames}), and the newest one sets the polling. A failure keeps the last good games. Each
-    # successful read logs how long the source took, since a slow read holds up the boards' rotation.
+    # @param now [Numeric] the current time.
+    # @return [Boolean] true when it's time to read and no read is running.
+    def read_due?(now)
+      !@reader.reading? && (@next_read_at.nil? || now >= @next_read_at)
+    end
+
+    # One read, run on the read thread: the games, and the wait they ask for before the next read.
+    #
+    # @return [Array(Array<Object>, Numeric)] a list of the loop's own, and the seconds to poll after.
+    # @raise [StandardError] whatever +source+ or +poll_interval+ raises.
+    def read_games
+      games = Array(source.call).dup
+      [games, next_poll_seconds(games)]
+    end
+
+    # Takes the read that has finished, if any, and sets when the next one is due, counted from when
+    # this one started. The read is kept for the boards under that start time (see {DelayedGames}). A
+    # failure keeps the last good games. Each successful read logs how long it took.
     #
     # @param now [Numeric] the current time.
     # @return [void]
-    def read(now)
-      started = @clock.call
-      @games = Array(source.call)
-      @logger.puts format("scoreboard: read took %.2fs", @clock.call - started)
-      @reads.record(now, @games)
+    def take_read(now)
+      result = @reader.finished(now)
+      return unless result
+      return back_off(result) if result.error
+
+      games, poll_seconds = result.value
+      @logger.puts format("scoreboard: read took %.2fs", result.seconds)
+      @reads.record(result.at, games)
       @failures = 0
-      @next_read_at = now + next_poll_seconds
-    rescue => e
-      @failures += 1
-      wait = [RETRY_SECONDS * 2**(@failures - 1), RETRY_MAX_SECONDS].min
-      @next_read_at = now + wait
-      @logger.puts "scoreboard: read failed (#{e.class}: #{e.message}); keeping the last games, retry in #{wait}s"
+      @next_read_at = result.at + poll_seconds
     end
 
+    # @param result [BackgroundReader::Result] a failed read.
+    # @return [void]
+    def back_off(result)
+      @failures += 1
+      wait = [RETRY_SECONDS * 2**(@failures - 1), RETRY_MAX_SECONDS].min
+      @next_read_at = result.at + wait
+      @logger.puts "scoreboard: read failed (#{result.error.class}: #{result.error.message}); keeping the last games, retry in #{wait}s"
+    end
+
+    # @param games [Array<Object>] the games just read.
     # @return [Numeric] the shortest wait any game asks for, or {IDLE_SECONDS} when none does.
-    def next_poll_seconds
-      waits = @games.filter_map { |game| @poll_interval.call(game) }
+    def next_poll_seconds(games)
+      waits = games.filter_map { |game| @poll_interval.call(game) }
       waits.empty? ? IDLE_SECONDS : waits.min
     end
 

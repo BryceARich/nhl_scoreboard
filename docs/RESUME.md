@@ -2,7 +2,7 @@
 
 Start here after time away. Update this file when status or setup changes.
 
-_Last updated: 2026-12-08 (C1-29)._
+_Last updated: 2026-12-11 (C1-26)._
 
 ## Current status
 
@@ -44,6 +44,8 @@ Its specs pass offline; checking it during a live game on the panels is for the 
 **C1-25** (#60) rotates that band through every team stat ([README](../README.md#team-stats-under-the-boards),
 ADR 0060); the `sports_ingest` pin moves to `4c9d6de` for `team_stats`. Its specs pass offline; checking it during a
 live game on the panels is for the maintainer.
+**C1-26** (#62) reads the NHL on its own thread, so the ticker, stats and rotation carry on during a read (ADR 0062); it
+covers #46. Its specs pass offline; checking it on the panels during a live night is for the maintainer.
 **C1-27** (#63) shows a game's power play, short-handed play or empty net in its part of that band in place of
 the stats ([README](../README.md#power-plays-and-empty-nets), ADR 0063). Its specs pass offline; checking it during a
 live game on the panels is for the maintainer.
