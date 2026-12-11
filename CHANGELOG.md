@@ -14,6 +14,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- A guide to reaching the Pi from anywhere with Tailscale (C1-35), in `docs/PI_REMOTE.md`: install,
+  MagicDNS, SSH, two-factor, what Tailscale can see, the free plan, the self-hosted options, and why
+  not to forward port 22 or the preview port. `script/pi/provision --tailscale` installs the package
+  and prints the sign-in command; it never takes an auth key. Decision in ADR 0077. Build order:
+  C1-35.
+
 - A preview of the boards from another device (C1-34): `--preview PORT` on `bin/scoreboard`,
   `bin/replay_night --hardware` and `script/pi/provision` serves the frames the panels show to a
   browser, with the delay, ticker and rotation. Frames are copied and encoded only while a viewer is
