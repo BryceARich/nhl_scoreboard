@@ -42,6 +42,7 @@ RSpec.describe "Pi provisioning" do
 
     expect(text).to include("--boards", "--columns", "--dwell", "--delay", "--stat-seconds", "--refresh-limit", "--isolcpus")
     expect(text).to include("--preview", "--preview-bind", "--preview-fps")
+    expect(text).to include("--goal-sound", "--sound-card")
     expect(text).to include("/boot/firmware/cmdline.txt", "CPUAffinity=", "SCOREBOARD_ARGS=")
   end
 
