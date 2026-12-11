@@ -41,6 +41,13 @@ RSpec.describe "bin/replay_night --png" do
     end
   end
 
+  it "refuses panel flags without --hardware" do
+    render(root, "--led-chain", "8") do |status, err, _png|
+      expect(status).not_to be_success
+      expect(err).to include("the --led-* flags need --hardware")
+    end
+  end
+
   it "refuses a scale below 1" do
     render(root, "--scale", "0") do |status, err, png|
       expect(status).not_to be_success

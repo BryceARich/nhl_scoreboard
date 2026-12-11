@@ -31,7 +31,8 @@ Boards sit on a grid of any size, `columns` to a row, filled row by row (`BoardG
 board is 64×24: its scoreboard (logos, period, clock and score) takes rows 0 to 23 of its
 rectangle. Each row of boards is 32 rows tall, with its own goal ticker in the 8 rows under its
 boards, sized to the boards in that row. The grid's size comes from the panels or from configuration,
-and a row's ticker only shows that row's games.
+and a row's ticker only shows that row's games. A wall's canvas size comes from the matrix settings
+after the pixel mapper (`PixelMapper`, [ADR 0066](adr/0066-size-the-canvas-from-the-pixel-mapper.md)).
 While a row has no goal ticking, each board's part of the band shows one of that game's team stats,
 moving each game to its next stat every few seconds (`StatsLine` and `StatRotation`, ADRs
 [0054](adr/0054-shots-on-goal-in-the-idle-band.md) and
@@ -63,6 +64,7 @@ net shows that in its part instead (`SituationLine`, [ADR 0063](adr/0063-situati
 | `lib/nhl_scoreboard/play_by_play.rb` | `PlayByPlay` turns one finished game's play-by-play into a state a second, with the clock interpolated between plays ([ADR 0019 (backfill)](adr/0019-backfill-recordings-from-play-by-play.md)) (C1-09) |
 | `assets/logos/` | 34 team logos, 20×20 PPM, made by `script/import_logos` ([ADR 0004](adr/0004-ppm-logos-presized.md)) (C1-03) |
 | `lib/nhl_scoreboard/` | `Matrix`, `Canvas`, `Font`, `MatrixSettings` (C1-01); `native.rb` and `native/` are the only C binding ([ADR 0002](adr/0002-ffi-to-librgbmatrix.md)) |
+| `lib/nhl_scoreboard/pixel_mapper.rb`, `matrix_flags.rb` | `PixelMapper` checks `--led-pixel-mapper` and sizes the canvas as librgbmatrix will; `MatrixFlags` is the `--led-*` options the scripts share ([ADR 0066](adr/0066-size-the-canvas-from-the-pixel-mapper.md)) (C1-28) |
 | `lib/nhl_scoreboard/` (fake) | `FakeMatrix`, `FakeCanvas`, `BdfFont`, `PngEncoder`, `PreviewServer`, and `ColorCheck` and `Blackout` (shared with the real canvas): pure Ruby, no C ([ADR 0003](adr/0003-pure-ruby-fake-canvas.md)) (C1-02) |
 | `.github/` | Issue and PR templates; `workflows/ci.yml` (licensed-data guard, specs and lint) |
 

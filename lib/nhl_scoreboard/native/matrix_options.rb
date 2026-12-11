@@ -42,6 +42,20 @@ module NhlScoreboard
         self[:hardware_mapping] = @hardware_mapping_buffer
         name
       end
+
+      # Points `pixel_mapper_config` at a C string, such as `"U-mapper"`, kept alive like the
+      # hardware mapping.
+      #
+      # @param config [String] the pixel mappers, as `--led-pixel-mapper` takes them.
+      # @return [String] the config that was set.
+      # @example
+      #   options = NhlScoreboard::Native::MatrixOptions.new
+      #   options.use_pixel_mapper_config("U-mapper")
+      def use_pixel_mapper_config(config)
+        @pixel_mapper_buffer = FFI::MemoryPointer.from_string(config)
+        self[:pixel_mapper_config] = @pixel_mapper_buffer
+        config
+      end
     end
   end
 end
