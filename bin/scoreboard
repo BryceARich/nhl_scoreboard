@@ -10,6 +10,9 @@
 #
 #   sudo "$(mise which ruby)" bin/scoreboard ~/rpi-rgb-led-matrix/fonts/5x7.bdf --favorite COL
 #   sudo NHL_FAVORITE_TEAM=COL "$(mise which ruby)" bin/scoreboard ~/rpi-rgb-led-matrix/fonts/5x7.bdf
+#
+# --preview PORT also serves the frames the panels show to a browser (C1-34, ADR 0076); see
+# docs/PI_SERVICE.md. Without it, nothing listens.
 
 require "optparse"
 require "sports_ingest/nhl"
@@ -25,6 +28,9 @@ parser = OptionParser.new do |opts|
   opts.on("--boards N", Integer, "how many boards (default: a full grid of the panels)") { |n| options[:boards] = n }
   opts.on("--columns N", Integer, "boards per row (default: all on one row)") { |n| options[:columns] = n }
   opts.on("--refresh-limit HZ", Integer, "cap the panels' refresh rate in Hz, 0 for the library's default (default 0); lower it if the panels flicker") { |hz| options[:refresh_limit] = hz }
+  opts.on("--preview PORT", Integer, "serve the frames the panels show to a browser at http://ADDR:PORT, for a trusted home network only (default: off)") { |port| options[:preview] = port }
+  opts.on("--preview-bind ADDR", "with --preview, the address to bind (default #{NhlScoreboard::LivePreview::DEFAULT_BIND}); the preview has no authentication, so a LAN address or 0.0.0.0 is a choice, and never forward the port through the router") { |addr| options[:preview_bind] = addr }
+  opts.on("--preview-fps FPS", Float, "with --preview, the most frames a second encoded for a viewer (default #{NhlScoreboard::LivePreview::DEFAULT_FPS})") { |fps| options[:preview_fps] = fps }
 end
 parser.parse!
 
@@ -32,6 +38,8 @@ font_path = ARGV.fetch(0) { abort parser.banner }
 abort "--delay can't be negative" if options[:delay].negative?
 abort "--stat-seconds must be positive" unless options[:stat_seconds].positive?
 abort "--refresh-limit can't be negative" if options[:refresh_limit].negative?
+abort "--preview-bind and --preview-fps need --preview PORT" if !options[:preview] && (options[:preview_bind] || options[:preview_fps])
+abort "--preview-fps must be above 0" if options[:preview_fps] && !options[:preview_fps].positive?
 settings = NhlScoreboard::MatrixSettings.new(limit_refresh_rate_hz: options[:refresh_limit])
 canvas_width = settings.cols * settings.chain_length
 canvas_height = settings.rows
@@ -47,6 +55,10 @@ font = NhlScoreboard::Font.load(font_path)
 logos = NhlScoreboard::LogoLibrary.load
 begin
   NhlScoreboard::Matrix.open(settings) do |matrix|
+    if options[:preview]
+      matrix = NhlScoreboard::LivePreview.start(matrix, shadow_font: NhlScoreboard::BdfFont.load(font_path), port: options[:preview],
+        host: options[:preview_bind] || NhlScoreboard::LivePreview::DEFAULT_BIND, fps: options[:preview_fps] || NhlScoreboard::LivePreview::DEFAULT_FPS)
+    end
     display = NhlScoreboard::GameDisplay.for_font(matrix, font, logos, favorite: options[:favorite], grid: grid, stat_seconds: options[:stat_seconds])
     live_games = NhlScoreboard::LiveGames.new(goals: ->(id) { SportsIngest::NHL.goals(id) }, player: ->(id) { SportsIngest::NHL.player(id) },
       team_stats: ->(id) { SportsIngest::NHL.team_stats(id) })

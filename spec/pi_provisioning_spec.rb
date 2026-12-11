@@ -41,6 +41,7 @@ RSpec.describe "Pi provisioning" do
     text = File.read(File.join(root, "script/pi/provision"))
 
     expect(text).to include("--boards", "--columns", "--dwell", "--delay", "--stat-seconds", "--refresh-limit", "--isolcpus")
+    expect(text).to include("--preview", "--preview-bind", "--preview-fps")
     expect(text).to include("/boot/firmware/cmdline.txt", "CPUAffinity=", "NHL_SCOREBOARD_ARGS=")
   end
 
