@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "sports_ingest/nhl"
 require "stringio"
 require_relative "../../lib/nhl_scoreboard"
 
@@ -469,6 +470,57 @@ RSpec.describe NhlScoreboard::MainLoop do
       expect(threads.size).to eq(3)
       tick.call(18.3 + 7.5)
       expect(band.call).not_to eq(early)
+    end
+
+    describe "the wait before the next read, by game phase (the gem's PollInterval)" do
+      # A game in a phase, with the teams the picker needs.
+      def phased(phase, home: "AAA")
+        Struct.new(:phase, :home_team, :away_team) do
+          def live? = %i[regulation overtime shootout intermission].include?(phase)
+
+          def final? = phase == :final
+        end.new(phase, LoopFakes::Team.new(home, 0), LoopFakes::Team.new("ZZZ", 0))
+      end
+
+      # Starts a read at 0 that returns +games+ after +took+ seconds, then ticks every second and
+      # says when the next read starts.
+      def next_read_at(games, took: 0)
+        started = described_class.new(source: blocking, display: display, picker: picker,
+          poll_interval: ->(game) { SportsIngest::NHL::PollInterval.for_phase(game.phase) }, logger: logger,
+          clock: -> { now.first }, spawner: ->(&work) { Thread.new(&work).tap { |thread| threads << thread } })
+        started.tick(0)
+        answer(games, after: took)
+        (0..400).each do |time|
+          started.tick(time)
+          return time if threads.size == 2 && time >= took
+        end
+        nil
+      end
+
+      {
+        "before the game" => [[:pre], 60],
+        "in a period" => [[:regulation], 10],
+        "in overtime" => [[:overtime], 10],
+        "in a shootout" => [[:shootout], 10],
+        "in an intermission" => [[:intermission], 30],
+        "after the game, when every game is final" => [[:final], 300],
+        "with a game starting soon and another final" => [[:pre, :final], 60],
+        "with a game on and another before its start" => [[:pre, :regulation], 10],
+        "with no games" => [[], 300]
+      }.each do |name, (phases, wait)|
+        it "waits #{wait}s #{name}" do
+          games = phases.each_with_index.map { |phase, i| phased(phase, home: "T#{i}") }
+          expect(next_read_at(games)).to eq(wait)
+        end
+      end
+
+      it "counts the wait from when the read started, not when it finished" do
+        expect(next_read_at([phased(:regulation)], took: 4)).to eq(10)
+      end
+
+      it "reads again as soon as it can when a read takes longer than the wait" do
+        expect(next_read_at([phased(:regulation)], took: 12)).to eq(12)
+      end
     end
 
     it "never runs two reads at once, however long one takes" do

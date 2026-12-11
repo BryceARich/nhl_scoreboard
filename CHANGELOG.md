@@ -71,6 +71,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Final overtime label (C1-29): a finished overtime game's `OT` is centred in the gap between the
+  logos, like a shootout's `SO`, instead of starting at the clock's column. Live clocks and games
+  decided in regulation are unchanged. Build order: C1-29.
+
 - Home logo on the right (C1-20): `ScoreboardLayout` drew the home team's logo on the left and the
   away team's on the right, so every board read backwards. The slots are swapped on every board
   (score, names and goal ticker are unchanged). Build order: C1-20.

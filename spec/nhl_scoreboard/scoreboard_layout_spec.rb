@@ -106,16 +106,21 @@ RSpec.describe NhlScoreboard::ScoreboardLayout do
     after_overtime = ScoreboardLayoutSpec.game(period: 4, phase: :final, period_type: :overtime, clock: "00:00")
     after_regulation = ScoreboardLayoutSpec.game(period: 3, phase: :final, clock: "00:00")
     # "FINAL" is 5 characters, 30 columns, so it starts 17 columns in to sit centred on the 64-column board.
-    expect(texts(after_overtime)).to eq([[17, 6, "FINAL"], [19, 13, "OT"], [24, 20, "2-3"]])
+    expect(texts(after_overtime)).to eq([[17, 6, "FINAL"], [26, 13, "OT"], [24, 20, "2-3"]])
     expect(texts(after_regulation)).to eq([[17, 6, "FINAL"], [19, 13, ""], [24, 20, "2-3"]])
   end
 
-  it "centres a finished shootout's SO in the gap between the logos, and leaves OT at the clock slot's left edge" do
+  it "centres a finished game's OT or SO in the gap between the logos" do
     after_shootout = ScoreboardLayoutSpec.game(period: 5, phase: :final, period_type: :shootout, clock: "00:00")
     after_overtime = ScoreboardLayoutSpec.game(period: 4, phase: :final, period_type: :overtime, clock: "00:00")
-    # The gap between the logos is 24 columns (20 to 43); "SO" is 12, so it starts 6 columns in: column 26.
+    # The gap between the logos is 24 columns (20 to 43); "SO" and "OT" are 12, so each starts 6 columns in: column 26.
     expect(texts(after_shootout)[1]).to eq([26, 13, "SO"])
-    expect(texts(after_overtime)[1]).to eq([19, 13, "OT"])
+    expect(texts(after_overtime)[1]).to eq([26, 13, "OT"])
+  end
+
+  it "leaves a live overtime clock at the clock slot's left edge" do
+    overtime = ScoreboardLayoutSpec.game(period: 4, phase: :overtime, period_type: :overtime, clock: "04:12")
+    expect(texts(overtime)[1]).to eq([19, 13, "04:12"])
   end
 
   it "leaves the text blank before the game starts, when the clock and scores are nil" do
