@@ -30,6 +30,8 @@ Every setting is a `script/pi/provision` flag. The values are kept in `/etc/nhl-
 | Dwell | `--dwell SECONDS` | 10 | How long each game holds its board in the rotation. |
 | Stat seconds | `--stat-seconds SECONDS` | 5 | How long each team stat holds the band under the boards. |
 | Delay | `--delay SECONDS` | 0 | Holds the boards back from the live feed, to match a TV broadcast that runs behind ([ADR 0030](adr/0030-delay-the-boards-in-the-main-loop.md)). |
+| Goal sound | `--goal-sound FILE` | none | Plays the file through a USB speaker as each goal starts on the ticker ([`HARDWARE.md`](HARDWARE.md#sound)). Keep the file outside the repo. |
+| Sound card | `--sound-card NAME` | the ALSA default | The USB card's name from `aplay -l`, with `--goal-sound`. |
 | Refresh cap | `--refresh-limit HZ` | 0 (the library's own) | Caps the panels' refresh rate, as `--led-limit-refresh-rate-hz` does in librgbmatrix. Lower it if the panels flicker or the Pi is busy. |
 | CPU for the service | `--isolcpus CPU` | none | Keeps CPU core `CPU` for the scoreboard, so other work doesn't share it (see below). |
 

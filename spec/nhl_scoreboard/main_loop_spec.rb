@@ -334,6 +334,35 @@ RSpec.describe NhlScoreboard::MainLoop do
       expect(display.shown.last.map { |g| g.home_team.score }).to eq([1])
     end
 
+    it "plays the goal sound when the delayed board shows the goal, not when the feed has it (C1-30)" do
+      plays = []
+      sound = Object.new.tap { |o| o.define_singleton_method(:play) { plays << true } }
+      font = NhlScoreboard::BdfFont.load(File.expand_path("../fixtures/tiny.bdf", __dir__))
+      matrix = NhlScoreboard::FakeMatrix.new(NhlScoreboard::MatrixSettings.new(rows: 32, cols: 64, chain_length: 1))
+      real = NhlScoreboard::GameDisplay.for_font(matrix, font, NhlScoreboard::LogoLibrary.load, grid: NhlScoreboard::BoardGrid.new(boards: 1, columns: 1), goal_sound: sound)
+      goal = NhlScoreboard::GameState::Goal.new(tri_code: "CHI", period: 1, clock: "12:34", scorer: "ILL")
+      state = lambda do |goals|
+        NhlScoreboard::GameState.new(phase: :regulation, period: 1, period_type: :regulation, clock: "10:00",
+          home_team: NhlScoreboard::GameState::Team.new(tri_code: "COL", score: 0),
+          away_team: NhlScoreboard::GameState::Team.new(tri_code: "CHI", score: goals.size), goals: goals)
+      end
+      games.replace([state.call([])])
+      loop_ = described_class.new(source: source, display: real, picker: picker, poll_interval: ->(_g) { 10 }, logger: logger, delay: 30,
+        spawner: LoopFakes::INLINE)
+      loop_.tick(0)
+      loop_.tick(10)
+      games.replace([state.call([goal])])
+      loop_.tick(20) # the goal is read at 20 and reaches the board at 50
+      loop_.tick(30) # the board shows the game, goal-less
+      expect(plays).to be_empty
+      loop_.tick(49)
+      expect(plays).to be_empty # the feed has had the goal for 29 s; the board still holds it back
+      loop_.tick(50)
+      expect(plays.size).to eq(1)
+      loop_.tick(51)
+      expect(plays.size).to eq(1)
+    end
+
     it "still polls by the newest read, not the delayed one" do
       games.replace([game("live", state: :live)])
       loop_ = build_delayed(delay: 30)

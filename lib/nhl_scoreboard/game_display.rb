@@ -58,6 +58,9 @@ module NhlScoreboard
     # @return [BoardGrid, nil] where the boards sit, or nil to lay the games out in one row.
     attr_reader :grid
 
+    # @return [#play, nil] plays a sound as each goal starts on its band, or nil for silence.
+    attr_reader :goal_sound
+
     # @param matrix [Matrix, FakeMatrix] the matrix to draw on.
     # @param layout [ScoreboardLayout] the layout, built with a font.
     # @param logos [Hash{String => PpmImage}] the logos by name.
@@ -70,11 +73,13 @@ module NhlScoreboard
     # @param stat_rotation [StatRotation] times the move from one stat to the next.
     # @param situation_line [SituationLine, nil] draws a game's power play or empty net in an idle
     #   band; needs a +ticker+, as +stats_line+ does. nil shows the stats through them.
+    # @param goal_sound [#play, nil] called once as each goal starts scrolling, so the sound follows
+    #   the same (delayed) frames as the board (ADR 0070); needs a +ticker+. nil plays nothing.
     # @return [GameDisplay]
     # @example
     #   NhlScoreboard::GameDisplay.new(matrix, layout, logos, ticker: ticker, grid: grid)
     def initialize(matrix, layout, logos, ticker: nil, grid: nil, scroll_history: false, stats_line: nil,
-      stat_rotation: StatRotation.new, situation_line: nil)
+      stat_rotation: StatRotation.new, situation_line: nil, goal_sound: nil)
       @matrix = matrix
       @layout = layout
       @logos = logos
@@ -84,6 +89,7 @@ module NhlScoreboard
       @stats_line = stats_line
       @stat_rotation = stat_rotation
       @situation_line = situation_line
+      @goal_sound = goal_sound
       @known_games = Set.new
       @queued_goals = Set.new
       @queues = Hash.new { |hash, row| hash[row] = [] }
@@ -103,16 +109,17 @@ module NhlScoreboard
     # @param scroll_history [Boolean] as for {#initialize}.
     # @param stat_seconds [Numeric] seconds each team stat holds an idle band.
     # @param clock [#call, nil] the stat rotation's clock, in seconds; nil uses the monotonic clock.
+    # @param goal_sound [#play, nil] as for {#initialize}.
     # @return [GameDisplay] the display, ready to {#show} games.
     # @raise [ArgumentError] if +stat_seconds+ isn't positive.
     # @example
     #   display = NhlScoreboard::GameDisplay.for_font(matrix, font, logos, favorite: "COL", grid: grid)
     def self.for_font(matrix, font, logos, favorite: nil, grid: nil, scroll_history: false,
-      stat_seconds: StatRotation::DEFAULT_SECONDS, clock: nil)
+      stat_seconds: StatRotation::DEFAULT_SECONDS, clock: nil, goal_sound: nil)
       rotation = StatRotation.new(seconds: stat_seconds, **(clock ? {clock: clock} : {}))
       new(matrix, ScoreboardLayout.new(font), logos, ticker: GoalTicker.new(font, favorite: favorite),
         grid: grid, scroll_history: scroll_history, stats_line: StatsLine.new(font), stat_rotation: rotation,
-        situation_line: SituationLine.new(font))
+        situation_line: SituationLine.new(font), goal_sound: goal_sound)
     end
 
     # Draws the games on the offscreen canvas, each on its board, queues any goals scored since the
@@ -163,10 +170,25 @@ module NhlScoreboard
         queue.reject! { |entry| step - entry[:start] >= entry[:span] }
         idle_rows << row if queue.empty?
         queue.each do |entry|
-          ticker.draw_once(canvas, entry[:goal], step: step - entry[:start], x: band.x, top: band.top, width: band.width) if step >= entry[:start]
+          next if step < entry[:start]
+
+          start_sound(entry)
+          ticker.draw_once(canvas, entry[:goal], step: step - entry[:start], x: band.x, top: band.top, width: band.width)
         end
       end
       draw_idle_bands(canvas, idle_rows, states, layout_grid)
+    end
+
+    # Plays the goal sound the first time a queued goal reaches its start step: once per goal, in
+    # step with the board, however many goals arrived in one read.
+    #
+    # @param entry [Hash] a queued goal.
+    # @return [void]
+    def start_sound(entry)
+      return if entry[:sounded]
+
+      entry[:sounded] = true
+      goal_sound&.play
     end
 
     # Draws under each game in the idle rows its situation, or a stat when it has none to show. The

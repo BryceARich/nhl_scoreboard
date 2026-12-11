@@ -2,7 +2,7 @@
 
 Start here after time away. Update this file when status or setup changes.
 
-_Last updated: 2026-12-11 (C1-26)._
+_Last updated: 2026-12-11 (C1-30)._
 
 ## Current status
 
@@ -49,6 +49,8 @@ covers #46. Its specs pass offline; checking it on the panels during a live nigh
 **C1-27** (#63) shows a game's power play, short-handed play or empty net in its part of that band in place of
 the stats ([README](../README.md#power-plays-and-empty-nets), ADR 0063). Its specs pass offline; checking it during a
 live game on the panels is for the maintainer.
+**C1-30** (#70) plays a goal sound through a USB speaker, `--goal-sound` and `--sound-card` ([HARDWARE](HARDWARE.md#sound),
+ADR 0070). Its specs pass offline with a fake player; hearing it on the Pi is for the maintainer.
 **C1-29** (#67) centres a finished overtime game's `OT` between the logos, like `SO`. Its specs pass offline;
 checking it on the panels is for the maintainer.
 **C1-23** (#56) draws the score as `away-home`, matching the logos and shots. Its specs pass offline;

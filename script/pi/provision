@@ -26,6 +26,8 @@ usage: script/pi/provision --font PATH/TO/FONT.bdf [options]
   --stat-seconds SECONDS
                        seconds each team stat holds the band under the boards (default 5)
   --delay SECONDS      hold the boards back from the live feed (default 0)
+  --goal-sound FILE    play this sound file through a USB speaker on each goal (kept outside the repo)
+  --sound-card NAME    the USB sound card's ALSA name from `aplay -l` (default: the ALSA default)
   --refresh-limit HZ   cap the panels' refresh rate, 0 for the library's default (default 0)
   --isolcpus CPU       keep CPU (such as 3) for the service: adds isolcpus=CPU to the kernel
                        command line (a reboot is needed) and pins the service to it
@@ -43,6 +45,8 @@ dwell=""
 delay=""
 stat_seconds=""
 refresh_limit=""
+goal_sound=""
+sound_card=""
 isolcpus=""
 while [ "$#" -gt 0 ]; do
   case "$1" in
@@ -53,6 +57,8 @@ while [ "$#" -gt 0 ]; do
     --dwell) dwell="${2:-}"; shift 2 ;;
     --delay) delay="${2:-}"; shift 2 ;;
     --stat-seconds) stat_seconds="${2:-}"; shift 2 ;;
+    --goal-sound) goal_sound="${2:-}"; shift 2 ;;
+    --sound-card) sound_card="${2:-}"; shift 2 ;;
     --refresh-limit) refresh_limit="${2:-}"; shift 2 ;;
     --isolcpus) isolcpus="${2:-}"; shift 2 ;;
     -h | --help) usage ;;
@@ -71,6 +77,8 @@ num_re='^[0-9]+(\.[0-9]+)?$'
 [ -z "$delay" ] || [[ "$delay" =~ $num_re ]] || die "--delay takes a number of seconds"
 [ -z "$stat_seconds" ] || [[ "$stat_seconds" =~ $num_re && ! "$stat_seconds" =~ ^[0.]+$ ]] || die "--stat-seconds takes a number of seconds above 0"
 [ -z "$refresh_limit" ] || [[ "$refresh_limit" =~ $int_re ]] || die "--refresh-limit takes a whole number of Hz, 0 for the default"
+[ -z "$sound_card" ] || [ -n "$goal_sound" ] || die "--sound-card needs --goal-sound"
+[ -z "$sound_card" ] || [[ "$sound_card" =~ ^[A-Za-z0-9_.-]+$ ]] || die "--sound-card takes the card's name from aplay -l, such as Device"
 [ -z "$isolcpus" ] || [[ "$isolcpus" =~ $int_re ]] || die "--isolcpus takes a CPU number, such as 3"
 
 if [ "$(id -u)" -eq 0 ]; then
@@ -80,6 +88,10 @@ fi
 root=$(cd "$(dirname "$0")/../.." && pwd)
 font=$(cd "$(dirname "$font")" && pwd)/$(basename "$font")
 [ -f "$font" ] || die "font not found: $font"
+if [ -n "$goal_sound" ]; then
+  goal_sound=$(cd "$(dirname "$goal_sound")" 2>/dev/null && pwd)/$(basename "$goal_sound")
+  [ -f "$goal_sound" ] || die "goal sound not found: $goal_sound"
+fi
 
 # The flags the service passes to bin/scoreboard, besides the favorite (which goes in NHL_FAVORITE_TEAM).
 args=()
@@ -88,6 +100,8 @@ args=()
 [ -z "$dwell" ] || args+=(--dwell "$dwell")
 [ -z "$delay" ] || args+=(--delay "$delay")
 [ -z "$stat_seconds" ] || args+=(--stat-seconds "$stat_seconds")
+[ -z "$goal_sound" ] || args+=(--goal-sound "$goal_sound")
+[ -z "$sound_card" ] || args+=(--sound-card "$sound_card")
 [ -z "$refresh_limit" ] || args+=(--refresh-limit "$refresh_limit")
 
 echo "== Ruby and gems"
