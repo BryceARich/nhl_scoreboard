@@ -176,3 +176,81 @@ RSpec.describe NhlScoreboard::GameDisplay do
     end
   end
 end
+
+RSpec.describe NhlScoreboard::GameDisplay, "goal sound (C1-30)" do
+  let(:font) { NhlScoreboard::BdfFont.load(File.expand_path("../fixtures/tiny.bdf", __dir__)) }
+  let(:logos) { NhlScoreboard::LogoLibrary.load }
+  let(:matrix) { NhlScoreboard::FakeMatrix.new(NhlScoreboard::MatrixSettings.new(rows: 32, cols: 64, chain_length: 2)) }
+  let(:grid) { NhlScoreboard::BoardGrid.new(boards: 2, columns: 2) }
+  let(:sound) {
+    Class.new {
+      attr_reader :plays
+      def initialize = @plays = 0
+      def play = @plays += 1
+    }.new
+  }
+  let(:chi_goal) { NhlScoreboard::GameState::Goal.new(tri_code: "CHI", period: 1, clock: "12:34", scorer: "ILL") }
+  let(:col_goal) { NhlScoreboard::GameState::Goal.new(tri_code: "COL", period: 2, clock: "03:00", scorer: "Rantanen") }
+  let(:plain) do
+    NhlScoreboard::GameState.new(
+      phase: :regulation, period: 1, period_type: :regulation, clock: "12:34",
+      home_team: NhlScoreboard::GameState::Team.new(tri_code: "COL", score: 0),
+      away_team: NhlScoreboard::GameState::Team.new(tri_code: "CHI", score: 0), goals: []
+    )
+  end
+  let(:display) do
+    NhlScoreboard::GameDisplay.for_font(matrix, font, logos, grid: grid, goal_sound: sound, clock: -> { 0.0 })
+  end
+
+  it "plays once when a new goal starts, not on redraws" do
+    display.show(plain, step: 0)
+    scored = plain.with(goals: [chi_goal])
+    [0, 1, 2, 30, 31].each { |step| display.show(scored, step: step) }
+
+    expect(sound.plays).to eq(1)
+  end
+
+  it "stays silent for goals a game already had when it first appeared" do
+    display.show(plain.with(goals: [chi_goal]), step: 0)
+    display.show(plain.with(goals: [chi_goal]), step: 10)
+
+    expect(sound.plays).to eq(0)
+  end
+
+  it "plays once per goal when several arrive in one read, each as it starts scrolling" do
+    display.show(plain, step: 0)
+    both = plain.with(goals: [chi_goal, col_goal])
+    display.show(both, step: 0)
+    expect(sound.plays).to eq(1) # the second waits behind the first on the band
+    display.show(both, step: 5)
+    expect(sound.plays).to eq(1)
+    (6..600).each { |step| display.show(both, step: step) }
+    expect(sound.plays).to eq(2)
+  end
+
+  it "doesn't play when only the stat rotation moves" do
+    ticks = [0.0]
+    rotating = NhlScoreboard::GameDisplay.for_font(matrix, font, logos, grid: grid, goal_sound: sound, clock: -> { ticks.first })
+    [0.0, 6.0, 12.0, 18.0].each do |t|
+      ticks[0] = t
+      rotating.show(plain, step: t.to_i)
+    end
+
+    expect(sound.plays).to eq(0)
+  end
+
+  it "plays nothing and doesn't raise without a goal sound" do
+    silent = NhlScoreboard::GameDisplay.for_font(matrix, font, logos, grid: grid)
+    silent.show(plain, step: 0)
+
+    expect { silent.show(plain.with(goals: [chi_goal]), step: 0) }.not_to raise_error
+  end
+
+  it "keeps drawing when the sound fails" do
+    broken = Class.new { def play = nil }.new
+    shown = NhlScoreboard::GameDisplay.for_font(matrix, font, logos, grid: grid, goal_sound: broken)
+    shown.show(plain, step: 0)
+
+    expect { shown.show(plain.with(goals: [chi_goal]), step: 0) }.not_to raise_error
+  end
+end

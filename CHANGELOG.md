@@ -14,6 +14,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- A goal sound through a USB speaker (C1-30): `--goal-sound FILE` and `--sound-card NAME` on
+  `bin/scoreboard`, `bin/replay_night --hardware` and `script/pi/provision` play the file with
+  `aplay` in the background as each goal starts on the ticker, once per goal and in step with
+  `--delay`. A missing card or file, or a failing `aplay`, is logged once and the boards carry on.
+  Without `--goal-sound` nothing changes. `docs/HARDWARE.md` gains a Sound section. Decision in ADR
+  0070. Build order: C1-30.
+
 - Power plays, empty nets and short-handed play in the bottom band (C1-27): while a game isn't at
   five-on-five, its part of the band shows `PP` or `EN` under the team concerned and the strength,
   as `away-home` skaters such as `4v5`, in place of its team stats, which resume at the next one afterwards. A goal still
