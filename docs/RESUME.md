@@ -2,7 +2,7 @@
 
 Start here after time away. Update this file when status or setup changes.
 
-_Last updated: 2026-12-11 (C1-26)._
+_Last updated: 2026-12-11 (C1-35)._
 
 ## Current status
 
@@ -56,6 +56,9 @@ checking it on the panels is for the maintainer.
 **C1-24** (#57) documents the ruleset that requires @BryceARich's code owner approval and both CI checks
 to merge into `main` (ADR 0057). The maintainer creates it in the repo settings
 ([BOT_ACCOUNT](BOT_ACCOUNT.md#the-ruleset-on-main)).
+**C1-35** (#77) documents reaching the Pi from anywhere with Tailscale ([PI_REMOTE](PI_REMOTE.md), ADR 0077) and adds
+`script/pi/provision --tailscale`. Its specs pass offline; installing, signing in and SSH from outside the home
+network are for the maintainer.
 CI runs the licensed-data guard and the specs and lint on every pull request and on `main`. Check each issue's
 "Blocked by", which can name `sports_ingest` issues. `script/claude/ready-issues --all` does that
 for you, and `/spawn_unblocked` starts sessions for the ready ones.

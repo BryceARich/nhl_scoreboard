@@ -5,6 +5,9 @@
 # settings it writes replace the old ones. See docs/PI_SERVICE.md for each setting.
 #
 #   script/pi/provision --font ~/rpi-rgb-led-matrix/fonts/5x7.bdf --favorite COL --boards 2 --columns 2
+#
+# --tailscale installs Tailscale (C1-35, ADR 0077) and prints the command that signs in. The sign-in
+# is interactive and stays with the maintainer: this script never reads, takes or writes an auth key.
 set -euo pipefail
 IFS=$'\n\t'
 
@@ -18,6 +21,7 @@ DROPIN_DIR="/etc/systemd/system/nhl-scoreboard.service.d"
 usage() {
   cat >&2 <<'USAGE'
 usage: script/pi/provision --font PATH/TO/FONT.bdf [options]
+       script/pi/provision --tailscale        (only installs Tailscale)
 
   --favorite TRI       favorite team's code, such as COL (default: none)
   --boards N           how many boards (default: a full grid of the panels)
@@ -29,6 +33,8 @@ usage: script/pi/provision --font PATH/TO/FONT.bdf [options]
   --refresh-limit HZ   cap the panels' refresh rate, 0 for the library's default (default 0)
   --isolcpus CPU       keep CPU (such as 3) for the service: adds isolcpus=CPU to the kernel
                        command line (a reboot is needed) and pins the service to it
+  --tailscale          install Tailscale from its apt repository and print the sign-in command
+                       to run yourself; alone, it does only that (docs/PI_REMOTE.md)
 USAGE
   exit 64
 }
@@ -44,6 +50,7 @@ delay=""
 stat_seconds=""
 refresh_limit=""
 isolcpus=""
+tailscale=""
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --font) font="${2:-}"; shift 2 ;;
@@ -55,11 +62,12 @@ while [ "$#" -gt 0 ]; do
     --stat-seconds) stat_seconds="${2:-}"; shift 2 ;;
     --refresh-limit) refresh_limit="${2:-}"; shift 2 ;;
     --isolcpus) isolcpus="${2:-}"; shift 2 ;;
+    --tailscale) tailscale=1; shift ;;
     -h | --help) usage ;;
     *) echo "unknown argument: $1" >&2; usage ;;
   esac
 done
-[ -n "$font" ] || usage
+[ -n "$font" ] || [ -n "$tailscale" ] || usage
 
 # Check the values here, so a typo fails now and not on the service's first start.
 int_re='^[0-9]+$'
@@ -78,6 +86,29 @@ if [ "$(id -u)" -eq 0 ]; then
 fi
 
 root=$(cd "$(dirname "$0")/../.." && pwd)
+
+install_tailscale() {
+  echo "== Tailscale"
+  [ -r /etc/os-release ] || die "/etc/os-release not found; install Tailscale by hand (docs/PI_REMOTE.md)"
+  # shellcheck disable=SC1091
+  . /etc/os-release
+  case "${ID:-}" in debian | raspbian | ubuntu) ;; *) die "unsupported OS '${ID:-unknown}'; see docs/PI_REMOTE.md" ;; esac
+  [ "${ID}" != raspbian ] || ID=debian
+  local base="https://pkgs.tailscale.com/stable/$ID/${VERSION_CODENAME:?}"
+  curl -fsSL "$base.noarmor.gpg" | sudo tee /usr/share/keyrings/tailscale-archive-keyring.gpg >/dev/null
+  curl -fsSL "$base.tailscale-keyring.list" | sudo tee /etc/apt/sources.list.d/tailscale.list >/dev/null
+  sudo apt-get update
+  sudo apt-get install -y tailscale
+  echo "Installed. Sign in yourself, in this terminal (it prints a link to open in a browser):"
+  echo "  sudo tailscale up"
+  echo "Then check it with 'tailscale status'. docs/PI_REMOTE.md has the rest."
+}
+
+if [ -z "$font" ]; then
+  install_tailscale
+  exit 0
+fi
+
 font=$(cd "$(dirname "$font")" && pwd)/$(basename "$font")
 [ -f "$font" ] || die "font not found: $font"
 
@@ -134,6 +165,8 @@ else
   sudo rm -f "$DROPIN_DIR/cpu.conf"
   echo "No --isolcpus: the service isn't pinned. An isolcpus= already on the kernel command line is left alone; see docs/PI_SERVICE.md to remove it."
 fi
+
+[ -z "$tailscale" ] || install_tailscale
 
 sudo systemctl daemon-reload
 sudo systemctl enable nhl-scoreboard.service

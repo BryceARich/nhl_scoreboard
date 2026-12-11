@@ -53,4 +53,16 @@ RSpec.describe "Pi provisioning" do
     expect(File.executable?(script)).to be(true)
     expect(File.read(script)).to include("if [ \"$(id -u)\" -eq 0 ]; then")
   end
+
+  it "installs Tailscale on request, signs nothing in, and never reads or writes an auth key" do
+    script = File.join(root, "script/pi/provision")
+    text = File.read(script)
+    _out, err, status = Open3.capture3("bash", script, "--tailscale", "--bogus")
+
+    expect(text).to include("--tailscale", "sudo apt-get install -y tailscale", "sudo tailscale up")
+    expect(text).not_to match(/authkey|auth-key|auth_key|TS_AUTHKEY|tskey/i)
+    expect(text).not_to match(/tailscale up\s+--/)
+    expect(status).not_to be_success
+    expect(err).to include("unknown argument")
+  end
 end
