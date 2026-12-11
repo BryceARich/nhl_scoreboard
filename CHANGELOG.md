@@ -14,6 +14,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- A preview of the boards from another device (C1-34): `--preview PORT` on `bin/scoreboard`,
+  `bin/replay_night --hardware` and `script/pi/provision` serves the frames the panels show to a
+  browser, with the delay, ticker and rotation. Frames are copied and encoded only while a viewer is
+  connected, at most `--preview-fps` (default 4) a second, off the render loop. It binds 127.0.0.1
+  unless `--preview-bind ADDR` says otherwise, has no authentication (trusted home network only), and
+  a busy port or dropped browser is logged once and never stops the boards. Without `--preview`
+  nothing listens. Decision in ADR 0076. Build order: C1-34.
+
 - Power plays, empty nets and short-handed play in the bottom band (C1-27): while a game isn't at
   five-on-five, its part of the band shows `PP` or `EN` under the team concerned and the strength,
   as `away-home` skaters such as `4v5`, in place of its team stats, which resume at the next one afterwards. A goal still

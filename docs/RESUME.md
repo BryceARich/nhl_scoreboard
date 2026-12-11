@@ -2,7 +2,7 @@
 
 Start here after time away. Update this file when status or setup changes.
 
-_Last updated: 2026-12-11 (C1-26)._
+_Last updated: 2026-12-11 (C1-34)._
 
 ## Current status
 
@@ -56,6 +56,9 @@ checking it on the panels is for the maintainer.
 **C1-24** (#57) documents the ruleset that requires @BryceARich's code owner approval and both CI checks
 to merge into `main` (ADR 0057). The maintainer creates it in the repo settings
 ([BOT_ACCOUNT](BOT_ACCOUNT.md#the-ruleset-on-main)).
+**C1-34** (#76) serves the boards' frames to a browser with `--preview PORT` on `bin/scoreboard`
+([PI_SERVICE](PI_SERVICE.md#preview-the-boards-from-another-device), ADR 0076). Its specs pass offline; opening it from another
+device and watching the panels for flicker with a viewer connected are for the maintainer on the Pi.
 CI runs the licensed-data guard and the specs and lint on every pull request and on `main`. Check each issue's
 "Blocked by", which can name `sports_ingest` issues. `script/claude/ready-issues --all` does that
 for you, and `/spawn_unblocked` starts sessions for the ready ones.
@@ -96,11 +99,20 @@ sudo NHL_FAVORITE_TEAM=COL "$(mise which bundle)" exec "$(mise which ruby)" bin/
 `--favorite TRI` does the same as `NHL_FAVORITE_TEAM`, and `--dwell SECONDS` sets how long each
 game holds its board (10 by default). `--delay SECONDS` holds the boards back from the live feed (0 by
 default), to line them up with a TV broadcast that runs behind; the score, clock and goal ticker move
-together ([ADR 0030](adr/0030-delay-the-boards-in-the-main-loop.md)). `--stat-seconds SECONDS` sets how long
+together ([ADR 0030](adr/0030-delay-the-boards-in-the-main-loop.md)). `--preview PORT` serves what the panels show to a browser (below). `--stat-seconds SECONDS` sets how long
 each team stat holds the band under the boards (5 by default). The boards default to a full grid of the panels;
 `--boards N --columns N` lays out another grid, such as 7 boards in 4 columns, if it fits the panels. It reads the NHL through `sports_ingest`, which the Pi
 must reach over the network. On the Pi, `script/pi/provision` sets it up as a boot service with these settings; see
 [`PI_SERVICE.md`](PI_SERVICE.md).
+
+### Preview the panels from another device
+
+`--preview PORT` on `bin/scoreboard` (or `bin/replay_night --hardware`) serves the frames the panels
+show at `http://ADDR:PORT`, with the same page as `fake_panels --serve`. It binds `127.0.0.1` unless
+`--preview-bind ADDR` is given. **It has no authentication: use a LAN address or `0.0.0.0` on a trusted
+home network only, and never forward the port through the router.** Frames are encoded only while a
+page is open, at most `--preview-fps` (default 4) a second. Details, and the setting in the service,
+are in [PI_SERVICE](PI_SERVICE.md#preview-the-boards-from-another-device).
 
 ### Fake canvas on the Mac
 

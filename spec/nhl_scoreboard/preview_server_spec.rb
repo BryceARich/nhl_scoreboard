@@ -55,6 +55,29 @@ RSpec.describe NhlScoreboard::PreviewServer do
     expect(body_of(response).b).to eq(canvas.to_png(scale: 2))
   end
 
+  describe "#watched?" do
+    let(:now) { [100.0] }
+    subject(:server) { described_class.new(port: 8080, clock: -> { now.first }) }
+
+    it "is false until a page or a frame is asked for" do
+      expect(server.watched?).to be(false)
+      request("/nope")
+      expect(server.watched?).to be(false)
+    end
+
+    it "is true after a request, and false again a few seconds later" do
+      request("/frame.png")
+      now[0] += described_class::VIEWER_SECONDS
+      expect(server.watched?).to be(true)
+      now[0] += 0.1
+      expect(server.watched?).to be(false)
+    end
+  end
+
+  it "binds 127.0.0.1 by default" do
+    expect(described_class.new.host).to eq("127.0.0.1")
+  end
+
   it "answers 404 for other paths" do
     expect(status_line(request("/nope"))).to eq("HTTP/1.1 404 Not Found")
   end

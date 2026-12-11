@@ -27,6 +27,11 @@ usage: script/pi/provision --font PATH/TO/FONT.bdf [options]
                        seconds each team stat holds the band under the boards (default 5)
   --delay SECONDS      hold the boards back from the live feed (default 0)
   --refresh-limit HZ   cap the panels' refresh rate, 0 for the library's default (default 0)
+  --preview PORT       serve the boards' frames to a browser at http://PI:PORT (default: off).
+                       No authentication: trusted home network only; never forward it
+  --preview-bind ADDR  with --preview, the address to bind (default 127.0.0.1, this Pi only;
+                       use the Pi's LAN address or 0.0.0.0 to open it from another device)
+  --preview-fps FPS    with --preview, frames a second sent to a viewer (default 4)
   --isolcpus CPU       keep CPU (such as 3) for the service: adds isolcpus=CPU to the kernel
                        command line (a reboot is needed) and pins the service to it
 USAGE
@@ -44,6 +49,9 @@ delay=""
 stat_seconds=""
 refresh_limit=""
 isolcpus=""
+preview=""
+preview_bind=""
+preview_fps=""
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --font) font="${2:-}"; shift 2 ;;
@@ -54,6 +62,9 @@ while [ "$#" -gt 0 ]; do
     --delay) delay="${2:-}"; shift 2 ;;
     --stat-seconds) stat_seconds="${2:-}"; shift 2 ;;
     --refresh-limit) refresh_limit="${2:-}"; shift 2 ;;
+    --preview) preview="${2:-}"; shift 2 ;;
+    --preview-bind) preview_bind="${2:-}"; shift 2 ;;
+    --preview-fps) preview_fps="${2:-}"; shift 2 ;;
     --isolcpus) isolcpus="${2:-}"; shift 2 ;;
     -h | --help) usage ;;
     *) echo "unknown argument: $1" >&2; usage ;;
@@ -71,6 +82,10 @@ num_re='^[0-9]+(\.[0-9]+)?$'
 [ -z "$delay" ] || [[ "$delay" =~ $num_re ]] || die "--delay takes a number of seconds"
 [ -z "$stat_seconds" ] || [[ "$stat_seconds" =~ $num_re && ! "$stat_seconds" =~ ^[0.]+$ ]] || die "--stat-seconds takes a number of seconds above 0"
 [ -z "$refresh_limit" ] || [[ "$refresh_limit" =~ $int_re ]] || die "--refresh-limit takes a whole number of Hz, 0 for the default"
+[ -z "$preview" ] || [[ "$preview" =~ $int_re && "$preview" -ge 1 && "$preview" -le 65535 ]] || die "--preview takes a port, 1 to 65535"
+[ -z "$preview" ] || [ -z "$preview_bind" ] || [[ "$preview_bind" =~ ^[0-9A-Za-z.:-]+$ ]] || die "--preview-bind takes an address, such as 0.0.0.0"
+[ -z "$preview_fps" ] || [[ "$preview_fps" =~ $num_re && ! "$preview_fps" =~ ^[0.]+$ ]] || die "--preview-fps takes a number above 0"
+[ -n "$preview" ] || [ -z "$preview_bind$preview_fps" ] || die "--preview-bind and --preview-fps need --preview PORT"
 [ -z "$isolcpus" ] || [[ "$isolcpus" =~ $int_re ]] || die "--isolcpus takes a CPU number, such as 3"
 
 if [ "$(id -u)" -eq 0 ]; then
@@ -89,6 +104,9 @@ args=()
 [ -z "$delay" ] || args+=(--delay "$delay")
 [ -z "$stat_seconds" ] || args+=(--stat-seconds "$stat_seconds")
 [ -z "$refresh_limit" ] || args+=(--refresh-limit "$refresh_limit")
+[ -z "$preview" ] || args+=(--preview "$preview")
+[ -z "$preview_bind" ] || args+=(--preview-bind "$preview_bind")
+[ -z "$preview_fps" ] || args+=(--preview-fps "$preview_fps")
 
 echo "== Ruby and gems"
 "$root/bin/setup"
