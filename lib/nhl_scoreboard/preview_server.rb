@@ -52,17 +52,28 @@ module NhlScoreboard
     # @return [String] the address the server binds.
     attr_reader :host
 
+    # Sets the address to bind, for one that isn't known until the network is up. Call it before
+    # {#listen}.
+    #
+    # @param address [String] the address to bind.
+    # @return [String] the address.
+    # @example
+    #   server.host = "100.101.102.103"
+    attr_writer :host
+
     # Makes a server. It doesn't listen until {#listen}.
     #
     # @param port [Integer] the TCP port; 0 picks a free one.
     # @param host [String] the address to bind; keep the default so only this machine can reach it.
     # @param clock [#call] returns the time in seconds, monotonic; dates the last request.
     # @param logger [#call] given each line to log; defaults to standard error.
+    # @param allow [#call, nil] given a client's IP address, says whether to answer it; nil answers all.
     # @return [PreviewServer] the server.
     # @example
     #   NhlScoreboard::PreviewServer.new(port: 8080)
-    def initialize(port: 8080, host: "127.0.0.1", clock: -> { Process.clock_gettime(Process::CLOCK_MONOTONIC) }, logger: ->(line) { warn line })
+    def initialize(port: 8080, host: "127.0.0.1", clock: -> { Process.clock_gettime(Process::CLOCK_MONOTONIC) }, logger: ->(line) { warn line }, allow: nil)
       @port = port
+      @allow = allow
       @host = host
       @clock = clock
       @logger = logger
@@ -107,7 +118,8 @@ module NhlScoreboard
 
     # Accepts connections until interrupted, answering each one with {#handle}. A client that
     # drops its connection while the server is reading or writing (a broken pipe, a reset) is
-    # logged to standard error and closed; the server keeps accepting the next one.
+    # logged to standard error and closed; the server keeps accepting the next one. A client the
+    # +allow+ check refuses is closed without an answer.
     #
     # @param listener [TCPServer] the socket from {#listen}.
     # @return [nil]
@@ -117,7 +129,7 @@ module NhlScoreboard
       loop do
         client = listener.accept
         begin
-          handle(client)
+          handle(client) if @allow.nil? || @allow.call(client.peeraddr(false)[3])
         rescue SystemCallError, IOError => e
           @logger.call("preview: dropped a client connection (#{e.class}: #{e.message})")
         ensure

@@ -68,14 +68,19 @@ change. Read [tailscale.com/pricing](https://tailscale.com/pricing) before depen
 - **Plain WireGuard** on the router or a small server: no third party, but you manage the keys and
   config for each device, and the router needs a forwarded UDP port.
 
+## The board preview
+
+`script/pi/provision --preview 8080 --preview-tailscale` serves the board preview on the tailnet only;
+the URL to open is in [`PI_PREVIEW.md`](PI_PREVIEW.md#over-tailscale-only).
+
 ## Don't forward port 22 or the preview port
 
 Don't forward either on the router:
 
 - Port 22 on the open internet gets password guesses within minutes, and any SSH flaw is
   yours to patch the day it appears.
-- The preview server (`--serve`) has **no authentication** at all. It listens on `127.0.0.1` for
-  that reason; keep it that way and reach it through an SSH forward.
+- The preview servers (`--serve`, `--preview`) have **no authentication** at all. They listen on
+  `127.0.0.1` for that reason; reach them through an SSH forward, or use `--preview-tailscale` above.
 
 If you forward SSH anyway, at least, **[Pi]**:
 

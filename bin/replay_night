@@ -63,7 +63,7 @@ parser = OptionParser.new do |opts|
   opts.on("--hold SECONDS", Float, "with --serve, seconds each layout plays before the next (default: the whole night)") { |s| options[:hold] = s }
   opts.on("--hardware", "play on the real panels, one layout sized to them, as bin/scoreboard does (run as root on the Pi)") { options[:hardware] = true }
   opts.on("--preview PORT", Integer, "with --hardware, serve the frames the panels show to a browser, as bin/scoreboard --preview does") { |port| options[:preview] = port }
-  opts.on("--preview-bind ADDR", "with --preview, the address to bind (default #{NhlScoreboard::LivePreview::DEFAULT_BIND}); no authentication, trusted home network only") { |addr| options[:preview_bind] = addr }
+  opts.on("--preview-bind ADDR", "with --preview, the address to bind (default #{NhlScoreboard::LivePreview::DEFAULT_BIND}), or #{NhlScoreboard::LivePreview::TAILSCALE} for the tailnet address only; no authentication, trusted home network only") { |addr| options[:preview_bind] = addr }
   opts.on("--preview-fps FPS", Float, "with --preview, the most frames a second encoded for a viewer (default #{NhlScoreboard::LivePreview::DEFAULT_FPS})") { |fps| options[:preview_fps] = fps }
   NhlScoreboard::MatrixFlags.define(opts, panel_settings)
   opts.on("--png FILE", "write one frame per layout as a PNG instead of playing") { |file| options[:png] = file }
