@@ -7,7 +7,9 @@ end
 
 require_relative "nhl_scoreboard/error"
 require_relative "nhl_scoreboard/native"
+require_relative "nhl_scoreboard/pixel_mapper"
 require_relative "nhl_scoreboard/matrix_settings"
+require_relative "nhl_scoreboard/matrix_flags"
 require_relative "nhl_scoreboard/canvas"
 require_relative "nhl_scoreboard/font"
 require_relative "nhl_scoreboard/matrix"

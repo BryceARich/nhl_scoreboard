@@ -7,6 +7,8 @@
 # has its own goal ticker under it. The boards default to a full grid of the panels; --boards and
 # --columns lay out a different number, such as 7 boards in 4 columns. Run it on the Pi as root,
 # since the library needs GPIO access; docs/RESUME.md has the setup.
+# The --led-* flags describe the panels, such as a 4x4 wall (docs/HARDWARE.md). --check stops after
+# checking the flags and prints the layout, with no panels or root needed.
 #
 #   sudo "$(mise which ruby)" bin/scoreboard ~/rpi-rgb-led-matrix/fonts/5x7.bdf --favorite COL
 #   sudo NHL_FAVORITE_TEAM=COL "$(mise which ruby)" bin/scoreboard ~/rpi-rgb-led-matrix/fonts/5x7.bdf
@@ -18,6 +20,7 @@ require "optparse"
 require "sports_ingest/nhl"
 require_relative "../lib/nhl_scoreboard"
 
+panel_settings = {}
 options = {favorite: ENV["NHL_FAVORITE_TEAM"], dwell: NhlScoreboard::GamePicker::DEFAULT_DWELL, delay: 0, refresh_limit: 0, stat_seconds: NhlScoreboard::StatRotation::DEFAULT_SECONDS}
 parser = OptionParser.new do |opts|
   opts.banner = "usage: bin/scoreboard path/to/font.bdf [options]"
@@ -31,6 +34,8 @@ parser = OptionParser.new do |opts|
   opts.on("--preview PORT", Integer, "serve the frames the panels show to a browser at http://ADDR:PORT, for a trusted home network only (default: off)") { |port| options[:preview] = port }
   opts.on("--preview-bind ADDR", "with --preview, the address to bind (default #{NhlScoreboard::LivePreview::DEFAULT_BIND}); the preview has no authentication, so a LAN address or 0.0.0.0 is a choice, and never forward the port through the router") { |addr| options[:preview_bind] = addr }
   opts.on("--preview-fps FPS", Float, "with --preview, the most frames a second encoded for a viewer (default #{NhlScoreboard::LivePreview::DEFAULT_FPS})") { |fps| options[:preview_fps] = fps }
+  NhlScoreboard::MatrixFlags.define(opts, panel_settings)
+  opts.on("--check", "check the options, print the panel layout and exit") { options[:check] = true }
 end
 parser.parse!
 
@@ -40,13 +45,15 @@ abort "--stat-seconds must be positive" unless options[:stat_seconds].positive?
 abort "--refresh-limit can't be negative" if options[:refresh_limit].negative?
 abort "--preview-bind and --preview-fps need --preview PORT" if !options[:preview] && (options[:preview_bind] || options[:preview_fps])
 abort "--preview-fps must be above 0" if options[:preview_fps] && !options[:preview_fps].positive?
-settings = NhlScoreboard::MatrixSettings.new(limit_refresh_rate_hz: options[:refresh_limit])
-canvas_width = settings.cols * settings.chain_length
-canvas_height = settings.rows
-grid = begin
-  NhlScoreboard::BoardGrid.from_options(canvas_width: canvas_width, canvas_height: canvas_height, boards: options[:boards], columns: options[:columns])
-rescue ArgumentError => e
+settings, grid = begin
+  settings = NhlScoreboard::MatrixSettings.new(limit_refresh_rate_hz: options[:refresh_limit], **panel_settings)
+  [settings, NhlScoreboard::BoardGrid.from_options(canvas_width: settings.width, canvas_height: settings.height, boards: options[:boards], columns: options[:columns])]
+rescue NhlScoreboard::Error, ArgumentError => e
   abort e.message
+end
+if options[:check]
+  puts "#{settings.width}x#{settings.height} panels, #{grid.boards} boards, #{grid.columns} per row"
+  exit
 end
 
 font = NhlScoreboard::Font.load(font_path)

@@ -45,7 +45,7 @@ module NhlScoreboard
       @interval = 1.0 / fps
       @sink = sink
       @clock = clock
-      @shadow = FakeCanvas.new(width: matrix.settings.width, height: matrix.settings.rows)
+      @shadow = FakeCanvas.new(width: matrix.settings.width, height: matrix.settings.height)
       @recording = false
       @recorded_at = nil
     end

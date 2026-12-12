@@ -74,6 +74,13 @@ RSpec.describe NhlScoreboard::MirroredMatrix do
     expect(real).to have_received(:draw_text).with(:pi_font, 0, 6, 255, 255, 255, "A", kerning_offset: 0)
   end
 
+  it "sizes the shadow to the canvas after parallel chains and the pixel mapper" do
+    wall = NhlScoreboard::MatrixSettings.new(rows: 8, cols: 16, chain_length: 2, parallel: 2)
+    mirror = described_class.new(NhlScoreboard::FakeMatrix.new(wall), shadow_font: font, watched: -> { true }, fps: 4, sink: ->(_) {})
+
+    expect([mirror.shadow.width, mirror.shadow.height]).to eq([32, 16])
+  end
+
   it "rejects an fps of zero" do
     expect { described_class.new(matrix, shadow_font: font, watched: -> { true }, fps: 0, sink: ->(_) {}) }
       .to raise_error(ArgumentError, /fps/)
