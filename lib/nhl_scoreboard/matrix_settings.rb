@@ -1,15 +1,12 @@
 # frozen_string_literal: true
 
-require_relative "error"
-require_relative "pixel_mapper"
 require_relative "native/matrix_options"
 require_relative "native/runtime_options"
 
 module NhlScoreboard
   # The panel layout the scoreboard runs with, as the C library's options. The defaults are the
   # two-panel setup in docs/RESUME.md: 128×32 as four 32-column units, `regular` wiring and GPIO
-  # slowdown 2. A wall of panels is described with `parallel` and `pixel_mapper_config`
-  # (docs/HARDWARE.md), and {#width} and {#height} give the canvas after mapping.
+  # slowdown 2.
   #
   # @example
   #   settings = NhlScoreboard::MatrixSettings.new(gpio_slowdown: 3)
@@ -17,7 +14,7 @@ module NhlScoreboard
   class MatrixSettings
     # @return [Integer] rows per panel (`--led-rows`).
     attr_reader :rows
-    # @return [Integer] columns per panel, or per 32-column unit (`--led-cols`).
+    # @return [Integer] columns per 32-column unit (`--led-cols`).
     attr_reader :cols
     # @return [Integer] number of units daisy-chained (`--led-chain`).
     attr_reader :chain_length
@@ -30,12 +27,6 @@ module NhlScoreboard
     # @return [Integer] cap on the panels' refresh rate in Hz, 0 for the library's own default
     #   (`--led-limit-refresh-rate-hz`). Lower it if the panels flicker or the Pi is busy.
     attr_reader :limit_refresh_rate_hz
-    # @return [String] how chained panels are arranged, empty for a plain row (`--led-pixel-mapper`).
-    attr_reader :pixel_mapper_config
-    # @return [Integer] the canvas width in pixels, after the pixel mapper.
-    attr_reader :width
-    # @return [Integer] the canvas height in pixels, after the pixel mapper.
-    attr_reader :height
 
     # Builds settings. Every argument has the RESUME default, so `new` gives the real panels.
     #
@@ -46,14 +37,12 @@ module NhlScoreboard
     # @param hardware_mapping [String] wiring name, `"regular"` for the RESUME wiring.
     # @param gpio_slowdown [Integer] GPIO slowdown, 0 for none.
     # @param limit_refresh_rate_hz [Integer] refresh-rate cap in Hz, 0 for the library's default.
-    # @param pixel_mapper_config [String] the pixel mappers, such as `"U-mapper"`; see {PixelMapper}.
     # @return [MatrixSettings] the settings.
-    # @raise [Error] if a count is below 1, the slowdown or refresh cap is negative, or the mapper is
-    #   invalid.
+    # @raise [Error] if a count is below 1, or the slowdown or refresh cap is negative.
     # @example
     #   NhlScoreboard::MatrixSettings.new.chain_length # => 4
     def initialize(rows: 32, cols: 32, chain_length: 4, parallel: 1,
-      hardware_mapping: "regular", gpio_slowdown: 2, limit_refresh_rate_hz: 0, pixel_mapper_config: "")
+      hardware_mapping: "regular", gpio_slowdown: 2, limit_refresh_rate_hz: 0)
       {rows: rows, cols: cols, chain_length: chain_length, parallel: parallel}.each do |name, value|
         raise Error, "#{name} must be at least 1, got #{value}" if value < 1
       end
@@ -67,9 +56,15 @@ module NhlScoreboard
       @hardware_mapping = hardware_mapping
       @gpio_slowdown = gpio_slowdown
       @limit_refresh_rate_hz = limit_refresh_rate_hz
-      @pixel_mapper_config = pixel_mapper_config
-      @width, @height = PixelMapper.size(pixel_mapper_config,
-        width: cols * chain_length, height: rows * parallel, chain: chain_length, parallel: parallel)
+    end
+
+    # Width of the whole chain in pixels, `cols * chain_length`.
+    #
+    # @return [Integer] total columns, 128 with the defaults.
+    # @example
+    #   NhlScoreboard::MatrixSettings.new.width # => 128
+    def width
+      cols * chain_length
     end
 
     # The matrix options struct for `led_matrix_create_from_options_and_rt_options`.
@@ -85,7 +80,6 @@ module NhlScoreboard
         options[:parallel] = parallel
         options[:limit_refresh_rate_hz] = limit_refresh_rate_hz
         options.use_hardware_mapping(hardware_mapping)
-        options.use_pixel_mapper_config(pixel_mapper_config) unless pixel_mapper_config.empty?
       end
     end
 

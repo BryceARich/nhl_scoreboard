@@ -27,8 +27,7 @@ module NhlScoreboard
     # @param settings [MatrixSettings] the panel layout; defaults to the RESUME setup.
     # @yieldparam matrix [Matrix] the open matrix, when a block is given.
     # @return [Matrix, Object] the open matrix, or the block's value when a block is given.
-    # @raise [Error] if librgbmatrix isn't installed, the matrix can't be created, or its canvas
-    #   isn't the size the settings give.
+    # @raise [Error] if librgbmatrix isn't installed or the matrix can't be created.
     # @example
     #   matrix = NhlScoreboard::Matrix.open
     #   matrix.close
@@ -40,7 +39,6 @@ module NhlScoreboard
       raise Error, "could not create the LED matrix; run as root and check the wiring" if pointer.null?
 
       matrix = new(pointer, settings)
-      matrix.check_size!
       return matrix unless block_given?
 
       begin
@@ -58,24 +56,6 @@ module NhlScoreboard
     def initialize(pointer, settings)
       @pointer = pointer
       @settings = settings
-    end
-
-    # Checks that the library's canvas is the size the settings worked out, since the boards are
-    # laid out from the settings. Closes the matrix if it isn't.
-    #
-    # @return [nil]
-    # @raise [Error] if the sizes differ, or the matrix is closed.
-    # @example
-    #   matrix.check_size!
-    def check_size!
-      shown = canvas
-      width = shown.width
-      height = shown.height
-      return nil if width == settings.width && height == settings.height
-
-      close
-      raise Error, "librgbmatrix made a #{width}x#{height} canvas, expected #{settings.width}x#{settings.height}; " \
-                   "check --led-pixel-mapper and the library's version (docs/HARDWARE.md)"
     end
 
     # The visible canvas. Drawing here shows at once, so prefer {#offscreen_canvas} for animation.
