@@ -2,7 +2,7 @@
 
 Start here after time away. Update this file when status or setup changes.
 
-_Last updated: 2026-12-12 (C1-28, C1-34, C1-35)._
+_Last updated: 2026-12-12 (C1-28, C1-34, C1-35, C1-36)._
 
 ## Current status
 
@@ -60,11 +60,14 @@ to merge into `main` (ADR 0057). The maintainer creates it in the repo settings
 ([HARDWARE](HARDWARE.md#a-44-wall-16-panels), ADR 0066). Its specs pass offline; building and checking the wall is for the
 maintainer.
 **C1-34** (#76) serves the boards' frames to a browser with `--preview PORT` on `bin/scoreboard`
-([PI_SERVICE](PI_SERVICE.md#preview-the-boards-from-another-device), ADR 0076). Its specs pass offline; opening it from another
+([PI_PREVIEW](PI_PREVIEW.md), ADR 0076). Its specs pass offline; opening it from another
 device and watching the panels for flicker with a viewer connected are for the maintainer on the Pi.
 **C1-35** (#77) documents reaching the Pi from anywhere with Tailscale ([PI_REMOTE](PI_REMOTE.md), ADR 0077) and adds
 `script/pi/provision --tailscale`. Its specs pass offline; installing, signing in and SSH from outside the home
 network are for the maintainer.
+**C1-36** (#78) adds `script/pi/provision --preview-tailscale`, which serves the preview on the Pi's tailnet address
+only ([PI_PREVIEW](PI_PREVIEW.md#over-tailscale-only), ADR 0078). Its specs pass offline; opening it from outside the home
+network, and checking the LAN can't reach it, are for the maintainer.
 CI runs the licensed-data guard and the specs and lint on every pull request and on `main`. Check each issue's
 "Blocked by", which can name `sports_ingest` issues. `script/claude/ready-issues --all` does that
 for you, and `/spawn_unblocked` starts sessions for the ready ones.
@@ -119,7 +122,8 @@ show at `http://ADDR:PORT`, with the same page as `fake_panels --serve`. It bind
 `--preview-bind ADDR` is given. **It has no authentication: use a LAN address or `0.0.0.0` on a trusted
 home network only, and never forward the port through the router.** Frames are encoded only while a
 page is open, at most `--preview-fps` (default 4) a second. Details, and the setting in the service,
-are in [PI_SERVICE](PI_SERVICE.md#preview-the-boards-from-another-device).
+are in [PI_PREVIEW](PI_PREVIEW.md). `script/pi/provision --preview-tailscale`
+serves it on the tailnet only.
 
 ### Fake canvas on the Mac
 

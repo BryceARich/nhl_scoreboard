@@ -43,6 +43,8 @@ usage: script/pi/provision --font PATH/TO/FONT.bdf [options]
   --preview-bind ADDR  with --preview, the address to bind (default 127.0.0.1, this Pi only;
                        use the Pi's LAN address or 0.0.0.0 to open it from another device)
   --preview-fps FPS    with --preview, frames a second sent to a viewer (default 4)
+  --preview-tailscale  with --preview, serve it on the Pi's Tailscale address only, not the home
+                       network (docs/PI_REMOTE.md); not with --preview-bind
   --isolcpus CPU       keep CPU (such as 3) for the service: adds isolcpus=CPU to the kernel
                        command line (a reboot is needed) and pins the service to it
   --tailscale          install Tailscale from its apt repository and print the sign-in command
@@ -70,6 +72,7 @@ isolcpus=""
 preview=""
 preview_bind=""
 preview_fps=""
+preview_tailscale=""
 tailscale=""
 while [ "$#" -gt 0 ]; do
   case "$1" in
@@ -91,11 +94,14 @@ while [ "$#" -gt 0 ]; do
     --led-pixel-mapper) led_pixel_mapper="${2:-}"; shift 2 ;;
     --isolcpus) isolcpus="${2:-}"; shift 2 ;;
     --tailscale) tailscale=1; shift ;;
+    --preview-tailscale) preview_tailscale=1; shift ;;
     -h | --help) usage ;;
     *) echo "unknown argument: $1" >&2; usage ;;
   esac
 done
 [ -n "$font" ] || [ -n "$tailscale" ] || usage
+# --tailscale alone only installs, so it must not swallow a preview setting.
+[ -z "$preview_tailscale" ] || [ -n "$font" ] || usage
 
 # Check the values here, so a typo fails now and not on the service's first start.
 int_re='^[0-9]+$'
@@ -111,6 +117,9 @@ num_re='^[0-9]+(\.[0-9]+)?$'
 [ -z "$preview" ] || [ -z "$preview_bind" ] || [[ "$preview_bind" =~ ^[0-9A-Za-z.:-]+$ ]] || die "--preview-bind takes an address, such as 0.0.0.0"
 [ -z "$preview_fps" ] || [[ "$preview_fps" =~ $num_re && ! "$preview_fps" =~ ^[0.]+$ ]] || die "--preview-fps takes a number above 0"
 [ -n "$preview" ] || [ -z "$preview_bind$preview_fps" ] || die "--preview-bind and --preview-fps need --preview PORT"
+[ -z "$preview_tailscale" ] || [ -n "$preview" ] || die "--preview-tailscale needs --preview PORT"
+[ -z "$preview_tailscale" ] || [ -z "$preview_bind" ] || die "--preview-tailscale and --preview-bind choose the address twice; give one"
+[ -z "$preview_tailscale" ] || preview_bind="tailscale"
 for flag in rows cols chain parallel; do
   var="led_$flag"
   [ -z "${!var}" ] || [[ "${!var}" =~ $int_re && "${!var}" -ge 1 ]] || die "--led-$flag takes a whole number of at least 1"

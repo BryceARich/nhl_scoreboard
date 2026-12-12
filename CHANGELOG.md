@@ -14,6 +14,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `script/pi/provision --preview-tailscale` (C1-36) serves the board preview on the Pi's Tailscale
+  address only, not the home network or the internet. It passes `--preview-bind tailscale`, which
+  waits for the address, retrying and logging once, never binds anything else, and answers only
+  tailnet clients. The preview's guide moved to `docs/PI_PREVIEW.md`. Decision in ADR 0078. Build
+  order: C1-36.
+
 - A guide to reaching the Pi from anywhere with Tailscale (C1-35), in `docs/PI_REMOTE.md`: install,
   MagicDNS, SSH, two-factor, what Tailscale can see, the free plan, the self-hosted options, and why
   not to forward port 22 or the preview port. `script/pi/provision --tailscale` installs the package
