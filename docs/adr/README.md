@@ -39,3 +39,4 @@ didn't, and what follows.
 | [0066](0066-size-the-canvas-from-the-pixel-mapper.md) | Size the canvas in Ruby from the pixel mapper, and check it against the library's | Proposed |
 | [0057](0057-require-code-owner-approval-with-a-ruleset.md) | Require code owner approval and passing CI on `main` with a ruleset, with an admin bypass for pull requests | Proposed |
 | [0008](0008-systemd-service-and-provision-script.md) | Run the scoreboard as a systemd service, set up by one provision script, with its settings in an env file | Proposed |
+| [0076](0076-publish-swapped-frames-to-the-preview.md) | Publish the frames the display swaps in to a preview, only while watched, bound to this machine by default | Proposed |

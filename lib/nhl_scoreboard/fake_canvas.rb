@@ -42,6 +42,15 @@ module NhlScoreboard
       @pixels = Array.new(width * height, 0)
     end
 
+    # Copies the pixels too, so a copy is a snapshot that later drawing doesn't change.
+    #
+    # @param source [FakeCanvas] the canvas being copied.
+    # @return [void]
+    def initialize_copy(source)
+      super
+      @pixels = source.instance_variable_get(:@pixels).dup
+    end
+
     # Sets one pixel. Like the C library, it silently clips coordinates outside the canvas.
     #
     # @param x [Integer] column, 0 at the left.

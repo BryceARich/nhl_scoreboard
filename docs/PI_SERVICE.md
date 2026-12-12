@@ -31,6 +31,9 @@ Every setting is a `script/pi/provision` flag. The values are kept in `/etc/nhl-
 | Stat seconds | `--stat-seconds SECONDS` | 5 | How long each team stat holds the band under the boards. |
 | Delay | `--delay SECONDS` | 0 | Holds the boards back from the live feed, to match a TV broadcast that runs behind ([ADR 0030](adr/0030-delay-the-boards-in-the-main-loop.md)). |
 | Refresh cap | `--refresh-limit HZ` | 0 (the library's own) | Caps the panels' refresh rate, as `--led-limit-refresh-rate-hz` does in librgbmatrix. Lower it if the panels flicker or the Pi is busy. |
+| Preview | `--preview PORT` | off | Serves the boards' frames to a browser ([below](#preview-the-boards-from-another-device)). |
+| Preview address | `--preview-bind ADDR` | `127.0.0.1` | The address the preview binds; needs `--preview`. |
+| Preview rate | `--preview-fps FPS` | 4 | The most frames a second sent to a viewer; needs `--preview`. |
 | Panel layout | `--led-rows N`, `--led-cols N`, `--led-chain N`, `--led-parallel N`, `--led-pixel-mapper MAPPERS` | 32, 32, 4, 1, none | How the panels are chained and arranged, such as a [4×4 wall](HARDWARE.md#a-44-wall-16-panels). Provision checks it before installing the service. |
 | CPU for the service | `--isolcpus CPU` | none | Keeps CPU core `CPU` for the scoreboard, so other work doesn't share it (see below). |
 
@@ -41,6 +44,28 @@ flags describe the panels themselves; wiring, slowdown and mappers are in
 ```bash
 script/pi/provision --font ~/rpi-rgb-led-matrix/fonts/5x7.bdf --favorite COL --led-cols 64 --led-chain 8 --led-parallel 2 --led-pixel-mapper 'Remap:256,128|0,0s|64,0s|128,0s|192,0s|192,32n|128,32n|64,32n|0,32n|0,64s|64,64s|128,64s|192,64s|192,96n|128,96n|64,96n|0,96n'
 ```
+
+## Preview the boards from another device
+
+`--preview PORT` shows what the panels show, from a phone or laptop on the home network
+([ADR 0076](adr/0076-publish-swapped-frames-to-the-preview.md)):
+
+```bash
+script/pi/provision --font ~/rpi-rgb-led-matrix/fonts/5x7.bdf --favorite COL --preview 8080 --preview-bind 0.0.0.0
+```
+
+Then open `http://PI_ADDRESS:8080` (the Pi's address or `raspberrypi.local`). The page refreshes itself.
+
+- **No authentication.** The default bind is `127.0.0.1`, so only the Pi itself can open it (use an SSH
+  tunnel from another machine: `ssh -L 8080:127.0.0.1:8080 pi@PI`). `0.0.0.0` or a LAN address opens it
+  to everything on that network: trusted home network only, and **never forward the port through the router.**
+- **Cost.** With no page open, the cost is a flag check on each drawing call. With one open, about
+  `--preview-fps` frames a second are copied, then encoded on another thread. If the panels flicker with a
+  viewer connected, lower `--preview-fps` or close the page.
+- **Failures** (a port in use, a browser that drops) are logged once in the journal and never stop the boards.
+  A busy port means the boards run without the preview.
+- Without `--preview`, nothing listens. Checking it from another device, and watching the panels
+  for flicker with a viewer connected, are for the maintainer on the Pi.
 
 ## Change a value later
 

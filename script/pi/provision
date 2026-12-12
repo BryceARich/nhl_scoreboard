@@ -34,6 +34,11 @@ usage: script/pi/provision --font PATH/TO/FONT.bdf [options]
                        how the chained panels are arranged, such as U-mapper (default: one row);
                        quote it, since mappers can contain ; and |
   --refresh-limit HZ   cap the panels' refresh rate, 0 for the library's default (default 0)
+  --preview PORT       serve the boards' frames to a browser at http://PI:PORT (default: off).
+                       No authentication: trusted home network only; never forward it
+  --preview-bind ADDR  with --preview, the address to bind (default 127.0.0.1, this Pi only;
+                       use the Pi's LAN address or 0.0.0.0 to open it from another device)
+  --preview-fps FPS    with --preview, frames a second sent to a viewer (default 4)
   --isolcpus CPU       keep CPU (such as 3) for the service: adds isolcpus=CPU to the kernel
                        command line (a reboot is needed) and pins the service to it
 USAGE
@@ -56,6 +61,9 @@ led_chain=""
 led_parallel=""
 led_pixel_mapper=""
 isolcpus=""
+preview=""
+preview_bind=""
+preview_fps=""
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --font) font="${2:-}"; shift 2 ;;
@@ -66,6 +74,9 @@ while [ "$#" -gt 0 ]; do
     --delay) delay="${2:-}"; shift 2 ;;
     --stat-seconds) stat_seconds="${2:-}"; shift 2 ;;
     --refresh-limit) refresh_limit="${2:-}"; shift 2 ;;
+    --preview) preview="${2:-}"; shift 2 ;;
+    --preview-bind) preview_bind="${2:-}"; shift 2 ;;
+    --preview-fps) preview_fps="${2:-}"; shift 2 ;;
     --led-rows) led_rows="${2:-}"; shift 2 ;;
     --led-cols) led_cols="${2:-}"; shift 2 ;;
     --led-chain) led_chain="${2:-}"; shift 2 ;;
@@ -88,6 +99,10 @@ num_re='^[0-9]+(\.[0-9]+)?$'
 [ -z "$delay" ] || [[ "$delay" =~ $num_re ]] || die "--delay takes a number of seconds"
 [ -z "$stat_seconds" ] || [[ "$stat_seconds" =~ $num_re && ! "$stat_seconds" =~ ^[0.]+$ ]] || die "--stat-seconds takes a number of seconds above 0"
 [ -z "$refresh_limit" ] || [[ "$refresh_limit" =~ $int_re ]] || die "--refresh-limit takes a whole number of Hz, 0 for the default"
+[ -z "$preview" ] || [[ "$preview" =~ $int_re && "$preview" -ge 1 && "$preview" -le 65535 ]] || die "--preview takes a port, 1 to 65535"
+[ -z "$preview" ] || [ -z "$preview_bind" ] || [[ "$preview_bind" =~ ^[0-9A-Za-z.:-]+$ ]] || die "--preview-bind takes an address, such as 0.0.0.0"
+[ -z "$preview_fps" ] || [[ "$preview_fps" =~ $num_re && ! "$preview_fps" =~ ^[0.]+$ ]] || die "--preview-fps takes a number above 0"
+[ -n "$preview" ] || [ -z "$preview_bind$preview_fps" ] || die "--preview-bind and --preview-fps need --preview PORT"
 for flag in rows cols chain parallel; do
   var="led_$flag"
   [ -z "${!var}" ] || [[ "${!var}" =~ $int_re && "${!var}" -ge 1 ]] || die "--led-$flag takes a whole number of at least 1"
@@ -113,6 +128,9 @@ args=()
 [ -z "$delay" ] || args+=(--delay "$delay")
 [ -z "$stat_seconds" ] || args+=(--stat-seconds "$stat_seconds")
 [ -z "$refresh_limit" ] || args+=(--refresh-limit "$refresh_limit")
+[ -z "$preview" ] || args+=(--preview "$preview")
+[ -z "$preview_bind" ] || args+=(--preview-bind "$preview_bind")
+[ -z "$preview_fps" ] || args+=(--preview-fps "$preview_fps")
 [ -z "$led_rows" ] || args+=(--led-rows "$led_rows")
 [ -z "$led_cols" ] || args+=(--led-cols "$led_cols")
 [ -z "$led_chain" ] || args+=(--led-chain "$led_chain")

@@ -4,8 +4,13 @@ require "socket"
 
 module NhlScoreboard
   # A small local web server that shows the latest frame in a browser window and refreshes it a
-  # few times a second. It uses only the standard library and listens on 127.0.0.1 only, so other
-  # machines can't reach it. The fake matrix stands in for the panels; the browser is the window.
+  # few times a second. It uses only the standard library and listens on 127.0.0.1 unless told
+  # otherwise, so other machines can't reach it. The fake matrix stands in for the panels; the
+  # browser is the window. It has no authentication: bind it to a LAN address only on a trusted
+  # home network (ADR 0076).
+  #
+  # It also notes when a page or a frame was last asked for ({#watched?}), so a caller that has to
+  # pay to make frames (the Pi's preview, {LivePreview}) can make them only while someone looks.
   #
   # @example
   #   server = NhlScoreboard::PreviewServer.new(port: 8080)
@@ -37,21 +42,44 @@ module NhlScoreboard
       </html>
     HTML
 
+    # @return [Integer] seconds after a request during which a viewer still counts as watching. The
+    #   page asks four times a second, so a few seconds spans a slow network without lingering.
+    VIEWER_SECONDS = 3
+
     # @return [Integer] the port the server listens on.
     attr_reader :port
+
+    # @return [String] the address the server binds.
+    attr_reader :host
 
     # Makes a server. It doesn't listen until {#listen}.
     #
     # @param port [Integer] the TCP port; 0 picks a free one.
     # @param host [String] the address to bind; keep the default so only this machine can reach it.
+    # @param clock [#call] returns the time in seconds, monotonic; dates the last request.
+    # @param logger [#call] given each line to log; defaults to standard error.
     # @return [PreviewServer] the server.
     # @example
     #   NhlScoreboard::PreviewServer.new(port: 8080)
-    def initialize(port: 8080, host: "127.0.0.1")
+    def initialize(port: 8080, host: "127.0.0.1", clock: -> { Process.clock_gettime(Process::CLOCK_MONOTONIC) }, logger: ->(line) { warn line })
       @port = port
       @host = host
+      @clock = clock
+      @logger = logger
       @png = nil
+      @requested_at = nil
       @mutex = Mutex.new
+    end
+
+    # Whether a page or a frame was asked for in the last {VIEWER_SECONDS}. It reads one value, so
+    # it's cheap enough to call on every frame.
+    #
+    # @return [Boolean] true while a browser is looking.
+    # @example
+    #   server.watched? # => false until a browser asks
+    def watched?
+      requested = @requested_at
+      !requested.nil? && @clock.call - requested <= VIEWER_SECONDS
     end
 
     # Sets the frame the page shows. Safe to call from another thread while serving.
@@ -91,7 +119,7 @@ module NhlScoreboard
         begin
           handle(client)
         rescue SystemCallError, IOError => e
-          warn "preview: dropped a client connection (#{e.class}: #{e.message})"
+          @logger.call("preview: dropped a client connection (#{e.class}: #{e.message})")
         ensure
           client.close
         end
@@ -113,6 +141,7 @@ module NhlScoreboard
       end
 
       path = request_line.split[1].to_s.split("?").first
+      @requested_at = @clock.call if ["/", "/frame.png"].include?(path)
       case path
       when "/" then respond(io, "200 OK", "text/html; charset=utf-8", PAGE)
       when "/frame.png" then serve_frame(io)

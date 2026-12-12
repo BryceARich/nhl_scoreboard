@@ -14,6 +14,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- A preview of the boards from another device (C1-34): `--preview PORT` on `bin/scoreboard`,
+  `bin/replay_night --hardware` and `script/pi/provision` serves the frames the panels show to a
+  browser, with the delay, ticker and rotation. Frames are copied and encoded only while a viewer is
+  connected, at most `--preview-fps` (default 4) a second, off the render loop. It binds 127.0.0.1
+  unless `--preview-bind ADDR` says otherwise, has no authentication (trusted home network only), and
+  a busy port or dropped browser is logged once and never stops the boards. Without `--preview`
+  nothing listens. Decision in ADR 0076. Build order: C1-34.
+
 - A wall of panels (C1-28): `bin/scoreboard`, `bin/replay_night --hardware` and `script/pi/provision`
   take `--led-rows`, `--led-cols`, `--led-chain`, `--led-parallel` and `--led-pixel-mapper`, so 16
   panels in 4×4 show 16 boards without code changes. The canvas size now follows the parallel chains
