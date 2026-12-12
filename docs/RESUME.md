@@ -2,7 +2,7 @@
 
 Start here after time away. Update this file when status or setup changes.
 
-_Last updated: 2026-12-12 (C1-28, C1-34)._
+_Last updated: 2026-12-12 (C1-28, C1-34, C1-35)._
 
 ## Current status
 
@@ -62,6 +62,9 @@ maintainer.
 **C1-34** (#76) serves the boards' frames to a browser with `--preview PORT` on `bin/scoreboard`
 ([PI_SERVICE](PI_SERVICE.md#preview-the-boards-from-another-device), ADR 0076). Its specs pass offline; opening it from another
 device and watching the panels for flicker with a viewer connected are for the maintainer on the Pi.
+**C1-35** (#77) documents reaching the Pi from anywhere with Tailscale ([PI_REMOTE](PI_REMOTE.md), ADR 0077) and adds
+`script/pi/provision --tailscale`. Its specs pass offline; installing, signing in and SSH from outside the home
+network are for the maintainer.
 CI runs the licensed-data guard and the specs and lint on every pull request and on `main`. Check each issue's
 "Blocked by", which can name `sports_ingest` issues. `script/claude/ready-issues --all` does that
 for you, and `/spawn_unblocked` starts sessions for the ready ones.

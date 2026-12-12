@@ -40,3 +40,4 @@ didn't, and what follows.
 | [0057](0057-require-code-owner-approval-with-a-ruleset.md) | Require code owner approval and passing CI on `main` with a ruleset, with an admin bypass for pull requests | Proposed |
 | [0008](0008-systemd-service-and-provision-script.md) | Run the scoreboard as a systemd service, set up by one provision script, with its settings in an env file | Proposed |
 | [0076](0076-publish-swapped-frames-to-the-preview.md) | Publish the frames the display swaps in to a preview, only while watched, bound to this machine by default | Proposed |
+| [0077](0077-reach-the-pi-with-tailscale.md) | Reach the Pi over the internet with Tailscale, not open router ports | Proposed |
