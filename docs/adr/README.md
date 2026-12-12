@@ -36,5 +36,6 @@ didn't, and what follows.
 | [0060](0060-rotate-team-stats-in-the-idle-band.md) | Rotate the idle band through the team stats, each game keeping its own place | Proposed |
 | [0062](0062-read-the-nhl-on-a-separate-thread.md) | Read the NHL on a separate thread, one read at a time, and stop a read that hangs | Proposed |
 | [0063](0063-situations-in-the-idle-band.md) | Show a game's situation in its part of the idle band, ahead of its team stats | Proposed |
+| [0066](0066-size-the-canvas-from-the-pixel-mapper.md) | Size the canvas in Ruby from the pixel mapper, and check it against the library's | Proposed |
 | [0057](0057-require-code-owner-approval-with-a-ruleset.md) | Require code owner approval and passing CI on `main` with a ruleset, with an admin bypass for pull requests | Proposed |
 | [0008](0008-systemd-service-and-provision-script.md) | Run the scoreboard as a systemd service, set up by one provision script, with its settings in an env file | Proposed |

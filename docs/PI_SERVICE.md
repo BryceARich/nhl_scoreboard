@@ -31,11 +31,16 @@ Every setting is a `script/pi/provision` flag. The values are kept in `/etc/nhl-
 | Stat seconds | `--stat-seconds SECONDS` | 5 | How long each team stat holds the band under the boards. |
 | Delay | `--delay SECONDS` | 0 | Holds the boards back from the live feed, to match a TV broadcast that runs behind ([ADR 0030](adr/0030-delay-the-boards-in-the-main-loop.md)). |
 | Refresh cap | `--refresh-limit HZ` | 0 (the library's own) | Caps the panels' refresh rate, as `--led-limit-refresh-rate-hz` does in librgbmatrix. Lower it if the panels flicker or the Pi is busy. |
+| Panel layout | `--led-rows N`, `--led-cols N`, `--led-chain N`, `--led-parallel N`, `--led-pixel-mapper MAPPERS` | 32, 32, 4, 1, none | How the panels are chained and arranged, such as a [4×4 wall](HARDWARE.md#a-44-wall-16-panels). Provision checks it before installing the service. |
 | CPU for the service | `--isolcpus CPU` | none | Keeps CPU core `CPU` for the scoreboard, so other work doesn't share it (see below). |
 
-Panels and boards: `--boards` is how many games show, `--columns` how many per row. The panels
-themselves (rows, chain, slowdown) are in [`HARDWARE.md`](HARDWARE.md) and come from the defaults in
-`lib/nhl_scoreboard/matrix_settings.rb`.
+Panels and boards: `--boards` is how many games show, `--columns` how many per row. The `--led-*`
+flags describe the panels themselves; wiring, slowdown and mappers are in
+[`HARDWARE.md`](HARDWARE.md). For the 4×4 wall's two chains of 8:
+
+```bash
+script/pi/provision --font ~/rpi-rgb-led-matrix/fonts/5x7.bdf --favorite COL --led-cols 64 --led-chain 8 --led-parallel 2 --led-pixel-mapper 'Remap:256,128|0,0s|64,0s|128,0s|192,0s|192,32n|128,32n|64,32n|0,32n|0,64s|64,64s|128,64s|192,64s|192,96n|128,96n|64,96n|0,96n'
+```
 
 ## Change a value later
 

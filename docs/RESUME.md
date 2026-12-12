@@ -2,7 +2,7 @@
 
 Start here after time away. Update this file when status or setup changes.
 
-_Last updated: 2026-12-11 (C1-26)._
+_Last updated: 2026-12-11 (C1-26, C1-28)._
 
 ## Current status
 
@@ -56,6 +56,9 @@ checking it on the panels is for the maintainer.
 **C1-24** (#57) documents the ruleset that requires @BryceARich's code owner approval and both CI checks
 to merge into `main` (ADR 0057). The maintainer creates it in the repo settings
 ([BOT_ACCOUNT](BOT_ACCOUNT.md#the-ruleset-on-main)).
+**C1-28** (#66) takes the panel layout as `--led-*` flags, with a pixel mapper for a wall such as 4×4
+([HARDWARE](HARDWARE.md#a-44-wall-16-panels), ADR 0066). Its specs pass offline; building and checking the wall is for the
+maintainer.
 CI runs the licensed-data guard and the specs and lint on every pull request and on `main`. Check each issue's
 "Blocked by", which can name `sports_ingest` issues. `script/claude/ready-issues --all` does that
 for you, and `/spawn_unblocked` starts sessions for the ready ones.
@@ -98,7 +101,8 @@ game holds its board (10 by default). `--delay SECONDS` holds the boards back fr
 default), to line them up with a TV broadcast that runs behind; the score, clock and goal ticker move
 together ([ADR 0030](adr/0030-delay-the-boards-in-the-main-loop.md)). `--stat-seconds SECONDS` sets how long
 each team stat holds the band under the boards (5 by default). The boards default to a full grid of the panels;
-`--boards N --columns N` lays out another grid, such as 7 boards in 4 columns, if it fits the panels. It reads the NHL through `sports_ingest`, which the Pi
+`--boards N --columns N` lays out another grid, such as 7 boards in 4 columns, if it fits the panels.
+The `--led-*` flags describe other panels ([HARDWARE](HARDWARE.md#matrix-options)). It reads the NHL through `sports_ingest`, which the Pi
 must reach over the network. On the Pi, `script/pi/provision` sets it up as a boot service with these settings; see
 [`PI_SERVICE.md`](PI_SERVICE.md).
 
@@ -173,7 +177,7 @@ script/claude/run bin/replay_night ~/rpi-rgb-led-matrix/fonts/5x7.bdf ~/nhl-game
 ```
 
 On the Pi, add `--hardware` (as root, with one `--panels` and one `--columns` that match the panels) to play the night
-on the real panels. It isn't run on a Pi yet.
+on the real panels. It takes the same `--led-*` flags as `bin/scoreboard`. It isn't run on a Pi yet.
 
 The night is in [ADR 0019 (night)](adr/0019-night-replay-through-the-main-loop.md).
 

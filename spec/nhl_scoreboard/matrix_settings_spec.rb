@@ -20,6 +20,40 @@ RSpec.describe NhlScoreboard::MatrixSettings do
     end
   end
 
+  describe "canvas size" do
+    def size_of(**options)
+      settings = described_class.new(**options)
+      [settings.width, settings.height]
+    end
+
+    it "is one long strip for a single chain" do
+      expect(size_of(cols: 64, chain_length: 16)).to eq([1024, 32])
+    end
+
+    it "stacks parallel chains" do
+      expect(size_of(cols: 64, chain_length: 4, parallel: 3)).to eq([256, 96])
+    end
+
+    it "is folded by U-mapper, giving a 4x4 wall of 16 boards from two chains of 8" do
+      width, height = size_of(cols: 64, chain_length: 8, parallel: 2, pixel_mapper_config: "U-mapper")
+      grid = NhlScoreboard::BoardGrid.for_canvas(width: width, height: height)
+
+      expect([width, height]).to eq([256, 128])
+      expect([grid.boards, grid.columns, grid.rows]).to eq([16, 4, 4])
+    end
+
+    it "gives two rows of 8 from one chain of 16, since U-mapper folds only once" do
+      expect(size_of(cols: 64, chain_length: 16, pixel_mapper_config: "U-mapper")).to eq([512, 64])
+    end
+
+    it "sizes the fake matrix's canvas the same way" do
+      settings = described_class.new(cols: 64, chain_length: 8, parallel: 2, pixel_mapper_config: "U-mapper")
+      canvas = NhlScoreboard::FakeMatrix.new(settings).canvas
+
+      expect([canvas.width, canvas.height]).to eq([256, 128])
+    end
+  end
+
   describe "#native_options" do
     subject(:options) { described_class.new(rows: 16, chain_length: 2).native_options }
 
@@ -37,6 +71,13 @@ RSpec.describe NhlScoreboard::MatrixSettings do
     it "passes the refresh-rate cap through, 0 meaning the library's default" do
       expect(options[:limit_refresh_rate_hz]).to eq(0)
       expect(described_class.new(limit_refresh_rate_hz: 120).native_options[:limit_refresh_rate_hz]).to eq(120)
+    end
+
+    it "passes the pixel mapper through, and leaves it unset without one" do
+      mapped = described_class.new(pixel_mapper_config: "U-mapper").native_options
+
+      expect(mapped[:pixel_mapper_config].get_string(0)).to eq("U-mapper")
+      expect(options[:pixel_mapper_config].null?).to be(true)
     end
 
     it "leaves unset options at zero, so the library uses its defaults" do
@@ -63,6 +104,11 @@ RSpec.describe NhlScoreboard::MatrixSettings do
     it "rejects a count below 1" do
       expect { described_class.new(rows: 0) }.to raise_error(NhlScoreboard::Error, /rows/)
       expect { described_class.new(chain_length: 0) }.to raise_error(NhlScoreboard::Error, /chain_length/)
+    end
+
+    it "rejects an invalid pixel mapper" do
+      expect { described_class.new(pixel_mapper_config: "Snake") }
+        .to raise_error(NhlScoreboard::Error, /invalid pixel mapper "Snake"/)
     end
 
     it "rejects a negative GPIO slowdown" do

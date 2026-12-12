@@ -14,6 +14,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- A wall of panels (C1-28): `bin/scoreboard`, `bin/replay_night --hardware` and `script/pi/provision`
+  take `--led-rows`, `--led-cols`, `--led-chain`, `--led-parallel` and `--led-pixel-mapper`, so 16
+  panels in 4×4 show 16 boards without code changes. The canvas size now follows the parallel chains
+  and the pixel mapper, an invalid mapper is rejected, and `bin/scoreboard --check` prints the layout.
+  `docs/HARDWARE.md` has the wiring. Decision in ADR 0066. Build order: C1-28.
+
 - Power plays, empty nets and short-handed play in the bottom band (C1-27): while a game isn't at
   five-on-five, its part of the band shows `PP` or `EN` under the team concerned and the strength,
   as `away-home` skaters such as `4v5`, in place of its team stats, which resume at the next one afterwards. A goal still

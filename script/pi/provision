@@ -26,6 +26,13 @@ usage: script/pi/provision --font PATH/TO/FONT.bdf [options]
   --stat-seconds SECONDS
                        seconds each team stat holds the band under the boards (default 5)
   --delay SECONDS      hold the boards back from the live feed (default 0)
+  --led-rows N         rows per panel (default 32)
+  --led-cols N         columns per panel (default 32)
+  --led-chain N        panels in each chain (default 4)
+  --led-parallel N     parallel chains on the Pi (default 1)
+  --led-pixel-mapper MAPPERS
+                       how the chained panels are arranged, such as U-mapper (default: one row);
+                       quote it, since mappers can contain ; and |
   --refresh-limit HZ   cap the panels' refresh rate, 0 for the library's default (default 0)
   --isolcpus CPU       keep CPU (such as 3) for the service: adds isolcpus=CPU to the kernel
                        command line (a reboot is needed) and pins the service to it
@@ -43,6 +50,11 @@ dwell=""
 delay=""
 stat_seconds=""
 refresh_limit=""
+led_rows=""
+led_cols=""
+led_chain=""
+led_parallel=""
+led_pixel_mapper=""
 isolcpus=""
 while [ "$#" -gt 0 ]; do
   case "$1" in
@@ -54,6 +66,11 @@ while [ "$#" -gt 0 ]; do
     --delay) delay="${2:-}"; shift 2 ;;
     --stat-seconds) stat_seconds="${2:-}"; shift 2 ;;
     --refresh-limit) refresh_limit="${2:-}"; shift 2 ;;
+    --led-rows) led_rows="${2:-}"; shift 2 ;;
+    --led-cols) led_cols="${2:-}"; shift 2 ;;
+    --led-chain) led_chain="${2:-}"; shift 2 ;;
+    --led-parallel) led_parallel="${2:-}"; shift 2 ;;
+    --led-pixel-mapper) led_pixel_mapper="${2:-}"; shift 2 ;;
     --isolcpus) isolcpus="${2:-}"; shift 2 ;;
     -h | --help) usage ;;
     *) echo "unknown argument: $1" >&2; usage ;;
@@ -71,6 +88,13 @@ num_re='^[0-9]+(\.[0-9]+)?$'
 [ -z "$delay" ] || [[ "$delay" =~ $num_re ]] || die "--delay takes a number of seconds"
 [ -z "$stat_seconds" ] || [[ "$stat_seconds" =~ $num_re && ! "$stat_seconds" =~ ^[0.]+$ ]] || die "--stat-seconds takes a number of seconds above 0"
 [ -z "$refresh_limit" ] || [[ "$refresh_limit" =~ $int_re ]] || die "--refresh-limit takes a whole number of Hz, 0 for the default"
+for flag in rows cols chain parallel; do
+  var="led_$flag"
+  [ -z "${!var}" ] || [[ "${!var}" =~ $int_re && "${!var}" -ge 1 ]] || die "--led-$flag takes a whole number of at least 1"
+done
+# No spaces or quotes: systemd splits NHL_SCOREBOARD_ARGS on them.
+mapper_re='^[A-Za-z0-9:;,|-]+$'
+[ -z "$led_pixel_mapper" ] || [[ "$led_pixel_mapper" =~ $mapper_re ]] || die "--led-pixel-mapper takes mappers without spaces, such as U-mapper"
 [ -z "$isolcpus" ] || [[ "$isolcpus" =~ $int_re ]] || die "--isolcpus takes a CPU number, such as 3"
 
 if [ "$(id -u)" -eq 0 ]; then
@@ -89,11 +113,20 @@ args=()
 [ -z "$delay" ] || args+=(--delay "$delay")
 [ -z "$stat_seconds" ] || args+=(--stat-seconds "$stat_seconds")
 [ -z "$refresh_limit" ] || args+=(--refresh-limit "$refresh_limit")
+[ -z "$led_rows" ] || args+=(--led-rows "$led_rows")
+[ -z "$led_cols" ] || args+=(--led-cols "$led_cols")
+[ -z "$led_chain" ] || args+=(--led-chain "$led_chain")
+[ -z "$led_parallel" ] || args+=(--led-parallel "$led_parallel")
+[ -z "$led_pixel_mapper" ] || args+=(--led-pixel-mapper "$led_pixel_mapper")
 
 echo "== Ruby and gems"
 "$root/bin/setup"
 ruby_bin=$(cd "$root" && mise which ruby)
 bundle_bin=$(cd "$root" && mise which bundle)
+
+echo "== Panel layout"
+# bin/scoreboard checks the mapper and that the boards fit, before anything is installed for them.
+(cd "$root" && "$bundle_bin" exec "$ruby_bin" bin/scoreboard "$font" ${args[@]+"${args[@]}"} --check)
 
 echo "== librgbmatrix"
 if [ ! -f /usr/local/lib/librgbmatrix.so ]; then
