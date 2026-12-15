@@ -21,7 +21,6 @@ class Colors:
 class Team:
     name = None  # folder name for this team's files
     colors = None
-    exact_colors = False  # save the GIFs with these colors, not Pillow's rounded ones
 
     # Required: how the team gets from nothing to a full panel, then uncovers the card.
 

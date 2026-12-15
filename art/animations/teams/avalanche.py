@@ -79,7 +79,7 @@ class Avalanche(Team):
         edge = -6 + (H + 12) * progress**1.5
         for x in range(-4, W + 8, 6):
             puff(d, x, round(edge + 3 * math.sin(x * 0.5) + 5), 6)
-        d.rectangle([0, round(edge + 6), W - 1, H - 1], fill=SNOW)
+        d.rectangle([0, min(H - 1, round(edge + 6)), W - 1, H - 1], fill=SNOW)
 
     # --- Card styling ----------------------------------------------------------------------------
 
@@ -137,4 +137,4 @@ class Avalanche(Team):
         level = H + 6 - (H + 16) * t
         for x in range(-4, W + 8, 6):
             puff(d, x, round(level + 3 * math.sin(x * 0.7 + t * 9) + 4), 7)
-        d.rectangle([0, max(0, round(level + 6)), W - 1, H - 1], fill=SNOW)
+        d.rectangle([0, min(H - 1, max(0, round(level + 6))), W - 1, H - 1], fill=SNOW)

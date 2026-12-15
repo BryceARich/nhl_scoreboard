@@ -42,8 +42,6 @@ def colors_for(rgb):
 
 
 class DefaultTeam(Team):
-    exact_colors = True  # the letters are meant to be the color in TeamColors
-
     def __init__(self, name, rgb):
         self.name = name
         self.colors = colors_for(rgb)

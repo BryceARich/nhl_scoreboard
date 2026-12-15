@@ -14,7 +14,7 @@ per team, and some are too dark or too pale for lettering as they are.
 
 We will have the art tool read the two Ruby tables from their source, and work out the other card
 colors from the team's one color. It will use any `Team` subclass with a name under `teams/`, and
-the default for every other team. The default's GIFs are saved with their exact colors.
+the default for every other team.
 
 ## Alternatives considered
 

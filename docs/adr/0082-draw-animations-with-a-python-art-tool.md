@@ -22,5 +22,6 @@ writes to `assets/animations/`. The app never runs the tool.
 
 ## Consequences
 
-The Pi needs nothing new. Changing art needs Python and Pillow. CI checks the committed files but
+The Pi needs nothing new. Changing art needs Python and Pillow, pinned by version and file hash in
+`art/animations/requirements.txt`. CI checks the committed files but
 doesn't run the tool, so a changed script with stale GIFs isn't caught.

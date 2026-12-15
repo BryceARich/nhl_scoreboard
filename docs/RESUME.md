@@ -10,6 +10,7 @@ _Last updated: 2026-12-14 (C1-38)._
 ([ANIMATIONS](ANIMATIONS.md)). Nothing plays them yet; checking them on the panels is for the maintainer.
 **C1-38** (#83) gives every other team default GIFs for the four events, a wipe in the team's color (ADR 0083).
 Looking over the sheet of all teams' cards, and the panels, is for the maintainer.
+Drawing art now uses its own Python environment with a pinned Pillow ([ANIMATIONS](ANIMATIONS.md#drawing-them)).
 
 Milestone C1 Scoreboard: **C1-00** (scaffold) and **C1-08** (CI, `.github/workflows/ci.yml`) are
 done. **C1-01** (#2) adds the FFI binding and `bin/hello_panels`; its specs pass offline, and the

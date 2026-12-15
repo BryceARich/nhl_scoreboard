@@ -184,30 +184,5 @@ def led(frame, scale=10):
     return big
 
 
-def indexed(frames):
-    """The frames on one palette of exactly their own colors.
-
-    Left to itself, Pillow rounds every color to a generic 216 and speckles the ones in between.
-    """
-    index = {}
-    pixels = []
-    for frame in frames:
-        data = frame.tobytes()
-        pixels.append([index.setdefault(data[i : i + 3], len(index)) for i in range(0, len(data), 3)])
-    if len(index) > 256:
-        raise ValueError(f"{len(index)} colors; a GIF palette holds 256")
-    palette = b"".join(index).ljust(768, b"\0")
-    images = []
-    for values in pixels:
-        img = Image.new("P", (W, H))
-        img.putpalette(palette)
-        img.putdata(values)
-        images.append(img)
-    return images
-
-
-def save(frames, path, exact=False):
-    """Write the frames as a looping GIF. `exact` keeps every color as drawn."""
-    if exact:
-        frames = indexed(frames)
+def save(frames, path):
     frames[0].save(path, save_all=True, append_images=frames[1:], duration=FRAME_MS, loop=0, optimize=False)

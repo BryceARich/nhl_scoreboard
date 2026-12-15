@@ -14,14 +14,27 @@ color, long for `goal` and `win`, quick for the others, then the same cards.
 
 ## Drawing them
 
-The GIFs are committed, so only the machine that draws them needs Python and Pillow
-([ADR 0082](adr/0082-draw-animations-with-a-python-art-tool.md)):
+The GIFs are committed, so only the machine that draws them needs Python 3.11 or newer and Pillow
+([ADR 0082](adr/0082-draw-animations-with-a-python-art-tool.md)). Set up the tool's own environment
+once, with the version and file hashes pinned in `art/animations/requirements.txt`:
 
 ```bash
-python3 art/animations/render.py                  # rewrite assets/animations/
-python3 art/animations/render.py --preview DIR    # also enlarged LED-style copies, outside the repo
-python3 art/animations/render.py --sheet FILE     # also one PNG of every team's cards, outside the repo
+python3 -m venv art/animations/.venv
 ```
+
+```bash
+art/animations/.venv/bin/pip install --require-hashes --only-binary :all: -r art/animations/requirements.txt
+```
+
+Then draw with that Python:
+
+```bash
+art/animations/.venv/bin/python art/animations/render.py                  # rewrite assets/animations/
+art/animations/.venv/bin/python art/animations/render.py --preview DIR    # also enlarged LED-style copies, outside the repo
+art/animations/.venv/bin/python art/animations/render.py --sheet FILE     # also a PNG of every team's cards, outside the repo
+```
+
+To move to a newer Pillow, change the version and hashes together, draw again, and compare the GIFs.
 
 | File in `art/animations/` | Holds |
 |---|---|
@@ -38,8 +51,7 @@ name; `render.py` finds it and uses it instead of the default. No other file cha
 ([ADR 0083](adr/0083-default-animations-from-the-ruby-team-tables.md)).
 
 The default lifts colors too dim to read, and gives letters a darker outline when the color is
-light and a pale one otherwise. It also saves its GIFs with exactly its own colors
-(`exact_colors` on a team); without that, Pillow rounds them to a generic 216 and speckles them.
+light and a pale one otherwise.
 
 ## A team's ticket
 

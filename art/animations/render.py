@@ -3,7 +3,8 @@
     python3 art/animations/render.py                    # 64x32 files into assets/animations/<team>/
     python3 art/animations/render.py --preview DIR      # also enlarged LED-style previews into DIR
 
-Needs Pillow. Only the machine that draws the art needs it, not the Pi.
+Needs the Pillow pinned in requirements.txt (docs/ANIMATIONS.md). Only the machine that draws the art
+needs it, not the Pi.
 """
 
 import argparse
@@ -77,13 +78,11 @@ def main():
         folder.mkdir(parents=True, exist_ok=True)
         for name, event in events.EVENTS.items():
             frames = events.build(make_team(), event)
-            exact = make_team().exact_colors
-            kit.save(frames, folder / f"{name}.gif", exact=exact)
+            kit.save(frames, folder / f"{name}.gif")
             cards.setdefault(team_name, []).append(frames[-1])
             if args.preview:
                 args.preview.mkdir(parents=True, exist_ok=True)
-                preview = args.preview / f"{team_name}_{name}_preview.gif"
-                kit.save([kit.led(f) for f in frames], preview)
+                kit.save([kit.led(f) for f in frames], args.preview / f"{team_name}_{name}_preview.gif")
             print(f"{team_name}/{name}: {len(frames)} frames, {len(frames) * kit.FRAME_MS / 1000:.1f} s")
     if args.sheet:
         sheet(cards, args.sheet)
