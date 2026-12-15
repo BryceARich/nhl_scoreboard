@@ -35,6 +35,15 @@ module NhlScoreboard
       @playing[board] = Playing.new(animation, nil) if animation
     end
 
+    # Drops every animation, playing or not.
+    #
+    # @return [void]
+    # @example
+    #   overlay.clear
+    def clear
+      @playing.clear
+    end
+
     # @param board [Integer] a board's index.
     # @return [Boolean] true until the board's animation has been drawn past its end.
     # @example

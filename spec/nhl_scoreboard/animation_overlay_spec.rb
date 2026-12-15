@@ -90,4 +90,11 @@ RSpec.describe "playing an animation on a board" do
       expect { display.play(animation, board: board) }.to raise_error(ArgumentError, /no board/)
     end
   end
+
+  it "drops what is playing when cleared" do
+    display.play(animation, board: 0)
+    display.animations.clear
+
+    expect(display.animations.playing?(0)).to be(false)
+  end
 end
