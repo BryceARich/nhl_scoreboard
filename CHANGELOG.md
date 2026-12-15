@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- The Avalanche animations are redrawn with their true colors: the old Pillow rounded and speckled
+  them. The snow shapes in the intro differ slightly. Build order: C1-38.
 - The art tool's only third-party package, Pillow, is pinned at 13.0.0 with file hashes in
   `art/animations/requirements.txt`, and runs from its own environment. Build order: C1-38.
 - Code, comments and docs use the American spelling, color, everywhere, including names in the art
