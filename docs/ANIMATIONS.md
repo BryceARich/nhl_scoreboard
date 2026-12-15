@@ -54,6 +54,16 @@ sudo "$(mise which ruby)" bin/play_animation COL
 sudo systemctl start nhl-scoreboard
 ```
 
+To watch the same frames from another device while the panels play, add `--preview PORT`. Bind it to the
+Pi's Tailscale address so only your tailnet can reach it ([PI_REMOTE](PI_REMOTE.md)); it has no
+authentication, so never forward the port:
+
+```bash
+sudo "$(mise which ruby)" bin/play_animation COL --loop --preview 8080 --preview-bind "$(tailscale ip -4)"
+```
+
+Then open `http://<that address>:8080`. `--preview-fps` caps the frames a second (default 4).
+
 On the Mac, `--serve PORT` uses the fake panels and shows them at http://127.0.0.1:PORT:
 
 ```bash

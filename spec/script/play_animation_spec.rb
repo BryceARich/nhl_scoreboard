@@ -30,4 +30,14 @@ RSpec.describe "bin/play_animation" do
     expect(status).not_to be_success
     expect(err).to include("usage: bin/play_animation")
   end
+
+  it "needs --preview for the preview options, and not with --serve" do
+    _out, err, status = run_script(root, "COL", "--preview-bind", "0.0.0.0")
+    expect(status).not_to be_success
+    expect(err).to include("need --preview PORT")
+
+    _out, err, status = run_script(root, "COL", "--preview", "8080", "--serve", "8081")
+    expect(status).not_to be_success
+    expect(err).to include("--preview is for the real panels")
+  end
 end

@@ -11,7 +11,8 @@
 #
 # On the Pi it drives the real panels as root, and only one program can: stop the scoreboard first
 # (docs/ANIMATIONS.md). With --serve PORT it draws on the fake panels instead, shown in a browser, on
-# any machine. Ctrl-C stops it and leaves the panels blank.
+# any machine. --preview PORT also serves what the real panels show (C1-34), such as to a Tailscale
+# address. Ctrl-C stops it and leaves the panels blank.
 
 require "optparse"
 require_relative "../lib/nhl_scoreboard"
@@ -29,6 +30,9 @@ parser = OptionParser.new do |opts|
   opts.on("--pause SECONDS", Float, "scoreboard between animations (default #{NhlScoreboard::AnimationTour::DEFAULT_PAUSE})") { |s| options[:pause] = s }
   opts.on("--font FILE", "BDF font (default #{DEFAULT_FONT})") { |file| options[:font] = file }
   opts.on("--serve PORT", Integer, "use the fake panels, shown at http://127.0.0.1:PORT, not the real ones") { |port| options[:serve] = port }
+  opts.on("--preview PORT", Integer, "also serve what the real panels show at http://ADDR:PORT, for a trusted network only (default: off)") { |port| options[:preview] = port }
+  opts.on("--preview-bind ADDR", "with --preview, the address to bind (default #{NhlScoreboard::LivePreview::DEFAULT_BIND}); it has no authentication, so use a Tailscale or LAN address, never forward the port") { |addr| options[:preview_bind] = addr }
+  opts.on("--preview-fps FPS", Float, "with --preview, the most frames a second encoded (default #{NhlScoreboard::LivePreview::DEFAULT_FPS})") { |fps| options[:preview_fps] = fps }
   NhlScoreboard::MatrixFlags.define(opts, panel_settings)
 end
 parser.parse!
@@ -36,6 +40,9 @@ parser.parse!
 team, event = options[:all] ? [nil, ARGV[0]] : ARGV
 abort parser.banner if !options[:all] && team.nil?
 abort "--pause can't be negative" if options[:pause].negative?
+abort "--preview-bind and --preview-fps need --preview PORT" if !options[:preview] && (options[:preview_bind] || options[:preview_fps])
+abort "--preview-fps must be above 0" if options[:preview_fps] && !options[:preview_fps].positive?
+abort "--preview is for the real panels; --serve already shows the fake ones" if options[:preview] && options[:serve]
 
 library = NhlScoreboard::AnimationLibrary.new
 entries = begin
@@ -70,7 +77,13 @@ if options[:serve]
 else
   font = NhlScoreboard::Font.load(options[:font])
   begin
-    NhlScoreboard::Matrix.open(settings) { |matrix| play.call(matrix, font, nil) }
+    NhlScoreboard::Matrix.open(settings) do |matrix|
+      if options[:preview]
+        matrix = NhlScoreboard::LivePreview.start(matrix, shadow_font: NhlScoreboard::BdfFont.load(options[:font]), port: options[:preview],
+          host: options[:preview_bind] || NhlScoreboard::LivePreview::DEFAULT_BIND, fps: options[:preview_fps] || NhlScoreboard::LivePreview::DEFAULT_FPS)
+      end
+      play.call(matrix, font, nil)
+    end
   ensure
     font.close
   end
