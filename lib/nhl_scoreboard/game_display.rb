@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require_relative "animation_player"
 require_relative "board_grid"
 require_relative "goal_ticker"
 require_relative "scoreboard_layout"
@@ -24,6 +25,9 @@ module NhlScoreboard
   # ADRs 0054 and 0060). A goal takes the whole row's band until its queue is empty. A game with a
   # power play, short-handed play or an empty net shows that under its own board instead of a stat
   # ({SituationLine}, ADR 0063); its stats resume at the next one when it ends.
+  #
+  # {#play} puts an animation over one board's block, its scoreboard and the band rows under it,
+  # until it has played once; the other boards and bands carry on ({AnimationPlayer}).
   #
   # Without a grid, the games sit side by side in one row, as they did before the grid existed.
   #
@@ -58,6 +62,9 @@ module NhlScoreboard
     # @return [BoardGrid, nil] where the boards sit, or nil to lay the games out in one row.
     attr_reader :grid
 
+    # @return [AnimationPlayer] the animations playing over the boards.
+    attr_reader :animations
+
     # @param matrix [Matrix, FakeMatrix] the matrix to draw on.
     # @param layout [ScoreboardLayout] the layout, built with a font.
     # @param logos [Hash{String => PpmImage}] the logos by name.
@@ -70,11 +77,13 @@ module NhlScoreboard
     # @param stat_rotation [StatRotation] times the move from one stat to the next.
     # @param situation_line [SituationLine, nil] draws a game's power play or empty net in an idle
     #   band; needs a +ticker+, as +stats_line+ does. nil shows the stats through them.
+    # @param animations [AnimationPlayer] plays the animations {#play} is given.
     # @return [GameDisplay]
     # @example
     #   NhlScoreboard::GameDisplay.new(matrix, layout, logos, ticker: ticker, grid: grid)
     def initialize(matrix, layout, logos, ticker: nil, grid: nil, scroll_history: false, stats_line: nil,
-      stat_rotation: StatRotation.new, situation_line: nil)
+      stat_rotation: StatRotation.new, situation_line: nil, animations: AnimationPlayer.new)
+      @animations = animations
       @matrix = matrix
       @layout = layout
       @logos = logos
@@ -102,7 +111,8 @@ module NhlScoreboard
     # @param grid [BoardGrid, nil] the board grid; nil lays the games out side by side.
     # @param scroll_history [Boolean] as for {#initialize}.
     # @param stat_seconds [Numeric] seconds each team stat holds an idle band.
-    # @param clock [#call, nil] the stat rotation's clock, in seconds; nil uses the monotonic clock.
+    # @param clock [#call, nil] the stat rotation's and the animations' clock, in seconds; nil uses
+    #   the monotonic clock.
     # @return [GameDisplay] the display, ready to {#show} games.
     # @raise [ArgumentError] if +stat_seconds+ isn't positive.
     # @example
@@ -112,7 +122,32 @@ module NhlScoreboard
       rotation = StatRotation.new(seconds: stat_seconds, **(clock ? {clock: clock} : {}))
       new(matrix, ScoreboardLayout.new(font), logos, ticker: GoalTicker.new(font, favorite: favorite),
         grid: grid, scroll_history: scroll_history, stats_line: StatsLine.new(font), stat_rotation: rotation,
-        situation_line: SituationLine.new(font))
+        situation_line: SituationLine.new(font), animations: AnimationPlayer.new(**(clock ? {clock: clock} : {})))
+    end
+
+    # Plays an animation once over a board's block, from the next {#show}. It takes the place of one
+    # already playing there.
+    #
+    # @param animation [GifImage, nil] from {AnimationLibrary#find}; nil changes nothing.
+    # @param board [Integer] the board's index, 0 for the first.
+    # @return [void]
+    # @raise [ArgumentError] if +board+ is negative or not an Integer, or isn't in the grid.
+    # @example
+    #   display.play(NhlScoreboard::AnimationLibrary.new.find("COL", "goal"), board: 0)
+    def play(animation, board: 0)
+      on_grid = board.is_a?(Integer) && board >= 0 && (grid.nil? || board < grid.boards)
+      raise ArgumentError, "no board #{board.inspect}" unless on_grid
+
+      animations.play(animation, board: board)
+    end
+
+    # When to call {#show} again for an animation's sake.
+    #
+    # @return [Float, nil] seconds until the next animation frame, or nil with none playing.
+    # @example
+    #   display.frame_due_in # => nil
+    def frame_due_in
+      animations.frame_due_in
     end
 
     # Draws the games on the offscreen canvas, each on its board, queues any goals scored since the
@@ -138,6 +173,7 @@ module NhlScoreboard
         layout.draw(canvas, state, home_logo: logo_for(state.home_team), away_logo: logo_for(state.away_team), x: x, y: y)
       end
       draw_tickers(canvas, states, layout_grid, step) if ticker
+      animations.draw(canvas) { |board| layout_grid.origin(board) if board < layout_grid.boards }
       @back = matrix.swap_on_vsync(canvas)
       matrix.canvas
     end

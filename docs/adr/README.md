@@ -43,3 +43,4 @@ didn't, and what follows.
 | [0077](0077-reach-the-pi-with-tailscale.md) | Reach the Pi over the internet with Tailscale, not open router ports | Proposed |
 | [0082](0082-draw-animations-with-a-python-art-tool.md) | Draw team animations with a Python tool and commit the GIFs | Proposed |
 | [0083](0083-default-animations-from-the-ruby-team-tables.md) | Draw default animations from the Ruby team tables, and find custom art by file | Proposed |
+| [0084](0084-read-gif-animations-in-pure-ruby.md) | Read the GIF animations with a small pure-Ruby reader | Proposed |

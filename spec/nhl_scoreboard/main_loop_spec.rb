@@ -58,6 +58,26 @@ RSpec.describe NhlScoreboard::MainLoop do
     }
   }
 
+  describe "while an animation plays" do
+    def sleep_with(due)
+      display.define_singleton_method(:frame_due_in) { due }
+      build.tick(0)
+    end
+
+    it "wakes for the next frame when that's sooner than the scroll's" do
+      expect(sleep_with(0.03)).to eq(0.03)
+    end
+
+    it "keeps the scroll's wake-up when the frame is later, or none is playing" do
+      expect(sleep_with(0.32)).to eq(tick_seconds)
+      expect(sleep_with(nil)).to eq(tick_seconds)
+    end
+
+    it "never spins on an overdue frame" do
+      expect(sleep_with(0.0)).to eq(NhlScoreboard::MainLoop::MIN_SLEEP_SECONDS)
+    end
+  end
+
   def build(source: self.source)
     described_class.new(source: source, display: display, picker: picker, poll_interval: LoopFakes::POLL, logger: logger,
       spawner: LoopFakes::INLINE)

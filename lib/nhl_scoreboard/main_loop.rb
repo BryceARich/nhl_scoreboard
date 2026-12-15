@@ -26,6 +26,8 @@ module NhlScoreboard
   # - **Scroll clock (C1-10):** the loop wakes every {SCROLL_SECONDS} and redraws, and the goal ticker
   #   moves one column per wake, so the text scrolls ten columns a second. Reads and rotation
   #   still follow their own times, not the wake-ups (ADR 0025).
+  # - **Animations (C1-39):** while the display plays one, the loop also wakes for its next frame, so
+  #   frames shorter than {SCROLL_SECONDS} aren't skipped. The ticker still moves by the clock.
   # - **Delay (C1-12, ADR 0030):** with +delay+, the boards show each read {DelayedGames} holds back, so
   #   a viewer whose TV feed is behind the game can line the scoreboard up with it. Polling still
   #   follows the newest read.
@@ -53,6 +55,9 @@ module NhlScoreboard
     #   column per wake. The same rate as `bin/fake_panels --demo ticker`.
     SCROLL_SECONDS = 0.1
 
+    # @return [Float] the shortest sleep, however soon an animation's next frame is.
+    MIN_SLEEP_SECONDS = 0.01
+
     # @return [#call] returns the day's games, such as `-> { SportsIngest::NHL.scores }`.
     attr_reader :source
 
@@ -65,6 +70,7 @@ module NhlScoreboard
     # @param source [#call] returns the day's games (an Array of game objects); raises on failure.
     #   Called on the read thread.
     # @param display [GameDisplay, #show] draws the boards with +show(boards, step:)+, where +step+ is the ticker's scroll step.
+    #   One that also has +frame_due_in+ is drawn again when that says an animation's next frame is due.
     # @param picker [GamePicker] chooses which game to show.
     # @param poll_interval [#call] given a game, returns seconds until it should be read again, or
     #   nil when it needs no more reads. Called on the read thread.
@@ -110,7 +116,8 @@ module NhlScoreboard
     #
     # @param now [Numeric] the current time, on the same clock as +clock+. The first call starts the
     #   scroll clock.
-    # @return [Float] seconds to sleep: {SCROLL_SECONDS}.
+    # @return [Float] seconds to sleep: {SCROLL_SECONDS}, or less when an animation's next frame is
+    #   due sooner.
     # @raise [Error] if a hung read's thread won't stop (see {BackgroundReader}).
     # @example
     #   loop.tick(0) # => 0.1
@@ -121,10 +128,16 @@ module NhlScoreboard
       shown = @reads.at(now) || []
       remember_finals(shown, now)
       display.show(picker.boards(on_boards(shown, now), now: now), step: scroll_step(now))
-      SCROLL_SECONDS
+      sleep_seconds
     end
 
     private
+
+    # @return [Float] seconds until the next wake-up: the scroll's, or an animation's if sooner.
+    def sleep_seconds
+      due = display.frame_due_in if display.respond_to?(:frame_due_in)
+      due ? due.clamp(MIN_SLEEP_SECONDS, SCROLL_SECONDS) : SCROLL_SECONDS
+    end
 
     # How far the goal ticker has scrolled: one column per {SCROLL_SECONDS} since the first tick.
     #

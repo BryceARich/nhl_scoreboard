@@ -46,6 +46,13 @@ module NhlScoreboard
       publish(display.show(boards, step: step))
     end
 
+    # @return [Float, nil] the display's {GameDisplay#frame_due_in}.
+    # @example
+    #   served.frame_due_in # => nil
+    def frame_due_in
+      display.frame_due_in if display.respond_to?(:frame_due_in)
+    end
+
     private
 
     # Publishes a canvas, retrying a frame that fails to encode once, then skipping it.
