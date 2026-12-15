@@ -176,6 +176,21 @@ module ClaudeScripts
     (issue["labels"] || []).include?(BRIEF_LABEL)
   end
 
+  # Lists the issues waiting for the maintainer's brief: those with no open blockers first, since a
+  # brief makes them ready at once, then the rest, each group in build order.
+  #
+  # @return [Array<Hash>] each entry has :issue and :blockers
+  # @raise [SystemExit] when gh fails
+  # @example
+  #   briefs_wanted.first&.dig(:issue, "number") # => 87
+  def briefs_wanted
+    issues = all_issues
+    states = issues.map { |i| [i["number"], i["state"]] }.to_h
+    waiting = issues.select { |i| i["state"] == "open" && build_order(i["title"]) && trusted?(i) && needs_brief?(i) }
+    waiting.map { |i| {issue: i, blockers: open_blockers(i, states)} }
+      .sort_by { |w| [w[:blockers].empty? ? 0 : 1, build_order(w[:issue]["title"])] }
+  end
+
   # Lists the blockers under "## Blocked by" in an issue's body (HTML comments ignored).
   #
   # @param issue [Hash] an issue from {all_issues}

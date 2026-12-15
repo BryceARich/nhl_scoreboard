@@ -53,6 +53,24 @@ RSpec.describe ClaudeScripts do
     end
   end
 
+  describe ".briefs_wanted" do
+    def waiting(number, title, **options)
+      issue(number, title, **options).merge("labels" => ["needs-brief"])
+    end
+
+    it "lists trusted open issues with the label, unblocked ones first, then by build order" do
+      allow(scripts).to receive(:all_issues).and_return([
+        waiting(2, "[C1-01] Blocked", body: "## Blocked by\n#9"),
+        waiting(3, "[C1-03] Later"), waiting(4, "[C1-02] Sooner"),
+        waiting(5, "[C1-04] Stranger", association: "NONE"), waiting(6, "[C1-05] Done", state: "closed"),
+        issue(9, "[C1-00] No label")
+      ])
+
+      expect(scripts.briefs_wanted.map { |w| [w[:issue]["number"], w[:blockers]] })
+        .to eq([[4, []], [3, []], [2, ["#9"]]])
+    end
+  end
+
   describe ".classify" do
     def reasons(*issues)
       allow(scripts).to receive(:all_issues).and_return(issues)

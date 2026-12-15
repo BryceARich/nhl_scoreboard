@@ -29,10 +29,10 @@ A new team is a file in `teams/` and an entry in `TEAMS` in `render.py`.
 
 ## A team's ticket
 
-1. **The maintainer's brief comes first**, as a comment on the issue: what they envision, or
+1. **The maintainer's brief comes first**, in the issue's description or a comment from them: what they envision, or
    "your choice". The maintainer then removes the `needs-brief` label, which until then keeps
-   `/spawn_unblocked` and `/work_issue` off the issue. `/brief` asks for it, records it and removes
-   the label. Don't draw anything without a brief.
+   `/spawn_unblocked` and `/work_issue` off the issue. `/brief` finds the ticket, asks for it,
+   writes it into the description and removes the label. Don't draw anything without a brief.
 2. Draw the four events and show enlarged previews in the session. Say what you chose.
 3. The maintainer **approves or requests changes**, on the pull request or in the session. Revise
    until approved. Don't mark it ready to merge without that.
