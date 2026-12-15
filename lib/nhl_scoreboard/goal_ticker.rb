@@ -6,7 +6,7 @@ require_relative "team_names"
 
 module NhlScoreboard
   # The goal ticker: one goal's text scrolling from right to left across a band of rows, in the
-  # scoring team's colour (C1-05, ADR 0006, ADR 0007). Each row of boards has its own band, under
+  # scoring team's color (C1-05, ADR 0006, ADR 0007). Each row of boards has its own band, under
   # its boards, so the ticker takes the band's rectangle: its left column, its top row and its
   # width. The text enters at the band's right edge and leaves at its left, and the cycle repeats.
   #
@@ -48,7 +48,7 @@ module NhlScoreboard
       @favorite = favorite&.upcase
     end
 
-    # Draws a goal's text in a band, scrolled by `step` columns, in the scoring team's colour. Draws
+    # Draws a goal's text in a band, scrolled by `step` columns, in the scoring team's color. Draws
     # nothing for a nil goal. The canvas isn't cleared, so the caller clears it first.
     #
     # @param canvas [Canvas, FakeCanvas] the canvas to draw on.
@@ -140,7 +140,7 @@ module NhlScoreboard
 
     # @param goal [#tri_code] the goal.
     # @return [Boolean] true when the favorite team scored it.
-    # Draws a goal's text with its left edge at +column+, in the scoring team's colour, then blacks out
+    # Draws a goal's text with its left edge at +column+, in the scoring team's color, then blacks out
     # the band's rows outside its columns.
     #
     # @param canvas [Canvas, FakeCanvas] the canvas.

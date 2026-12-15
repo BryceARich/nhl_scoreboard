@@ -1,11 +1,11 @@
 # frozen_string_literal: true
 
 module NhlScoreboard
-  # The colour each current NHL team's goal text is drawn in on the ticker, by its tri-code (the
-  # NHL's `tri_code`). Each is the team's primary colour, as an `[r, g, b]` triple of 0..255.
+  # The color each current NHL team's goal text is drawn in on the ticker, by its tri-code (the
+  # NHL's `tri_code`). Each is the team's primary color, as an `[r, g, b]` triple of 0..255.
   #
-  # Dark team colours (navy, black) are hard to see on an LED panel, so a few teams use a brighter
-  # shade of their colour. The table is a stand-in for the one in `led_scoreboard.py`, which isn't
+  # Dark team colors (navy, black) are hard to see on an LED panel, so a few teams use a brighter
+  # shade of their color. The table is a stand-in for the one in `led_scoreboard.py`, which isn't
   # in this repo; check it against that table before the Pi run (see the PR for C1-05).
   #
   # @example
@@ -26,10 +26,10 @@ module NhlScoreboard
       "WPG" => [60, 110, 190], "WSH" => [200, 16, 46]
     }.freeze
 
-    # @return [Array<Integer>] the colour for a code that isn't a current team: white.
+    # @return [Array<Integer>] the color for a code that isn't a current team: white.
     DEFAULT_RGB = [255, 255, 255].freeze
 
-    # The colour a team's text is drawn in.
+    # The color a team's text is drawn in.
     #
     # @param tri_code [String] the NHL's three-letter team code, such as "COL".
     # @return [Array<Integer>] `[r, g, b]`; white for a code that isn't a current team.

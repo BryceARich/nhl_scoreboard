@@ -40,7 +40,7 @@ module NhlScoreboard
     CLOCK_Y = 13
     # @return [Integer] the baseline of the score.
     SCORE_Y = 20
-    # @return [Array<Integer>] the colour of all the text, `[r, g, b]`.
+    # @return [Array<Integer>] the color of all the text, `[r, g, b]`.
     TEXT_COLOR = [255, 255, 255].freeze
     # @return [Hash{Integer => String}] the first three periods' ordinals; later ones use {#ordinal}.
     PERIOD_ORDINALS = {1 => "1ST", 2 => "2ND", 3 => "3RD"}.freeze

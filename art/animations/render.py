@@ -38,17 +38,17 @@ def custom_teams():
 
 def all_teams():
     """A maker for every current team, by logo name: its own art, or else the default."""
-    colours = tables.teams()
+    colors = tables.teams()
     custom = custom_teams()
-    if custom.keys() - colours.keys():
-        raise ValueError(f"art for a team TeamLogos doesn't know: {sorted(custom.keys() - colours.keys())}")
-    return {name: custom.get(name) or partial(DefaultTeam, name, rgb) for name, rgb in sorted(colours.items())}
+    if custom.keys() - colors.keys():
+        raise ValueError(f"art for a team TeamLogos doesn't know: {sorted(custom.keys() - colors.keys())}")
+    return {name: custom.get(name) or partial(DefaultTeam, name, rgb) for name, rgb in sorted(colors.items())}
 
 
 def sheet(cards, path):
     """One PNG of every team's finished cards, in two columns of teams, to look over in one go.
 
-    The pixels are solid squares, not round LEDs: dots wash the colours out when shown small.
+    The pixels are solid squares, not round LEDs: dots wash the colors out when shown small.
     """
     width, height, gap = kit.W * SHEET_SCALE, kit.H * SHEET_SCALE, 8
     rows = (len(cards) + 1) // 2
@@ -77,7 +77,7 @@ def main():
         folder.mkdir(parents=True, exist_ok=True)
         for name, event in events.EVENTS.items():
             frames = events.build(make_team(), event)
-            exact = make_team().exact_colours
+            exact = make_team().exact_colors
             kit.save(frames, folder / f"{name}.gif", exact=exact)
             cards.setdefault(team_name, []).append(frames[-1])
             if args.preview:

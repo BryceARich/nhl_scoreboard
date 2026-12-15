@@ -163,7 +163,7 @@ RSpec.describe NhlScoreboard::SituationLine do
       let(:goal) { NhlScoreboard::GameState::Goal.new(tri_code: "CHI", period: 2, clock: "12:34", scorer: "0") }
       let(:neighbour) { other.with(situation: NhlScoreboard::GameState::Situation.from_code("1541")) }
 
-      # Shows the games at a step, and returns each board's band texts and the colours lit in the band.
+      # Shows the games at a step, and returns each board's band texts and the colors lit in the band.
       def frame(games, seconds, step)
         time[0] = seconds
         drawn.clear

@@ -90,7 +90,7 @@ three-output adapter board is the easy way, such as
 [adapter list](https://github.com/hzeller/rpi-rgb-led-matrix/tree/master/adapter)): chain A on its
 first output, chain B on its second, still the `regular` mapping. A single-output board won't do.
 To wire by hand instead, chain B's input shares CLK, LAT, OE, A–D and ground with chain A, and takes
-its own colour pins:
+its own color pins:
 
 | Signal | R1 | G1 | B1 | R2 | G2 | B2 |
 |---|---|---|---|---|---|---|

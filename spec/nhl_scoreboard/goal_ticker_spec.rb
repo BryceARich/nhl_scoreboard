@@ -33,10 +33,10 @@ RSpec.describe NhlScoreboard::GoalTicker do
     expect(rows.max).to be < NhlScoreboard::GoalTicker::DEFAULT_TOP + NhlScoreboard::GoalTicker::DEFAULT_HEIGHT
   end
 
-  it "draws the goal in the scoring team's colour" do
+  it "draws the goal in the scoring team's color" do
     ticker.draw(canvas, goal(tri_code: "CHI"), step: 10)
-    colours = lit_pixels(canvas).map(&:last).uniq
-    expect(colours).to eq([NhlScoreboard::TeamColors.rgb_for("CHI")])
+    colors = lit_pixels(canvas).map(&:last).uniq
+    expect(colors).to eq([NhlScoreboard::TeamColors.rgb_for("CHI")])
   end
 
   it "enters from the right edge, so nothing shows before the first step" do

@@ -15,7 +15,7 @@ module NhlScoreboard
   # look the same.
   #
   # Each goal is queued on its row's band once and scrolls across it once, from the right edge to the
-  # left, in its team's colour, then is dropped (C1-10). Goals follow one another: each enters once the
+  # left, in its team's color, then is dropped (C1-10). Goals follow one another: each enters once the
   # one before it has passed the right edge, with a space between. A game's goals that are already there when
   # the game first appears are history: they aren't queued, unless +scroll_history+ says to replay them.
   #
@@ -91,7 +91,7 @@ module NhlScoreboard
     end
 
     # A display built the way every command builds one: the boards laid out with +font+, and a goal
-    # ticker in the same font, in +favorite+'s colours for its goals, with team stats and
+    # ticker in the same font, in +favorite+'s colors for its goals, with team stats and
     # situations in an idle band. Use it rather than wiring the layout, ticker, band lines and
     # display by hand, so they can't drift apart.
     #

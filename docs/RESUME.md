@@ -8,7 +8,7 @@ _Last updated: 2026-12-14 (C1-38)._
 
 **C1-37** (#82) adds the team animation art kit and the Avalanche's four GIFs
 ([ANIMATIONS](ANIMATIONS.md)). Nothing plays them yet; checking them on the panels is for the maintainer.
-**C1-38** (#83) gives every other team default GIFs for the four events, a wipe in the team's colour (ADR 0083).
+**C1-38** (#83) gives every other team default GIFs for the four events, a wipe in the team's color (ADR 0083).
 Looking over the sheet of all teams' cards, and the panels, is for the maintainer.
 
 Milestone C1 Scoreboard: **C1-00** (scaffold) and **C1-08** (CI, `.github/workflows/ci.yml`) are
@@ -17,7 +17,7 @@ panel check is waiting for the maintainer on the Pi. **C1-02** (#3) adds the fak
 Mac; its specs pass, and `bin/fake_panels` is for a human to look at. **C1-03** (#4) adds the
 logo loader; its 34 logos are pre-sized to 20×20 in `assets/logos/`. **C1-04** (#5) adds
 `ScoreboardLayout`, which draws the left 64 columns from a game's live state (ADR 0005); its specs
-pass, and `bin/fake_panels --frame scoreboard` is for a human to look at. **C1-05** (#6) adds the goal ticker, a band under the boards in rows 24 to 31 that scrolls the latest goal in the scoring team's colours across the whole grid (ADR 0006); its specs pass, and `--demo ticker` is for a human to look at. **C1-06** (#7) adds the main loop and
+pass, and `bin/fake_panels --frame scoreboard` is for a human to look at. **C1-05** (#6) adds the goal ticker, a band under the boards in rows 24 to 31 that scrolls the latest goal in the scoring team's colors across the whole grid (ADR 0006); its specs pass, and `--demo ticker` is for a human to look at. **C1-06** (#7) adds the main loop and
 `bin/scoreboard` (ADR 0007): the game picker, adaptive polling, and offline tolerance. Its specs pass
 offline; a run on the panels and through a full game are for the maintainer. **C1-11** (#29) makes the
 loop follow the local day's games: each read is today's games, a final game leaves the rotation after one
@@ -201,7 +201,7 @@ on the real panels. It takes the same `--led-*` flags as `bin/scoreboard`. It is
 
 The night is in [ADR 0019 (night)](adr/0019-night-replay-through-the-main-loop.md).
 
-The terminal view needs 24-bit colour. Text uses `BdfFont`, a pure-Ruby reader, because `Font`
+The terminal view needs 24-bit color. Text uses `BdfFont`, a pure-Ruby reader, because `Font`
 needs librgbmatrix ([ADR 0003](adr/0003-pure-ruby-fake-canvas.md)).
 
 ### Screenshots for UI tickets

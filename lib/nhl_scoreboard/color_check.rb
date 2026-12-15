@@ -3,7 +3,7 @@
 require_relative "error"
 
 module NhlScoreboard
-  # Checks colour channels for {Canvas} and {FakeCanvas}, so both raise the same error for a bad
+  # Checks color channels for {Canvas} and {FakeCanvas}, so both raise the same error for a bad
   # channel. A channel is an integer from 0 to 255.
   #
   # @example

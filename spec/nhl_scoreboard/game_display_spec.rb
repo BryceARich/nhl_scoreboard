@@ -45,9 +45,9 @@ RSpec.describe NhlScoreboard::GameDisplay do
     lit = state(home: "COL", away: "CHI").with(goals: [goal])
     shown_display.show(lit, step: 10) # the goal is queued at step 10
     shown = shown_display.show(lit, step: 50) # and has scrolled 40 columns in by step 50
-    colour = NhlScoreboard::TeamColors.rgb_for("CHI")
+    color = NhlScoreboard::TeamColors.rgb_for("CHI")
     right = (64...128).flat_map { |x| (0...32).map { |y| shown.pixel(x, y) } }
-    expect(right).to include(colour)
+    expect(right).to include(color)
     expect(shown.pixel(44, 2)).to eq(logos.fetch("avalanche").pixel(0, 0))
   end
 
@@ -110,23 +110,23 @@ RSpec.describe NhlScoreboard::GameDisplay do
       described_class.new(wide_matrix, NhlScoreboard::ScoreboardLayout.new(font), logos, ticker: ticker, grid: grid)
     end
 
-    # Every colour lit in the band under the boards, across the top row of the canvas.
-    def band_colours(shown)
+    # Every color lit in the band under the boards, across the top row of the canvas.
+    def band_colors(shown)
       (0...128).flat_map { |x| (24...32).map { |y| shown.pixel(x, y) } }.uniq
     end
 
     it "doesn't scroll goals a game already had when it first appeared" do
       display = queue_display
       display.show(plain.with(goals: [chi_goal]), step: 0)
-      expect(band_colours(display.show(plain.with(goals: [chi_goal]), step: 30))).to eq([[0, 0, 0]])
+      expect(band_colors(display.show(plain.with(goals: [chi_goal]), step: 30))).to eq([[0, 0, 0]])
     end
 
     it "scrolls a goal scored later once, then drops it after it has left the band" do
       display = queue_display
       display.show(plain, step: 0)
       display.show(plain.with(goals: [chi_goal]), step: 0)
-      expect(band_colours(display.show(plain.with(goals: [chi_goal]), step: 20))).to include(NhlScoreboard::TeamColors.rgb_for("CHI"))
-      expect(band_colours(display.show(plain.with(goals: [chi_goal]), step: 1000))).to eq([[0, 0, 0]])
+      expect(band_colors(display.show(plain.with(goals: [chi_goal]), step: 20))).to include(NhlScoreboard::TeamColors.rgb_for("CHI"))
+      expect(band_colors(display.show(plain.with(goals: [chi_goal]), step: 1000))).to eq([[0, 0, 0]])
     end
 
     it "starts the next goal once the last one's text and a space have passed the right edge" do
@@ -137,8 +137,8 @@ RSpec.describe NhlScoreboard::GameDisplay do
       canvas = NhlScoreboard::FakeCanvas.new(width: 128, height: 32)
       start = ticker.advance(canvas, chi_goal, top: 24) + ticker.gap_width
       col = NhlScoreboard::TeamColors.rgb_for("COL")
-      expect(band_colours(display.show(both, step: start - 1))).not_to include(col)
-      expect(band_colours(display.show(both, step: start + 20))).to include(col)
+      expect(band_colors(display.show(both, step: start - 1))).not_to include(col)
+      expect(band_colors(display.show(both, step: start + 20))).to include(col)
     end
   end
 
@@ -155,7 +155,7 @@ RSpec.describe NhlScoreboard::GameDisplay do
   end
 
   describe ".for_font" do
-    it "lays the boards out with the font and draws the ticker in it, in the favorite's colours" do
+    it "lays the boards out with the font and draws the ticker in it, in the favorite's colors" do
       grid = NhlScoreboard::BoardGrid.new(boards: 1, columns: 1)
       built = described_class.for_font(matrix, font, logos, favorite: "COL", grid: grid)
 

@@ -7,7 +7,7 @@ from PIL import ImageDraw
 
 import kit
 from kit import BLACK, H, W
-from teams.base import Colours, Team
+from teams.base import Colors, Team
 
 BLUE = (30, 100, 190)
 ROCK = (38, 42, 66)
@@ -35,7 +35,7 @@ def puff(d, x, y, r):
 
 class Avalanche(Team):
     name = "avalanche"
-    colours = Colours(primary=(150, 40, 78), secondary=BLUE, outline=(60, 150, 240), highlight=SNOW)
+    colors = Colors(primary=(150, 40, 78), secondary=BLUE, outline=(60, 150, 240), highlight=SNOW)
 
     def __init__(self):
         self.rng = random.Random(19)

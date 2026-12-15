@@ -11,7 +11,7 @@ import kit
 
 
 @dataclass(frozen=True)
-class Colours:
+class Colors:
     primary: tuple  # letter fill
     secondary: tuple  # letter fill while flashing
     outline: tuple  # letter outline
@@ -20,8 +20,8 @@ class Colours:
 
 class Team:
     name = None  # folder name for this team's files
-    colours = None
-    exact_colours = False  # save the GIFs with these colours, not Pillow's rounded ones
+    colors = None
+    exact_colors = False  # save the GIFs with these colors, not Pillow's rounded ones
 
     # Required: how the team gets from nothing to a full panel, then uncovers the card.
 
@@ -52,4 +52,4 @@ class Team:
             x = x0 + (n * 17 + tick // 2 * 11) % (x1 - x0)
             y = y0 + (n * 7 + tick // 2 * 5) % (y1 - y0)
             if 0 <= x < kit.W and 0 <= y < kit.H:
-                d.point((x, y), fill=self.colours.highlight)
+                d.point((x, y), fill=self.colors.highlight)

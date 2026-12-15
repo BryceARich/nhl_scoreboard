@@ -10,7 +10,7 @@ them yet (C1-39 and C1-40).
 longer frame. Later frames hold only what changed, so read them in order.
 
 Every current team has all four. A team without its own file gets the default: a slanted wipe in its
-colour, long for `goal` and `win`, quick for the others, then the same cards.
+color, long for `goal` and `win`, quick for the others, then the same cards.
 
 ## Drawing them
 
@@ -27,9 +27,9 @@ python3 art/animations/render.py --sheet FILE     # also one PNG of every team's
 |---|---|
 | `kit.py` | Lettering, effects, the frame brightness cap, file writing |
 | `events.py` | One entry per event: words, lengths and effects |
-| `teams/base.py` | What a team supplies: colours, long and quick intros, how they clear |
-| `teams/default.py` | The art for teams without their own file, and how its colours are picked |
-| `tables.py` | Reads the teams and colours from `TeamLogos` and `TeamColors` |
+| `teams/base.py` | What a team supplies: colors, long and quick intros, how they clear |
+| `teams/default.py` | The art for teams without their own file, and how its colors are picked |
+| `tables.py` | Reads the teams and colors from `TeamLogos` and `TeamColors` |
 | `teams/avalanche.py` | The Avalanche: mountain slide, snow gust, drifts |
 
 A team gets its own art with a file in `teams/` holding a `Team` subclass whose `name` is its logo
@@ -37,9 +37,9 @@ name; `render.py` finds it and uses it instead of the default. No other file cha
 `TeamColors` or `TeamLogos`, draw again and commit the GIFs
 ([ADR 0083](adr/0083-default-animations-from-the-ruby-team-tables.md)).
 
-The default lifts colours too dim to read, and gives letters a darker outline when the colour is
-light and a pale one otherwise. It also saves its GIFs with exactly its own colours
-(`exact_colours` on a team); without that, Pillow rounds them to a generic 216 and speckles them.
+The default lifts colors too dim to read, and gives letters a darker outline when the color is
+light and a pale one otherwise. It also saves its GIFs with exactly its own colors
+(`exact_colors` on a team); without that, Pillow rounds them to a generic 216 and speckles them.
 
 ## A team's ticket
 
