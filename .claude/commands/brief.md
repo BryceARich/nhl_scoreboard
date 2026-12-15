@@ -31,6 +31,13 @@ offering concrete ideas to react to and, where the choice can be delegated, **yo
 up until nothing that changes the result is open. A sketch, table or storyboard in the chat helps
 when the ticket is about how something looks or behaves.
 
+### Workshop drafts (when seeing it matters)
+
+For art, layout or behavior that's hard to judge in words, offer to try ideas before writing the
+ticket. Keep drafts rough and quick, in your scratch folder: no tests, docs, commits or PR. Show
+each one, take changes, and stop when the maintainer is happy with the direction. Polishing it
+into the repo is the ticket's work, which keeps its own approval steps.
+
 ## 3. Rewrite the ticket
 
 Draft the new description, in the shape of `.github/ISSUE_TEMPLATE/task.md`:
@@ -41,6 +48,9 @@ Draft the new description, in the shape of `.github/ISSUE_TEMPLATE/task.md`:
   and the Definition of Done.
 - Put what the discussion produced (sketches, tables, storyboards, examples) in the description,
   and name any file the work should create. Don't commit anything from this command.
+- A later session can't see your scratch folder. If drafts were approved, put the source that
+  made them in a `<details>` block under `## Brief`, and say what was approved and what's still
+  rough.
 
 Show the changes and ask the maintainer to approve or revise them. The repo is public, so leave
 out anything private.
