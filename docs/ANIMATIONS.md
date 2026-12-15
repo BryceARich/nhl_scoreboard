@@ -6,7 +6,11 @@ them yet (C1-39 and C1-40).
 ## Files
 
 `assets/animations/<logo name>/<event>.gif`, with the logo name from `TeamLogos`. Events are `goal`,
-`win`, `power_play` and `penalty_kill`. Frames are 80 ms.
+`win`, `power_play` and `penalty_kill`. Frames are 80 ms, and identical neighbours are stored as one
+longer frame. Later frames hold only what changed, so read them in order.
+
+Every current team has all four. A team without its own file gets the default: a slanted wipe in its
+colour, long for `goal` and `win`, quick for the others, then the same cards.
 
 ## Drawing them
 
@@ -16,6 +20,7 @@ The GIFs are committed, so only the machine that draws them needs Python and Pil
 ```bash
 python3 art/animations/render.py                  # rewrite assets/animations/
 python3 art/animations/render.py --preview DIR    # also enlarged LED-style copies, outside the repo
+python3 art/animations/render.py --sheet FILE     # also one PNG of every team's cards, outside the repo
 ```
 
 | File in `art/animations/` | Holds |
@@ -23,9 +28,18 @@ python3 art/animations/render.py --preview DIR    # also enlarged LED-style copi
 | `kit.py` | Lettering, effects, the frame brightness cap, file writing |
 | `events.py` | One entry per event: words, lengths and effects |
 | `teams/base.py` | What a team supplies: colours, long and quick intros, how they clear |
+| `teams/default.py` | The art for teams without their own file, and how its colours are picked |
+| `tables.py` | Reads the teams and colours from `TeamLogos` and `TeamColors` |
 | `teams/avalanche.py` | The Avalanche: mountain slide, snow gust, drifts |
 
-A new team is a file in `teams/` and an entry in `TEAMS` in `render.py`.
+A team gets its own art with a file in `teams/` holding a `Team` subclass whose `name` is its logo
+name; `render.py` finds it and uses it instead of the default. No other file changes. After changing
+`TeamColors` or `TeamLogos`, draw again and commit the GIFs
+([ADR 0083](adr/0083-default-animations-from-the-ruby-team-tables.md)).
+
+The default lifts colours too dim to read, and gives letters a darker outline when the colour is
+light and a pale one otherwise. It also saves its GIFs with exactly its own colours
+(`exact_colours` on a team); without that, Pillow rounds them to a generic 216 and speckles them.
 
 ## A team's ticket
 

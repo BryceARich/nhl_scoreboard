@@ -2,12 +2,14 @@
 
 Start here after time away. Update this file when status or setup changes.
 
-_Last updated: 2026-12-14 (C1-37)._
+_Last updated: 2026-12-14 (C1-38)._
 
 ## Current status
 
 **C1-37** (#82) adds the team animation art kit and the Avalanche's four GIFs
 ([ANIMATIONS](ANIMATIONS.md)). Nothing plays them yet; checking them on the panels is for the maintainer.
+**C1-38** (#83) gives every other team default GIFs for the four events, a wipe in the team's colour (ADR 0083).
+Looking over the sheet of all teams' cards, and the panels, is for the maintainer.
 
 Milestone C1 Scoreboard: **C1-00** (scaffold) and **C1-08** (CI, `.github/workflows/ci.yml`) are
 done. **C1-01** (#2) adds the FFI binding and `bin/hello_panels`; its specs pass offline, and the

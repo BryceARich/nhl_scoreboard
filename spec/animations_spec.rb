@@ -6,8 +6,10 @@ RSpec.describe "the committed team animations" do
   root = File.expand_path("../assets/animations", __dir__)
   events = %w[goal penalty_kill power_play win]
 
-  it "has all four Avalanche events" do
-    expect(Dir.children(File.join(root, "avalanche")).sort).to eq(events.map { |event| "#{event}.gif" })
+  it "has all four events for every team TeamLogos knows" do
+    expected = NhlScoreboard::TeamLogos::FILES.values.product(events).map { |name, event| "#{name}/#{event}.gif" }
+
+    expect(expected - Dir.glob("*/*.gif", base: root)).to be_empty
   end
 
   it "keeps each file under a team's logo name, named after an event" do

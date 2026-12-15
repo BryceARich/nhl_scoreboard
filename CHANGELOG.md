@@ -14,6 +14,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Default animations (C1-38): every team without its own art has goal, win, power play and penalty
+  kill GIFs, a wipe in its colour from `TeamColors`, in `assets/animations/`. A team's own file in
+  `art/animations/teams/` now replaces the default with no change elsewhere, and
+  `art/animations/render.py --sheet` draws every team's cards on one page. Decision in ADR 0083.
+  Build order: C1-38.
 - Team animations (C1-37): an art kit in `art/animations/` and the Avalanche's goal, win, power play
   and penalty kill GIFs in `assets/animations/`. The scoreboard doesn't play them yet. See
   `docs/ANIMATIONS.md` and ADR 0082. Issues labelled `needs-brief` are no longer listed as ready, and
