@@ -52,8 +52,10 @@ In a Claude session, prefix Ruby commands with `script/claude/run`: it picks the
 4. Open a PR from the template with `Closes #N`. Tick each item you verified; say why when one
    doesn't apply. Never push to `main`; the maintainer merges.
 
-Two slash commands in `.claude/commands/` script this, with helpers in `script/claude/`:
+Slash commands in `.claude/commands/` script this, with helpers in `script/claude/`:
 
+- **`/brief [issues]`** asks the maintainer for a `needs-brief` ticket's brief, records it on the
+  issue and removes the label.
 - **`/work_issue <N>`** takes one issue to an open PR, moving it on the "Sports Ingestion" board.
 - **`/spawn_unblocked [max] [--dry-run]`**, in the Claude desktop app, starts a session in its own
   worktree for each C1 issue whose blockers have closed, in this repo or `sports_ingest`. Starts at
