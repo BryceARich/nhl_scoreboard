@@ -19,6 +19,8 @@ module ClaudeScripts
   TRUSTED_ASSOCIATIONS = %w[OWNER MEMBER COLLABORATOR].freeze
   # Override per clone with `git config claude.modelDefault` / `claude.modelDesign`.
   DESIGN_LABEL = "needs-decision"
+  # An issue with this label waits for the maintainer's brief, so no session starts it.
+  BRIEF_LABEL = "needs-brief"
   MODEL_DEFAULT = "claude-sonnet-5-5"
   MODEL_DESIGN = "claude-opus-5-5"
 
@@ -164,6 +166,31 @@ module ClaudeScripts
               "author: .user.login, association: .author_association}")
   end
 
+  # Tells whether an issue still waits for the maintainer's brief.
+  #
+  # @param issue [Hash] an issue from {all_issues}
+  # @return [Boolean] whether it has the `needs-brief` label
+  # @example
+  #   needs_brief?({"labels" => ["needs-brief"]}) # => true
+  def needs_brief?(issue)
+    (issue["labels"] || []).include?(BRIEF_LABEL)
+  end
+
+  # Lists the issues waiting for the maintainer's brief: those with no open blockers first, since a
+  # brief makes them ready at once, then the rest, each group in build order.
+  #
+  # @return [Array<Hash>] each entry has :issue and :blockers
+  # @raise [SystemExit] when gh fails
+  # @example
+  #   briefs_wanted.first&.dig(:issue, "number") # => 87
+  def briefs_wanted
+    issues = all_issues
+    states = issues.map { |i| [i["number"], i["state"]] }.to_h
+    waiting = issues.select { |i| i["state"] == "open" && build_order(i["title"]) && trusted?(i) && needs_brief?(i) }
+    waiting.map { |i| {issue: i, blockers: open_blockers(i, states)} }
+      .sort_by { |w| [w[:blockers].empty? ? 0 : 1, build_order(w[:issue]["title"])] }
+  end
+
   # Lists the blockers under "## Blocked by" in an issue's body (HTML comments ignored).
   #
   # @param issue [Hash] an issue from {all_issues}
@@ -280,6 +307,7 @@ module ClaudeScripts
       reason =
         if !trusted?(issue) then "opened by #{issue["author"]}, who has no role on the repo"
         elsif !(blockers = open_blockers(issue, states)).empty? then "blocked by #{blockers.join(", ")}"
+        elsif needs_brief?(issue) then "waiting for the maintainer's brief"
         elsif status && status != "Todo" then "status is #{status}"
         elsif pr_issues.include?(n) then "has an open PR"
         elsif branches.any? { |b| b.split("/").last.start_with?(prefix) } then "branch #{prefix}* exists"

@@ -53,6 +53,24 @@ RSpec.describe ClaudeScripts do
     end
   end
 
+  describe ".briefs_wanted" do
+    def waiting(number, title, **options)
+      issue(number, title, **options).merge("labels" => ["needs-brief"])
+    end
+
+    it "lists trusted open issues with the label, unblocked ones first, then by build order" do
+      allow(scripts).to receive(:all_issues).and_return([
+        waiting(2, "[C1-01] Blocked", body: "## Blocked by\n#9"),
+        waiting(3, "[C1-03] Later"), waiting(4, "[C1-02] Sooner"),
+        waiting(5, "[C1-04] Stranger", association: "NONE"), waiting(6, "[C1-05] Done", state: "closed"),
+        issue(9, "[C1-00] No label")
+      ])
+
+      expect(scripts.briefs_wanted.map { |w| [w[:issue]["number"], w[:blockers]] })
+        .to eq([[4, []], [3, []], [2, ["#9"]]])
+    end
+  end
+
   describe ".classify" do
     def reasons(*issues)
       allow(scripts).to receive(:all_issues).and_return(issues)
@@ -64,6 +82,12 @@ RSpec.describe ClaudeScripts do
       expect(reasons(issue(9, "[C1-08] CI workflow"), issue(2, "[C1-01] FFI: C API"),
         issue(5, "A bug"), issue(1, "[C1-00] Docs", state: "closed")))
         .to eq([%w[c1-01-ffi-c-api c1-08-ci-workflow], []])
+    end
+
+    it "skips an issue that waits for the maintainer's brief" do
+      waiting = issue(2, "[C1-01] X").merge("labels" => ["needs-brief"])
+
+      expect(reasons(waiting)).to eq([[], ["waiting for the maintainer's brief"]])
     end
 
     it "ignores milestones other than C1" do

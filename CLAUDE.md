@@ -52,12 +52,15 @@ In a Claude session, prefix Ruby commands with `script/claude/run`: it picks the
 4. Open a PR from the template with `Closes #N`. Tick each item you verified; say why when one
    doesn't apply. Never push to `main`; the maintainer merges.
 
-Two slash commands in `.claude/commands/` script this, with helpers in `script/claude/`:
+Slash commands in `.claude/commands/` script this, with helpers in `script/claude/`:
 
+- **`/brief [max] [#N] [--dry-run]`** finds `needs-brief` tickets, waits for the maintainer's
+  input, rewrites each ticket with it and removes the label, so `/spawn_unblocked` can start it.
+  Label any ticket `needs-brief` when it needs their input first.
 - **`/work_issue <N>`** takes one issue to an open PR, moving it on the "Sports Ingestion" board.
 - **`/spawn_unblocked [max] [--dry-run]`**, in the Claude desktop app, starts a session in its own
   worktree for each C1 issue whose blockers have closed, in this repo or `sports_ingest`. Starts at
-  most 3 by default. `needs-decision` issues get Opus 5.5, the rest Sonnet 5.5.
+  most 3 by default. `needs-decision` issues get Opus 5.5, the rest Sonnet 5.5. `needs-brief` issues are never started.
 
 `script/claude/ready-issues --all` lists what's ready and why the rest isn't. All of it only trusts
 issues and comments from people with a role on the repo; keep it that way.
