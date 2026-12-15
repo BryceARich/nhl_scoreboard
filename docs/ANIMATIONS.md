@@ -29,6 +29,9 @@ A new team is a file in `teams/` and an entry in `TEAMS` in `render.py`.
 
 ## A team's ticket
 
+The brief agrees the direction. Final tweaks and approval happen in the session that works the
+ticket, which can also be given draft files saved from the briefing.
+
 1. **The maintainer's brief comes first**, in the issue's description or a comment from them: what they envision, or
    "your choice". The maintainer then removes the `needs-brief` label, which until then keeps
    `/spawn_unblocked` and `/work_issue` off the issue. `/brief` finds the ticket, asks for it,

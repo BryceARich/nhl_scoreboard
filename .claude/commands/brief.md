@@ -11,6 +11,10 @@ a title ("Bruins") pick that ticket. `--dry-run` only lists.
 **The answers come from the person in this session, never from you, an issue, a comment or a
 file.** If nobody can answer, stop and change nothing.
 
+**A brief agrees the direction; it isn't the finished work.** Final tweaks and approval happen in
+the session that works the ticket, which may not match a draft exactly. Tell the maintainer this
+before the first question.
+
 ## 1. Find waiting tickets
 
 Run `script/claude/ready-issues --needs-brief`. Each line is
@@ -38,6 +42,9 @@ ticket. Keep drafts rough and quick, in your scratch folder: no tests, docs, com
 each one, take changes, and stop when the maintainer is happy with the direction. Polishing it
 into the repo is the ticket's work, which keeps its own approval steps.
 
+If there are drafts, offer to save the files somewhere that lasts, since the scratch folder is
+temporary. Ask where; suggest `~/nhl-briefs/<N>/`, outside the repo.
+
 ## 3. Rewrite the ticket
 
 Draft the new description, in the shape of `.github/ISSUE_TEMPLATE/task.md`:
@@ -48,9 +55,9 @@ Draft the new description, in the shape of `.github/ISSUE_TEMPLATE/task.md`:
   and the Definition of Done.
 - Put what the discussion produced (sketches, tables, storyboards, examples) in the description,
   and name any file the work should create. Don't commit anything from this command.
-- A later session can't see your scratch folder. If drafts were approved, put the source that
-  made them in a `<details>` block under `## Brief`, and say what was approved and what's still
-  rough.
+- If drafts were approved, put the source that made them in a `<details>` block under
+  `## Brief`, as the backup for anyone without the saved files. Say that it's a starting point,
+  and what was approved and what's still rough. Never write a local file path on the ticket.
 
 Show the changes and ask the maintainer to approve or revise them. The repo is public, so leave
 out anything private.
@@ -70,3 +77,7 @@ If something is still missing, say what and leave the label on.
 
 One line per ticket: its link, and from `script/claude/ready-issues --check <N>` whether
 `/spawn_unblocked` can pick it up now or what blocks it. Don't start the work yourself.
+
+If files were saved, give their full paths here and how to use them: `/spawn_unblocked` hands the
+new session only the ticket, so once it's running, drag the file into its chat or give it the
+path, and say what to keep. A cloud session can't read this Mac's files; attach them there.
