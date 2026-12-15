@@ -70,7 +70,8 @@ On the Mac, `--serve PORT` uses the fake panels and shows them at http://127.0.0
 script/claude/run bin/play_animation COL --serve 8080 --font ~/rpi-rgb-led-matrix/fonts/5x7.bdf --led-cols=64 --led-chain=1
 ```
 
-`--font FILE` picks the BDF font (default `~/rpi-rgb-led-matrix/fonts/5x7.bdf`).
+`--font FILE` picks the BDF font. The default is `rpi-rgb-led-matrix/fonts/5x7.bdf` in your home
+folder, found through `SUDO_USER` under `sudo` (where `~` is root's); if yours is elsewhere, pass `--font`.
 
 ## Drawing them
 

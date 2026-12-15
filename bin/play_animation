@@ -17,7 +17,9 @@
 require "optparse"
 require_relative "../lib/nhl_scoreboard"
 
-DEFAULT_FONT = File.expand_path("~/rpi-rgb-led-matrix/fonts/5x7.bdf")
+# Under sudo, ~ is root's home, so look in the home of the user who ran sudo.
+FONT_HOME = (ENV["SUDO_USER"].to_s.empty? ? "~" : "~#{ENV["SUDO_USER"]}")
+DEFAULT_FONT = File.expand_path("#{FONT_HOME}/rpi-rgb-led-matrix/fonts/5x7.bdf")
 DEMO_STATE = File.expand_path("../assets/demo_game.json", __dir__)
 
 panel_settings = {}
