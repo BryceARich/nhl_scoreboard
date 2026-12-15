@@ -16,6 +16,7 @@ if ARGV[0] == "--check"
   issue = issues.find { |i| i["number"] == n } || abort("issue ##{n} not found")
   abort "##{n}: not a C1 issue" unless build_order(issue["title"])
   abort "##{n}: opened by #{issue["author"]}, who has no role on the repo" unless trusted?(issue)
+  abort "##{n}: waiting for the maintainer's brief (#{BRIEF_LABEL})" if needs_brief?(issue)
   blockers = open_blockers(issue, issues.map { |i| [i["number"], i["state"]] }.to_h)
   abort "##{n}: blocked by #{blockers.join(", ")}" unless blockers.empty?
   puts "##{n}: no open blockers"

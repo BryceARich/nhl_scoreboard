@@ -66,6 +66,12 @@ RSpec.describe ClaudeScripts do
         .to eq([%w[c1-01-ffi-c-api c1-08-ci-workflow], []])
     end
 
+    it "skips an issue that waits for the maintainer's brief" do
+      waiting = issue(2, "[C1-01] X").merge("labels" => ["needs-brief"])
+
+      expect(reasons(waiting)).to eq([[], ["waiting for the maintainer's brief"]])
+    end
+
     it "ignores milestones other than C1" do
       expect(reasons(issue(2, "[C1-01] X"), issue(3, "[C2-01] Y"), issue(4, "[C10-01] Z"), issue(5, "[M1-01] W")))
         .to eq([["c1-01-x"], []])
