@@ -6,11 +6,11 @@ module NhlScoreboard
   # at its first draw, plays once and is dropped, leaving what was drawn under it.
   #
   # @example
-  #   player = NhlScoreboard::AnimationPlayer.new
-  #   player.play(gif, board: 0)
-  #   player.draw(canvas) { |board| grid.origin(board) }
-  class AnimationPlayer
-    # The clock a player uses unless given another: the same monotonic one as the main loop's.
+  #   overlay = NhlScoreboard::AnimationOverlay.new
+  #   overlay.play(gif, board: 0)
+  #   overlay.draw(canvas) { |board| grid.origin(board) }
+  class AnimationOverlay
+    # The clock an overlay uses unless given another: the same monotonic one as the main loop's.
     CLOCK = -> { Process.clock_gettime(Process::CLOCK_MONOTONIC) }
 
     # One animation on a board; +started_at+ is nil until its first draw.
@@ -18,7 +18,7 @@ module NhlScoreboard
 
     # @param clock [#call] returns the current time in seconds, monotonic.
     # @example
-    #   NhlScoreboard::AnimationPlayer.new(clock: -> { 0.0 })
+    #   NhlScoreboard::AnimationOverlay.new(clock: -> { 0.0 })
     def initialize(clock: CLOCK)
       @clock = clock
       @playing = {}
@@ -30,7 +30,7 @@ module NhlScoreboard
     # @param board [Integer] the board's index, 0 for the first.
     # @return [void]
     # @example
-    #   player.play(library.find("COL", "goal"), board: 0)
+    #   overlay.play(library.find("COL", "goal"), board: 0)
     def play(animation, board:)
       @playing[board] = Playing.new(animation, nil) if animation
     end
@@ -38,7 +38,7 @@ module NhlScoreboard
     # @param board [Integer] a board's index.
     # @return [Boolean] true until the board's animation has been drawn past its end.
     # @example
-    #   player.playing?(0)
+    #   overlay.playing?(0)
     def playing?(board)
       @playing.key?(board)
     end
@@ -51,7 +51,7 @@ module NhlScoreboard
     #   there's no such board; the animation still runs its time.
     # @return [void]
     # @example
-    #   player.draw(canvas) { |board| grid.origin(board) }
+    #   overlay.draw(canvas) { |board| grid.origin(board) }
     def draw(canvas)
       now = @clock.call
       @playing.delete_if do |board, playing|
@@ -70,7 +70,7 @@ module NhlScoreboard
     # @return [Float, nil] seconds until the soonest next frame, or end; 0 if that has passed; nil
     #   with nothing playing.
     # @example
-    #   player.frame_due_in # => 0.08
+    #   overlay.frame_due_in # => 0.08
     def frame_due_in
       now = @clock.call
       @playing.values.map do |playing|

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require_relative "animation_player"
+require_relative "animation_overlay"
 require_relative "board_grid"
 require_relative "goal_ticker"
 require_relative "scoreboard_layout"
@@ -27,7 +27,7 @@ module NhlScoreboard
   # ({SituationLine}, ADR 0063); its stats resume at the next one when it ends.
   #
   # {#play} puts an animation over one board's block, its scoreboard and the band rows under it,
-  # until it has played once; the other boards and bands carry on ({AnimationPlayer}).
+  # until it has played once; the other boards and bands carry on ({AnimationOverlay}).
   #
   # Without a grid, the games sit side by side in one row, as they did before the grid existed.
   #
@@ -62,7 +62,7 @@ module NhlScoreboard
     # @return [BoardGrid, nil] where the boards sit, or nil to lay the games out in one row.
     attr_reader :grid
 
-    # @return [AnimationPlayer] the animations playing over the boards.
+    # @return [AnimationOverlay] the animations playing over the boards.
     attr_reader :animations
 
     # @param matrix [Matrix, FakeMatrix] the matrix to draw on.
@@ -77,12 +77,12 @@ module NhlScoreboard
     # @param stat_rotation [StatRotation] times the move from one stat to the next.
     # @param situation_line [SituationLine, nil] draws a game's power play or empty net in an idle
     #   band; needs a +ticker+, as +stats_line+ does. nil shows the stats through them.
-    # @param animations [AnimationPlayer] plays the animations {#play} is given.
+    # @param animations [AnimationOverlay] plays the animations {#play} is given.
     # @return [GameDisplay]
     # @example
     #   NhlScoreboard::GameDisplay.new(matrix, layout, logos, ticker: ticker, grid: grid)
     def initialize(matrix, layout, logos, ticker: nil, grid: nil, scroll_history: false, stats_line: nil,
-      stat_rotation: StatRotation.new, situation_line: nil, animations: AnimationPlayer.new)
+      stat_rotation: StatRotation.new, situation_line: nil, animations: AnimationOverlay.new)
       @animations = animations
       @matrix = matrix
       @layout = layout
@@ -122,7 +122,7 @@ module NhlScoreboard
       rotation = StatRotation.new(seconds: stat_seconds, **(clock ? {clock: clock} : {}))
       new(matrix, ScoreboardLayout.new(font), logos, ticker: GoalTicker.new(font, favorite: favorite),
         grid: grid, scroll_history: scroll_history, stats_line: StatsLine.new(font), stat_rotation: rotation,
-        situation_line: SituationLine.new(font), animations: AnimationPlayer.new(**(clock ? {clock: clock} : {})))
+        situation_line: SituationLine.new(font), animations: AnimationOverlay.new(**(clock ? {clock: clock} : {})))
     end
 
     # Plays an animation once over a board's block, from the next {#show}. It takes the place of one
