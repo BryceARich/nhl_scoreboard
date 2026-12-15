@@ -8,9 +8,11 @@ module NhlScoreboard
   # asks it, before each draw, which game goes on which board.
   #
   # An event plays on its game's block. A game's events play one after another, so an overtime goal
-  # plays before the win. An event is dropped if its game isn't on a board when it happens. While a
-  # game has an animation playing or waiting it keeps its board, though the rotation or a final
-  # game's dwell would move it off. An event with no animation file changes nothing.
+  # plays before the win. A game off the boards is left alone: what changed while it was away plays
+  # the first time it is back on one (see {GameEvents}), just before its new goals scroll on the
+  # ticker. While a game has an animation playing or waiting it keeps its board, though the rotation
+  # or a final game's dwell would move it off. An event with no animation file changes nothing. With
+  # a favorite team, nothing plays for the team playing against it.
   #
   # The games are the delayed reads the boards show, so animations follow `--delay`.
   #
@@ -21,10 +23,11 @@ module NhlScoreboard
     # @param display [GameDisplay, #play, #playing?] plays an animation on a board.
     # @param board_count [Integer] how many boards there are.
     # @param library [AnimationLibrary, #find] the teams' animations.
+    # @param favorite [String, nil] the favorite team's tri-code; ignored when +events+ is given.
     # @param events [GameEvents, #call] finds the events in each read.
     # @example
-    #   NhlScoreboard::TeamAnimations.new(display: display, board_count: 4)
-    def initialize(display:, board_count:, library: AnimationLibrary.new, events: GameEvents.new)
+    #   NhlScoreboard::TeamAnimations.new(display: display, board_count: 4, favorite: "COL")
+    def initialize(display:, board_count:, favorite: nil, library: AnimationLibrary.new, events: GameEvents.new(favorite: favorite))
       @display = display
       @board_count = board_count
       @library = library
@@ -44,7 +47,8 @@ module NhlScoreboard
     # @example
     #   animations.boards(games, picked) # => picked, when nothing is animating
     def boards(games, picked)
-      queue(@events.call(games), picked)
+      on_boards = @shown.compact + picked.map { |game| GameEvents.key(game) }
+      queue(@events.call(games, on_boards: on_boards))
       @playing.delete_if { |board, _| !@display.playing?(board) }
       by_key = games.to_h { |game| [GameEvents.key(game), game] }
       @waiting.delete_if { |key, waiting| waiting.empty? || !by_key.key?(key) }
@@ -58,15 +62,9 @@ module NhlScoreboard
 
     private
 
-    # Keeps each event's animation, if there is one and its game is on a board: on the last frame, or
-    # about to be.
-    def queue(events, picked)
-      return if events.empty?
-
-      on_boards = @shown + picked.map { |game| GameEvents.key(game) }
+    # Keeps each event's animation, if there is one. Its game is on a board, or about to be.
+    def queue(events)
       events.each do |event|
-        next unless on_boards.include?(event.game)
-
         animation = @library.find(event.tri_code, event.name)
         (@waiting[event.game] ||= []) << animation if animation
       end

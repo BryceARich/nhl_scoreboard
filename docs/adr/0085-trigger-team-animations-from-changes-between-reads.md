@@ -12,14 +12,22 @@ animation covers.
 
 ## Decision
 
-- **Events come from comparing each delayed read with the one before** (`GameEvents`), so replays,
-  live games and `--delay` share one path. A game's first read is history.
+- **Events come from comparing each delayed read with the last one that had the game on a board**
+  (`GameEvents`), so replays, live games and `--delay` share one path. A game's first read on a board
+  is history.
+- **What changed while a game was off the boards plays the first time it is back**, just before its
+  new goals scroll on the ticker, like the ticker's own goals. Coming back with no change in score or
+  skaters plays nothing. Several goals by one team while away give one goal animation.
+- **Nothing plays for the team playing against the favorite**, wherever that game is. Without a
+  favorite, both teams play.
 - A **goal** is a team's goal count going up with a period and clock not seen before, so a corrected
   scorer or a goal that flickers out of the feed doesn't replay.
-- A **power play** is more skaters on one side, not counting a pulled goalie's extra attacker. It is
-  **killed** when the short side gets a skater back and the other team's score hasn't risen.
+- A **power play** is a side's lead in skaters growing, not counting a pulled goalie's extra
+  attacker: five-on-four, then five-on-three, is two. A **penalty kill** (the "1-up") is a short side
+  getting a skater back while the other team's score hasn't risen since the advantage began, so
+  five-on-three easing to five-on-four is one, and a goal that ends a penalty isn't. A side that goes
+  from short to ahead gets the power play only.
 - A game's events **play one after another**, in the order: goal, penalty kill, power play, win.
-- An event for a game **not on a board is dropped**.
 - A game with an animation playing or waiting **keeps its board**, past the rotation or a final
   game's dwell. A board can be left blank for a moment so it doesn't move.
 - A **new goal waits to enter the ticker** until no board in its row is animating.
@@ -27,7 +35,8 @@ animation covers.
 ## Alternatives
 
 - **Replace the playing animation with the newest:** an overtime goal would be cut off by the win.
-- **Hold an offboard game's event until it rotates on:** it would play long after the moment.
+- **Drop an event for a game that is off the boards:** the first goal of a game you weren't watching
+  would never show. Playing it on return is a late, but it's the only time the team is on screen.
 - **Let the rotation carry on, and move or cancel the animation:** with more games than boards, many
   would be cut off, and a win usually is, since the picker prefers live games.
 - **Run the ticker underneath as before:** on a one-board row the goal's text would pass unseen.

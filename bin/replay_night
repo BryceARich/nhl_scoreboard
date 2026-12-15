@@ -165,7 +165,7 @@ if options[:hardware]
         poll_interval: ->(_game) { 1 },
         clock: elapsed,
         delay: options[:delay],
-        animations: NhlScoreboard::TeamAnimations.new(display: display, board_count: grid.boards)
+        animations: NhlScoreboard::TeamAnimations.new(display: display, board_count: grid.boards, favorite: options[:favorite])
       ).run
     end
   ensure
@@ -227,7 +227,7 @@ else
           poll_interval: ->(_game) { 1 },
           clock: night_time,
           delay: options[:delay],
-          animations: NhlScoreboard::TeamAnimations.new(display: served, board_count: picker.board_count)
+          animations: NhlScoreboard::TeamAnimations.new(display: served, board_count: picker.board_count, favorite: options[:favorite])
         )
         hold = options[:hold] || [night.duration - offset, 1].max
         while real.call < hold

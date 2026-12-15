@@ -5,17 +5,24 @@ module NhlScoreboard
   # with the one before: `goal` (the scoring team), `win` (the winner), `power_play` (the team with
   # the advantage) and `penalty_kill` (the team that killed a penalty without being scored on).
   #
-  # A game's first read is history: it sets what to compare with and gives no events, so nothing
-  # replays after a restart mid-game. A repeated read changes nothing, so it gives none either.
+  # A game's first read on a board is history: it sets what to compare with and gives no events, so
+  # nothing replays after a restart mid-game. A repeated read changes nothing, so it gives none either.
+  #
+  # What a read is compared with is the last one that had the game on a board, so a game that was
+  # off the boards for a while gets its events, all at once, the first time it is back: what changed
+  # while it was away, counted as one change. Going back to the boards with nothing changed gives none.
+  #
+  # With a favorite team, nothing plays for the team playing against it.
   #
   # - **Goal:** a team has more goals in the list than before, and its latest one has a period and
-  #   clock not seen yet. A changed scorer or clock, or a goal that drops out of the feed and comes
+  #   clock not seen yet. A team that scored twice while the game was away gets one. A changed scorer or clock, or a goal that drops out of the feed and comes
   #   back, isn't a new one; a goal after an overturned one is. Shootout goals aren't in the list.
-  # - **Power play:** one side has more skaters than the other, not counting the extra attacker for a
-  #   pulled goalie, so a delayed penalty or a late empty net isn't one.
-  # - **Penalty kill:** the advantage ends because the short side got a skater back, and the other
-  #   team didn't score during it. A penalty that evens the sides up, or the end of the game, is no
-  #   kill.
+  # - **Power play:** a side's advantage in skaters is bigger than before, not counting the extra
+  #   attacker for a pulled goalie, so a delayed penalty or a late empty net isn't one. Going from
+  #   five-on-four to five-on-three is one again.
+  # - **Penalty kill** (the "1-up"): a side that was short got a skater back, and the other team
+  #   didn't score meanwhile. Five-on-three to five-on-four is one. A goal on the power play isn't, even
+  #   though it ends a penalty; nor is a penalty that evens the sides up, or the end of the game.
   # - **Win:** a game turns final. The higher score wins.
   #
   # Intermissions and shootouts leave a power play as it was, since the penalty carries over.
@@ -29,12 +36,12 @@ module NhlScoreboard
     # whose animation it is, and +name+ one of {AnimationLibrary::EVENTS}.
     Event = Struct.new(:game, :tri_code, :name)
 
-    # What was last seen of a game. +advantage+ is nil with no power play.
-    Seen = Struct.new(:goal_counts, :goal_times, :final, :advantage)
+    # What was last seen of a game. +power+ is nil until the game's skaters have been seen.
+    Seen = Struct.new(:goal_counts, :goal_times, :final, :power)
 
-    # A power play under way: the side with the advantage, its score when first seen, and the
-    # skaters the other side has.
-    Advantage = Struct.new(:side, :score, :short_skaters)
+    # The skaters on the ice and the scores when they were last seen, each a hash by side, and the
+    # scores when the sides last went from level to uneven.
+    Power = Struct.new(:skaters, :scores, :since)
 
     # The phases in which the skaters on the ice say whether there's a power play.
     ON_ICE_PHASES = %i[regulation overtime].freeze
@@ -49,32 +56,49 @@ module NhlScoreboard
       [game.home_team.tri_code, game.away_team.tri_code]
     end
 
+    # @param favorite [String, nil] the favorite team's tri-code. In its games nothing plays for the
+    #   other team; nil plays for both teams everywhere.
     # @example
-    #   NhlScoreboard::GameEvents.new
-    def initialize
+    #   NhlScoreboard::GameEvents.new(favorite: "COL")
+    def initialize(favorite: nil)
+      @favorite = favorite&.upcase
       @seen = {}
     end
 
-    # The events since the last call, game by game, each game's in the order to play them.
+    # The events since the last call, game by game, each game's in the order to play them. Only the
+    # games on a board are compared; the others wait, and their changes come with the first call
+    # that has them on a board.
     #
     # @param games [Array<GameState>] every game of the read, on a board or not.
+    # @param on_boards [Array<Array<String>>] the {.key} of each game that is on a board; all by default.
     # @return [Array<Event>]
     # @example
-    #   events.call(games)
-    def call(games)
-      seen = {}
+    #   events.call(games, on_boards: [["COL", "DAL"]])
+    def call(games, on_boards: nil)
+      keys = games.map { |game| self.class.key(game) }
+      on_boards ||= keys
       events = games.flat_map do |game|
         key = self.class.key(game)
+        next [] unless on_boards.include?(key)
+
         before = @seen[key]
-        seen[key] = before || Seen.new({}, Set.new, game.final?, nil)
-        found = events_for(key, game, seen[key])
-        before ? found : []
+        @seen[key] ||= Seen.new({}, Set.new, game.final?, nil)
+        found = events_for(key, game, @seen[key])
+        before ? found.select { |event| wanted?(game, event) } : []
       end
-      @seen = seen
+      @seen.select! { |key, _| keys.include?(key) }
       events
     end
 
     private
+
+    # @return [Boolean] false for the team playing against the favorite.
+    def wanted?(game, event)
+      return true unless @favorite
+
+      tri_codes = [game.home_team.tri_code, game.away_team.tri_code].map(&:upcase)
+      !tri_codes.include?(@favorite) || event.tri_code.upcase == @favorite
+    end
 
     # Updates what was seen of one game and returns what changed.
     #
@@ -107,31 +131,38 @@ module NhlScoreboard
       clock.to_s.split(":").reduce(0) { |total, part| total * 60 + part.to_i }
     end
 
-    # @return [Array<Event>] the penalty kill and power play that this read starts or ends.
+    # @return [Array<Event>] the power play and penalty kill that this read, against the last one that
+    #   had the game on a board, starts or ends.
     def power_play_events(key, game, seen)
       if game.final?
-        seen.advantage = nil
+        seen.power = nil
         return []
       end
       return [] unless ON_ICE_PHASES.include?(game.phase)
 
       skaters = skaters_on(game.situation)
-      side = advantaged_side(skaters)
-      events = []
-      before = seen.advantage
-      if before && before.side != side
-        short = other(before.side)
-        killed = skaters.fetch(short) > before.short_skaters && score_of(game, before.side) <= before.score
-        events << Event.new(key, team(game, short).tri_code, "penalty_kill") if killed
-        before = nil
+      scores = {home: score_of(game, :home), away: score_of(game, :away)}
+      before = seen.power || Power.new(skaters, scores, scores)
+      level = skaters[:home] == skaters[:away]
+      now = Power.new(skaters, scores, (level || before.skaters[:home] == before.skaters[:away]) ? scores : before.since)
+      seen.power = now
+      %i[home away].flat_map do |side|
+        name = power_play_name(side, before, now)
+        name ? [Event.new(key, team(game, side).tri_code, name)] : []
       end
-      if side
-        events << Event.new(key, team(game, side).tri_code, "power_play") unless before
-        seen.advantage = Advantage.new(side, before ? before.score : score_of(game, side), skaters.fetch(other(side)))
-      else
-        seen.advantage = nil
-      end
-      events
+    end
+
+    # @param side [Symbol] +:home+ or +:away+.
+    # @return [String, nil] "power_play" when the side's lead in skaters grew; "penalty_kill" when it
+    #   was short, got a skater back, and the other team didn't score; else nil.
+    def power_play_name(side, before, now)
+      foe = other(side)
+      lead_before = before.skaters[side] - before.skaters[foe]
+      lead_now = now.skaters[side] - now.skaters[foe]
+      return "power_play" if lead_now > 0 && lead_now > lead_before
+
+      killed = lead_before < 0 && lead_now > lead_before && now.skaters[side] > before.skaters[side]
+      "penalty_kill" if killed && now.scores[foe] <= before.since[foe]
     end
 
     # @param situation [GameState::Situation, nil] nil at five-on-five.
@@ -141,13 +172,6 @@ module NhlScoreboard
 
       {home: situation.home_skaters - (situation.home_goalie_in ? 0 : 1),
        away: situation.away_skaters - (situation.away_goalie_in ? 0 : 1)}
-    end
-
-    # @return [Symbol, nil] the side with more skaters.
-    def advantaged_side(skaters)
-      return nil if skaters[:home] == skaters[:away]
-
-      (skaters[:home] > skaters[:away]) ? :home : :away
     end
 
     def other(side)

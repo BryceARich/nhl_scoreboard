@@ -70,9 +70,17 @@ RSpec.describe NhlScoreboard::GameEvents do
       expect(play(game, home_pp, short).last).to eq([["goal", "BBB"], ["penalty_kill", "BBB"]])
     end
 
-    it "treats five-on-three as the same power play" do
-      expect(play(game, home_pp, game(code: "1351"), home_pp, game))
-        .to eq([[], [["power_play", "AAA"]], [], [], [["penalty_kill", "BBB"]]])
+    it "gives another power play for a bigger advantage, and a kill when the short side gets a skater back" do
+      five_on_three = game(code: "1351")
+      expect(play(game, home_pp, five_on_three, home_pp, game)).to eq([
+        [], [["power_play", "AAA"]], [["power_play", "AAA"]], [["penalty_kill", "BBB"]], [["penalty_kill", "BBB"]]
+      ])
+    end
+
+    it "gives the scoring team its goal and the short team no kill when a goal ends a penalty" do
+      five_on_three = game(code: "1351")
+      scored = game(home: 1, goals: [["AAA", 1, "09:00"]], code: "1451")
+      expect(play(game, five_on_three, scored).last).to eq([["goal", "AAA"]])
     end
 
     it "gives no kill when a penalty evens the sides up" do
@@ -108,7 +116,71 @@ RSpec.describe NhlScoreboard::GameEvents do
     end
 
     it "swaps from one team's power play to the other's" do
-      expect(play(game, home_pp, game(code: "1541")).last).to eq([["penalty_kill", "BBB"], ["power_play", "BBB"]])
+      expect(play(game, home_pp, game(code: "1541")).last).to eq([["power_play", "BBB"]])
+    end
+  end
+
+  describe "games that leave the boards" do
+    def over(*steps)
+      events = NhlScoreboard::GameEvents.new
+      steps.map { |(read, shown)| events.call([read], on_boards: shown ? [NhlScoreboard::GameEvents.key(read)] : []).map { |e| [e.name, e.tri_code] } }
+    end
+
+    it "holds what changed while away until the game is back, once" do
+      away_goal = game(away: 1, goals: [["BBB", 1, "09:00"]], code: "1451")
+      expect(over([game, true], [game(code: "1351"), false], [away_goal, false], [away_goal, true], [away_goal, true]))
+        .to eq([[], [], [], [["goal", "BBB"], ["power_play", "AAA"]], []])
+    end
+
+    it "counts several goals by one team as one event" do
+      two = game(home: 2, goals: [["AAA", 1, "15:00"], ["AAA", 1, "09:00"]])
+      expect(over([game, true], [two, false], [two, true]).last).to eq([["goal", "AAA"]])
+    end
+
+    it "gives a bigger advantage than the last time on a board a power play again" do
+      expect(over([home_pp_game, true], [game(code: "1351"), false], [game(code: "1351"), true]).last).to eq([["power_play", "AAA"]])
+    end
+
+    it "gives the short team a kill when five-on-three has eased to five-on-four, with no goal" do
+      expect(over([game(code: "1351"), true], [game(code: "1451"), false], [game(code: "1451"), true]).last).to eq([["penalty_kill", "BBB"]])
+    end
+
+    it "gives nothing for coming back with nothing changed" do
+      expect(over([game(code: "1451"), true], [game(code: "1451"), false], [game(code: "1451"), true]).last).to eq([])
+    end
+
+    it "gives the win when the game ended off the boards and is back" do
+      expect(over([game, true], [game(home: 1, phase: :final), false], [game(home: 1, phase: :final), true]).last).to eq([["win", "AAA"]])
+    end
+
+    def home_pp_game
+      game(code: "1451")
+    end
+  end
+
+  describe "the favorite's opponent" do
+    let(:events) { NhlScoreboard::GameEvents.new(favorite: "bbb") }
+
+    def names(read)
+      events.call([read]).map { |e| [e.name, e.tri_code] }
+    end
+
+    it "gets no animation, whatever the event" do
+      names(game)
+      expect(names(game(home: 1, goals: [["AAA", 1, "09:00"]], code: "1451"))).to eq([])
+      expect(names(game(home: 1, phase: :final))).to eq([])
+    end
+
+    it "leaves the favorite's own events" do
+      names(game(code: "1451"))
+      expect(names(game(code: "1351", away: 0))).to eq([])
+      expect(names(game(away: 1, goals: [["BBB", 1, "09:00"]]))).to eq([["goal", "BBB"], ["penalty_kill", "BBB"]])
+    end
+
+    it "plays both teams' events in a game without the favorite" do
+      other = NhlScoreboard::GameEvents.new(favorite: "ZZZ")
+      other.call([game])
+      expect(other.call([game(home: 1, goals: [["AAA", 1, "09:00"]])]).map(&:name)).to eq(["goal"])
     end
   end
 

@@ -62,13 +62,35 @@ RSpec.describe NhlScoreboard::TeamAnimations do
     expect(display.played).to eq([["AAA goal", 0], ["AAA win", 0]])
   end
 
-  it "drops an event whose game isn't on a board" do
-    games = [aaa, ccc, eee]
-    animations.boards(games, [aaa, ccc])
-    animations.boards([aaa, ccc, eee(**goal("EEE"))], [aaa, ccc])
-    shown = animations.boards([aaa, ccc, eee(**goal("EEE"))], [eee, ccc])
+  it "holds an event for a game that is off the boards until it is back, then plays it once" do
+    scored = eee(**goal("EEE"))
+    animations.boards([aaa, ccc, eee], [eee, ccc])
+    animations.boards([aaa, ccc, eee], [aaa, ccc])
+    animations.boards([aaa, ccc, scored], [aaa, ccc])
+    animations.boards([aaa, ccc, scored], [aaa, ccc])
     expect(display.played).to eq([])
+
+    shown = animations.boards([aaa, ccc, scored], [scored, ccc])
+    expect(display.played).to eq([["EEE goal", 0]])
     expect(teams(shown)).to eq(%w[EEE CCC])
+
+    display.finish(0)
+    animations.boards([aaa, ccc, scored], [aaa, ccc])
+    animations.boards([aaa, ccc, scored], [aaa, ccc])
+    animations.boards([aaa, ccc, scored], [scored, ccc])
+    expect(display.played.size).to eq(1)
+  end
+
+  it "plays nothing for a game's first time on a board" do
+    animations.boards([aaa, ccc, eee(**goal("EEE"))], [eee(**goal("EEE")), ccc])
+    expect(display.played).to eq([])
+  end
+
+  it "plays nothing for the team playing against the favorite" do
+    favoring = described_class.new(display: display, board_count: 2, library: library, favorite: "BBB")
+    favoring.boards([aaa], [aaa])
+    favoring.boards([aaa(**goal("AAA"))], [aaa(**goal("AAA"))])
+    expect(display.played).to eq([])
   end
 
   it "keeps an animating game on its board while the rotation moves on, then lets it go" do

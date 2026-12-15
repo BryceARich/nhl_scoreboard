@@ -12,11 +12,16 @@ live games and replays.
 | `power_play` | the team with the advantage; a pulled goalie alone isn't one |
 | `penalty_kill` | the team that killed the penalty, not when the power play scored |
 
-- Each plays once, on its game's board. What has already happened when a game is first read doesn't
-  play, so a restart replays nothing. Animations follow `--delay`.
+- Each plays once, on its game's board. What has already happened when a game first reaches a board
+  doesn't play, so a restart replays nothing. Animations follow `--delay`.
+- Nothing plays for the team playing against the favorite.
+- A game that is off the boards waits. The first time it is back, what changed while it was away plays
+  (one goal animation per team that scored; `power_play` again for a bigger lead in skaters, such as
+  five-on-four to five-on-three; `penalty_kill` when a short side got a skater back with no goal on the
+  power play), then its new goals scroll on the ticker. Coming back with the same score and skaters
+  plays nothing. A goal that ends a penalty gives the scorer its goal, not the other team a `penalty_kill`.
 - A game's events play one after another, so an overtime goal plays before the win.
-- An event is dropped if its game isn't on a board. A game that is animating keeps its board until it
-  has finished.
+- A game that is animating keeps its board until it has finished.
 - An animation covers the board's ticker band, stats and situation line. A new goal enters its row's
   ticker after the row's animations end.
 - A missing animation changes nothing.
