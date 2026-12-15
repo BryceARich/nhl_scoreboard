@@ -89,9 +89,17 @@ RSpec.describe NhlScoreboard::GifImage do
     expect(colors(animation.frames.first.image)).to eq([[255, 0, 254]] * 4)
   end
 
+  # noise.gif was saved by Pillow 13.0.0 (art/animations/requirements.txt), which compresses for
+  # real: its codes reach 12 bits, so the table fills and is cleared partway, twice. The top is noise
+  # and the bottom is flat runs, which use the code for the entry still being made. An image library
+  # that doesn't compress, such as Pillow 6, would stop testing this. To make it again, on a 128×96
+  # palette image whose palette is the 256 greys:
+  #
+  #   im.putdata([(x*7 + y*13 + x*y*x) % 251 if y < 64 else y % 5 for y in range(96) for x in range(128)])
+  #   im.save("spec/fixtures/noise.gif", optimize=False)
   it "decodes LZW whose table fills and is cleared" do
     image = described_class.load(File.expand_path("../fixtures/noise.gif", __dir__)).frames.first.image
-    expected = (0...96).flat_map { |y| (0...128).map { |x| (x * 7 + y * 13 + x * y * x) % 251 } }
+    expected = (0...96).flat_map { |y| (0...128).map { |x| (y < 64) ? (x * 7 + y * 13 + x * y * x) % 251 : y % 5 } }
 
     expect(colors(image)).to eq(expected.map { |level| [level] * 3 })
   end
