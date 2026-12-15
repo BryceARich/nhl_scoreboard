@@ -10,6 +10,12 @@
 # home-logos cycles the home team through every logo. ticker scrolls the latest goal across the
 # band under the boards, in the scoring team's colors, across every board.
 #
+# --animation TEAM:EVENT plays a team's animation (assets/animations/) on the first board in the
+# browser: once, then the scoreboard for a few seconds, then again. The events are goal, win,
+# power_play and penalty_kill. Other boards and the goal ticker carry on meanwhile.
+#
+#   bin/fake_panels path/to/font.bdf --cols 64 --chain 2 --frame scoreboard --serve 8080 --animation COL:goal
+#
 # --live runs the scoreboard's main loop on the fake panels with today's games from the NHL, in the
 # browser at --serve: the same boards, rotation, dwell and goal ticker as bin/scoreboard on the Pi
 # (ADR 0029). It needs the NHL reachable; on a Mac set SSL_CERT_FILE (docs/GAME_DATA.md).
@@ -41,6 +47,8 @@ DEMOS = {
 # Replay takes a recording, not a state, so it's kept apart from DEMOS too.
 REPLAY = "replay"
 DEMO_NAMES = (DEMOS.keys + ["ticker", REPLAY]).freeze
+# Seconds the scoreboard shows between two plays of --animation.
+ANIMATION_PAUSE = 3
 
 options = {rows: 32, cols: 32, chain: 4, frame: "hello", favorite: ENV["NHL_FAVORITE_TEAM"], dwell: NhlScoreboard::GamePicker::DEFAULT_DWELL, delay: 0, stat_seconds: NhlScoreboard::StatRotation::DEFAULT_SECONDS}
 parser = OptionParser.new do |opts|
@@ -53,6 +61,7 @@ parser = OptionParser.new do |opts|
   opts.on("--frame NAME", %w[hello scoreboard], "hello (default) or scoreboard, the game-state layout") { |name| options[:frame] = name }
   opts.on("--state FILE", "game state as JSON for --frame scoreboard (default #{DEFAULT_STATE}); a recording for --demo replay") { |file| options[:state] = file }
   opts.on("--demo NAME", DEMO_NAMES, "play the state out in the browser: #{DEMO_NAMES.join(", ")} (needs --serve and --frame scoreboard)") { |name| options[:demo] = name }
+  opts.on("--animation TEAM:EVENT", "play a team's animation on the first board, such as COL:goal (needs --serve and --frame scoreboard)") { |name| options[:animation] = name }
   opts.on("--serve PORT", Integer, "show the frame in a browser at http://127.0.0.1:PORT until Ctrl-C") { |port| options[:serve] = port }
   opts.on("--live", "run the main loop on today's games from the NHL, in the browser (needs --serve and --frame scoreboard)") { options[:live] = true }
   opts.on("--favorite TRI", "with --live, the favorite team's code, such as COL (default $NHL_FAVORITE_TEAM)") { |tri| options[:favorite] = tri }
@@ -70,6 +79,9 @@ abort "--stat-seconds must be positive" unless options[:stat_seconds].positive?
 
 if options[:demo] && !(options[:serve] && options[:frame] == "scoreboard")
   abort "--demo needs --serve and --frame scoreboard"
+end
+if options[:animation] && !(options[:serve] && options[:frame] == "scoreboard" && !options[:demo] && !options[:live])
+  abort "--animation needs --serve and --frame scoreboard, and no --demo or --live"
 end
 if options[:state] && options[:frame] != "scoreboard"
   abort "--state needs --frame scoreboard"
@@ -132,7 +144,13 @@ if options[:frame] == "scoreboard"
   rescue NhlScoreboard::Error, Errno::ENOENT => e
     abort e.message
   end
-  display = NhlScoreboard::GameDisplay.for_font(matrix, font, NhlScoreboard::LogoLibrary.load, scroll_history: options[:demo] == "ticker",
+  if options[:animation]
+    team, event = options[:animation].split(":", 2)
+    animation = NhlScoreboard::AnimationLibrary.new.find(team.to_s.upcase, event.to_s)
+    abort "no animation to play: --animation takes TEAM:EVENT, such as COL:goal" unless animation
+  end
+  # The ticker scrolls under the animation demo too, to show the other boards keep moving.
+  display = NhlScoreboard::GameDisplay.for_font(matrix, font, NhlScoreboard::LogoLibrary.load, scroll_history: options[:demo] == "ticker" || !animation.nil?,
     stat_seconds: options[:stat_seconds])
   # The boards come from the canvas, so a wider canvas shows more games, one per board.
   second = state.with(home_team: NhlScoreboard::GameState::Team.new(tri_code: "VGK", score: 2, shots: 21, hits: 14, power_play: "1/2"),
@@ -155,7 +173,23 @@ if options[:serve]
   server.publish(canvas, scale: scale)
   listener = server.listen
 
-  if options[:demo] == "ticker"
+  if animation
+    # Draws as the main loop does: every tenth of a second, and sooner for the animation's frames.
+    Thread.new do
+      started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+      play_at = started
+      loop do
+        now = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+        if play_at && now >= play_at
+          display.play(animation, board: 0)
+          play_at = nil
+        end
+        server.publish(display.show(boards, step: ((now - started) / 0.1).floor), scale: scale)
+        play_at ||= now + ANIMATION_PAUSE unless display.animations.playing?(0)
+        sleep((display.frame_due_in || 0.1).clamp(0.01, 0.1))
+      end
+    end
+  elsif options[:demo] == "ticker"
     # The goal scrolls one column every tenth of a second, forever, across every board's band. The
     # thread runs until the process stops.
     Thread.new do

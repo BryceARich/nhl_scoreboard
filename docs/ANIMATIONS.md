@@ -1,7 +1,7 @@
 # Team animations
 
-64×32 GIFs a team gets for special events, one board's whole block. The scoreboard doesn't play
-them yet (C1-39 and C1-40).
+64×32 GIFs a team gets for special events, one board's whole block. The app can play one, but the
+scoreboard doesn't decide when to yet (C1-40).
 
 ## Files
 
@@ -11,6 +11,20 @@ longer frame. Later frames hold only what changed, so read them in order.
 
 Every current team has all four. A team without its own file gets the default: a slanted wipe in its
 color, long for `goal` and `win`, quick for the others, then the same cards.
+
+## Playing them
+
+`AnimationLibrary#find(tri_code, event)` reads a file, and `GameDisplay#play(animation, board:)`
+plays it once over that board's scoreboard and the band under it. The other boards and the goal
+ticker carry on. A missing or broken file is logged once and skipped. The GIFs are read in pure Ruby
+([ADR 0084](adr/0084-read-gif-animations-in-pure-ruby.md)).
+
+To watch one on the Mac, open http://127.0.0.1:8080 after this. It plays on the first board, shows
+the scoreboard for 3 s, and repeats:
+
+```bash
+script/claude/run bin/fake_panels ~/rpi-rgb-led-matrix/fonts/5x7.bdf --cols 64 --chain 2 --frame scoreboard --serve 8080 --animation COL:goal
+```
 
 ## Drawing them
 

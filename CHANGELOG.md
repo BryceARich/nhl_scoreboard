@@ -23,6 +23,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Playing a team animation on a board (C1-39): the 64×32 GIF covers that board's scoreboard and the
+  rows under it, plays once on the loop clock and gives the scoreboard back, while the other boards
+  and the goal ticker carry on. A missing or broken file is logged once and skipped.
+  `bin/fake_panels --animation COL:goal` previews one. Nothing triggers one during a game yet. GIFs
+  are read in pure Ruby (ADR 0084). Build order: C1-39.
 - Default animations (C1-38): every team without its own art has goal, win, power play and penalty
   kill GIFs, a wipe in its color from `TeamColors`, in `assets/animations/`. A team's own file in
   `art/animations/teams/` now replaces the default with no change elsewhere, and

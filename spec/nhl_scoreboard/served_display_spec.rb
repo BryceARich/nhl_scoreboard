@@ -81,4 +81,11 @@ RSpec.describe NhlScoreboard::ServedDisplay do
     served_twice.show(%w[a b])
     expect(flaky.published).to eq([["canvas for 2 boards", 5]])
   end
+
+  it "passes on when the display's next animation frame is due, if it says" do
+    expect(described_class.new(display: display, server: server).frame_due_in).to be_nil
+
+    display.define_singleton_method(:frame_due_in) { 0.04 }
+    expect(described_class.new(display: display, server: server).frame_due_in).to eq(0.04)
+  end
 end
