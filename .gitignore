@@ -13,3 +13,6 @@
 # Local data folders. Licensed data never enters git; the pre-commit hook still checks other paths.
 /data/
 /exports/
+
+# Python caches from the art tool
+__pycache__/

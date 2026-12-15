@@ -14,6 +14,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Team animations (C1-37): an art kit in `art/animations/` and the Avalanche's goal, win, power play
+  and penalty kill GIFs in `assets/animations/`. The scoreboard doesn't play them yet. See
+  `docs/ANIMATIONS.md` and ADR 0082. Build order: C1-37.
 - A guide to reaching the Pi from anywhere with Tailscale (C1-35), in `docs/PI_REMOTE.md`: install,
   MagicDNS, SSH, two-factor, what Tailscale can see, the free plan, the self-hosted options, and why
   not to forward port 22 or the preview port. `script/pi/provision --tailscale` installs the package

@@ -1,0 +1,38 @@
+# Team animations
+
+64×32 GIFs a team gets for special events, one board's whole block. The scoreboard doesn't play
+them yet (C1-39 and C1-40).
+
+## Files
+
+`assets/animations/<logo name>/<event>.gif`, with the logo name from `TeamLogos`. Events are `goal`,
+`win`, `power_play` and `penalty_kill`. Frames are 80 ms.
+
+## Drawing them
+
+The GIFs are committed, so only the machine that draws them needs Python and Pillow
+([ADR 0082](adr/0082-draw-animations-with-a-python-art-tool.md)):
+
+```bash
+python3 art/animations/render.py                  # rewrite assets/animations/
+python3 art/animations/render.py --preview DIR    # also enlarged LED-style copies, outside the repo
+```
+
+| File in `art/animations/` | Holds |
+|---|---|
+| `kit.py` | Lettering, effects, the frame brightness cap, file writing |
+| `events.py` | One entry per event: words, lengths and effects |
+| `teams/base.py` | What a team supplies: colours, long and quick intros, how they clear |
+| `teams/avalanche.py` | The Avalanche: mountain slide, snow gust, drifts |
+
+A new team is a file in `teams/` and an entry in `TEAMS` in `render.py`.
+
+## A team's ticket
+
+1. **The maintainer's brief comes first**, as a comment on the issue: what they envision, or
+   "your choice". Don't draw anything without one. Ask and stop.
+2. Draw the four events and show enlarged previews in the session. Say what you chose.
+3. The maintainer **approves or requests changes**, on the pull request or in the session. Revise
+   until approved. Don't mark it ready to merge without that.
+
+Art is original: no official mascots, team logos redrawn, video or GIFs from elsewhere.

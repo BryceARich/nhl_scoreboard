@@ -67,6 +67,7 @@ net shows that in its part instead (`SituationLine`, [ADR 0063](adr/0063-situati
 | `lib/nhl_scoreboard/` | `Matrix`, `Canvas`, `Font`, `MatrixSettings` (C1-01); `native.rb` and `native/` are the only C binding ([ADR 0002](adr/0002-ffi-to-librgbmatrix.md)) |
 | `lib/nhl_scoreboard/pixel_mapper.rb`, `matrix_flags.rb` | `PixelMapper` checks `--led-pixel-mapper` and sizes the canvas as librgbmatrix will; `MatrixFlags` is the `--led-*` options the scripts share ([ADR 0066](adr/0066-size-the-canvas-from-the-pixel-mapper.md)) (C1-28) |
 | `lib/nhl_scoreboard/` (fake) | `FakeMatrix`, `FakeCanvas`, `BdfFont`, `PngEncoder`, `PreviewServer`, and `ColorCheck` and `Blackout` (shared with the real canvas): pure Ruby, no C ([ADR 0003](adr/0003-pure-ruby-fake-canvas.md)) (C1-02) |
+| `art/animations/`, `assets/animations/` | The Python art tool and the team GIFs it writes; not played yet ([ANIMATIONS](ANIMATIONS.md), [ADR 0082](adr/0082-draw-animations-with-a-python-art-tool.md)) (C1-37) |
 | `.github/` | Issue and PR templates; `workflows/ci.yml` (licensed-data guard, specs and lint) |
 
 App paths are added here by the issues that create them.
