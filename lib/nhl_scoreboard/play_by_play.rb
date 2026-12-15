@@ -19,6 +19,9 @@ module NhlScoreboard
   # those a teammate blocked. Power plays aren't counted: opportunities can't be read off the plays
   # simply.
   #
+  # A shootout's winner isn't among the goals, so the finished game takes its score from the
+  # payload's teams, when it has them, as the live score does.
+  #
   # Who is on the ice comes from each play's `situationCode` ({GameState::Situation}), so it only
   # changes when a play happens. A play without one leaves it as it was.
   #
@@ -127,7 +130,7 @@ module NhlScoreboard
     def state_at(second, index, clock: nil)
       event = @events[index]
       nxt = @events[index + 1]
-      scores = last_score(second)
+      scores = (event.final && event.period_type == :shootout && final_score) || last_score(second)
       GameState.new(
         phase: event.final ? :final : event.period_type,
         period: event.period,
@@ -153,6 +156,12 @@ module NhlScoreboard
     def last_score(second)
       scored = @events.select { |event| event.score && event.elapsed <= second }
       scored.empty? ? [0, 0] : scored.last.score
+    end
+
+    # @return [Array(Integer, Integer), nil] the home and away scores the payload's teams carry.
+    def final_score
+      scores = %w[homeTeam awayTeam].map { |team| @payload.dig(team, "score") }
+      scores if scores.all?
     end
 
     def goals_by(second)

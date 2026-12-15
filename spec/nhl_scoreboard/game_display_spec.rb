@@ -59,6 +59,14 @@ RSpec.describe NhlScoreboard::GameDisplay do
     expect(shown.pixel(108, 2)).to eq(logos.fetch("goldenknights").pixel(0, 0))
   end
 
+  it "leaves a nil board blank" do
+    wide = NhlScoreboard::FakeMatrix.new(NhlScoreboard::MatrixSettings.new(rows: 32, cols: 64, chain_length: 2))
+    two = described_class.new(wide, NhlScoreboard::ScoreboardLayout.new(font), logos)
+    shown = two.show([nil, state(home: "VGK", away: "CHI")])
+    expect((0...64).flat_map { |x| (0...32).map { |y| shown.pixel(x, y) } }.uniq).to eq([[0, 0, 0]])
+    expect(shown.pixel(108, 2)).to eq(logos.fetch("goldenknights").pixel(0, 0))
+  end
+
   it "draws a placeholder for a team code that has no logo" do
     shown = display.show(state(home: "XYZ", away: "CHI"))
     expect(shown.pixel(44, 2)).to eq([90, 90, 90])

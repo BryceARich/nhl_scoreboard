@@ -27,7 +27,8 @@ module NhlScoreboard
   # ({SituationLine}, ADR 0063); its stats resume at the next one when it ends.
   #
   # {#play} puts an animation over one board's block, its scoreboard and the band rows under it,
-  # until it has played once; the other boards and bands carry on ({AnimationOverlay}).
+  # until it has played once; the other boards and bands carry on ({AnimationOverlay}). A goal new to
+  # a row's band waits while any board in the row is animating, so its text isn't hidden (ADR 0085).
   #
   # Without a grid, the games sit side by side in one row, as they did before the grid existed.
   #
@@ -141,6 +142,14 @@ module NhlScoreboard
       animations.play(animation, board: board)
     end
 
+    # @param board [Integer] the board's index, 0 for the first.
+    # @return [Boolean] true while the board has an animation that hasn't finished.
+    # @example
+    #   display.playing?(0) # => false
+    def playing?(board)
+      animations.playing?(board)
+    end
+
     # When to call {#show} again for an animation's sake.
     #
     # @return [Float, nil] seconds until the next animation frame, or nil with none playing.
@@ -154,7 +163,8 @@ module NhlScoreboard
     # last call on their row's band, and draws each row's queued goals at their place, then swaps the
     # canvas onto the matrix.
     #
-    # @param states [Array<GameState>, GameState] the games, first board first; one state is one board.
+    # @param states [Array<GameState, nil>, GameState] the games, first board first; one state is one board.
+    #   A nil leaves its board blank.
     # @param step [Integer] the scroll clock, in columns. The caller advances it, and it must never go back.
     # @return [Canvas, FakeCanvas] the canvas now showing.
     # @raise [ArgumentError] if there are more games than the grid has boards, or the grid is bigger than the canvas.
@@ -169,6 +179,8 @@ module NhlScoreboard
       check_fit!(layout_grid, states, canvas)
       canvas.fill(0, 0, 0)
       states.each_with_index do |state, index|
+        next unless state
+
         x, y = layout_grid.origin(index)
         layout.draw(canvas, state, home_logo: logo_for(state.home_team), away_logo: logo_for(state.away_team), x: x, y: y)
       end
@@ -192,8 +204,10 @@ module NhlScoreboard
       idle_rows = []
       layout_grid.rows.times do |row|
         band = layout_grid.ticker_band(row)
-        layout_grid.boards_in_row(row).each do |index|
-          queue_new_goals(canvas, row, band, states[index], step) if states[index]
+        unless layout_grid.boards_in_row(row).any? { |index| animations.playing?(index) }
+          layout_grid.boards_in_row(row).each do |index|
+            queue_new_goals(canvas, row, band, states[index], step) if states[index]
+          end
         end
         queue = @queues[row]
         queue.reject! { |entry| step - entry[:start] >= entry[:span] }

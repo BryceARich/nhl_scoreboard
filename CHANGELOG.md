@@ -7,6 +7,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Team animations play on game events (C1-40), in live games and replays: a goal, a win, a power play
+  and a killed penalty, once each, on that game's board, following `--delay`. A game's events play in
+  turn, an animating game keeps its board, and a new goal waits for the animation before entering the
+  ticker. A replayed shootout game now ends with the winner's score. Decision in ADR 0085. Build
+  order: C1-40.
 - The Boston Bruins have their own animations, in gold and black: an original brown bear lumbers in among moonlit
   pines, rears up, roars and claws three gashes open onto the card (goal, win), and a bear's head lunges up, roars,
   and the view goes into its mouth (power play, penalty kill). Art in `art/animations/teams/bruins.py`.

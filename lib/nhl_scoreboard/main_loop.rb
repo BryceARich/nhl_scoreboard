@@ -28,6 +28,8 @@ module NhlScoreboard
   #   still follow their own times, not the wake-ups (ADR 0025).
   # - **Animations (C1-39):** while the display plays one, the loop also wakes for its next frame, so
   #   frames shorter than {SCROLL_SECONDS} aren't skipped. The ticker still moves by the clock.
+  # - **Team animations (C1-40, ADR 0085):** with +animations+, {TeamAnimations} finds the events in
+  #   the delayed read, plays them, and keeps an animating game on its board.
   # - **Delay (C1-12, ADR 0030):** with +delay+, the boards show each read {DelayedGames} holds back, so
   #   a viewer whose TV feed is behind the game can line the scoreboard up with it. Polling still
   #   follows the newest read.
@@ -80,13 +82,16 @@ module NhlScoreboard
     #   default 0 shows each read at once.
     # @param spawner [#call] starts each read's thread (see {BackgroundReader#initialize}); a test can
     #   pass one that waits for the read.
+    # @param animations [TeamAnimations, #boards, nil] plays team animations for game events; nil
+    #   plays none.
     # @raise [ArgumentError] if +delay+ is negative.
     # @example
     #   NhlScoreboard::MainLoop.new(source: -> { [] }, display: display, picker: picker,
     #     poll_interval: ->(_game) { 60 }, delay: 30)
     def initialize(source:, display:, picker:, poll_interval:,
       clock: -> { Process.clock_gettime(Process::CLOCK_MONOTONIC) }, logger: $stderr, delay: 0,
-      spawner: BackgroundReader::THREAD)
+      spawner: BackgroundReader::THREAD, animations: nil)
+      @animations = animations
       @source = source
       @display = display
       @picker = picker
@@ -127,7 +132,9 @@ module NhlScoreboard
       take_read(now)
       shown = @reads.at(now) || []
       remember_finals(shown, now)
-      display.show(picker.boards(on_boards(shown, now), now: now), step: scroll_step(now))
+      boards = picker.boards(on_boards(shown, now), now: now)
+      boards = @animations.boards(shown, boards) if @animations
+      display.show(boards, step: scroll_step(now))
       sleep_seconds
     end
 

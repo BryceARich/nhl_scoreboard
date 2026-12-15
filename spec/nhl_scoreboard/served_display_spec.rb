@@ -88,4 +88,12 @@ RSpec.describe NhlScoreboard::ServedDisplay do
     display.define_singleton_method(:frame_due_in) { 0.04 }
     expect(described_class.new(display: display, server: server).frame_due_in).to eq(0.04)
   end
+
+  it "passes animations on to the display" do
+    display.define_singleton_method(:play) { |animation, board:| calls << [animation, board] }
+    display.define_singleton_method(:playing?) { |board| board == 1 }
+    served.play("gif", board: 1)
+    expect(display.calls).to eq([["gif", 1]])
+    expect([served.playing?(0), served.playing?(1)]).to eq([false, true])
+  end
 end

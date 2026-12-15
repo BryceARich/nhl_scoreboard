@@ -123,7 +123,8 @@ if options[:live]
     display: served,
     picker: NhlScoreboard::GamePicker.new(favorite: options[:favorite], dwell: options[:dwell], board_count: grid.boards),
     poll_interval: ->(game) { SportsIngest::NHL::PollInterval.for_phase(game.phase) },
-    delay: options[:delay]
+    delay: options[:delay],
+    animations: NhlScoreboard::TeamAnimations.new(display: served, board_count: grid.boards)
   )
   # The page reads the newest frame from the server; the loop publishes one every tick (0.1 s).
   listener = server.listen
