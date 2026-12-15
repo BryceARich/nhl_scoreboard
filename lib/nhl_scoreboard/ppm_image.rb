@@ -14,8 +14,8 @@ module NhlScoreboard
   class PpmImage
     # Matches a P6 header: the magic, width, height and maxval, with `#` comments allowed between
     # fields. One whitespace byte follows maxval, and the pixel data starts after it.
-    # The colour that means "transparent". P6 has no alpha channel, so a logo keys out its
-    # transparent pixels to this colour, and {#draw} skips them. No logo uses it for art.
+    # The color that means "transparent". P6 has no alpha channel, so a logo keys out its
+    # transparent pixels to this color, and {#draw} skips them. No logo uses it for art.
     TRANSPARENT = [255, 0, 255].freeze
 
     HEADER = /\AP6\s+(?:#[^\n]*\n\s*)*(\d+)\s+(?:#[^\n]*\n\s*)*(\d+)\s+(?:#[^\n]*\n\s*)*(\d+)\s/

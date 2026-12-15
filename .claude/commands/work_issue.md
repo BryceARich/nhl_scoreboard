@@ -35,7 +35,7 @@ you need, and read only the files the issue touches.
 
 ## 4. Screenshot (UI tickets only)
 
-A UI ticket changes what a viewer sees on the boards: layout, text, goal ticker, logos, colours or
+A UI ticket changes what a viewer sees on the boards: layout, text, goal ticker, logos, colors or
 which game a board shows. Docs, scripts, CI, provisioning and changes that draw the same pixels are
 not UI tickets; skip this step for them.
 

@@ -3,18 +3,18 @@
 require_relative "../../lib/nhl_scoreboard"
 
 RSpec.describe NhlScoreboard::TeamColors do
-  it "has a colour for every team that has a logo" do
+  it "has a color for every team that has a logo" do
     expect(NhlScoreboard::TeamLogos::FILES.keys - described_class::RGB.keys).to be_empty
   end
 
-  it "gives each colour as three channels in 0..255" do
+  it "gives each color as three channels in 0..255" do
     described_class::RGB.each_value do |rgb|
       expect(rgb.size).to eq(3)
       expect(rgb).to all(be_between(0, 255))
     end
   end
 
-  it "returns the colour for a team's code" do
+  it "returns the color for a team's code" do
     expect(described_class.rgb_for("COL")).to eq(described_class::RGB.fetch("COL"))
   end
 

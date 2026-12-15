@@ -8,12 +8,12 @@ from PIL import Image, ImageDraw
 W, H = 64, 32
 FRAME_MS = 80
 BLACK = (0, 0, 0)
-# Highest average channel level a frame may have, so full-panel colour doesn't spike power draw.
+# Highest average channel level a frame may have, so full-panel color doesn't spike power draw.
 POWER_LIMIT = 110
 
 
-def canvas(colour=BLACK):
-    return Image.new("RGB", (W, H), colour)
+def canvas(color=BLACK):
+    return Image.new("RGB", (W, H), color)
 
 
 # --- Lettering -----------------------------------------------------------------------------------
@@ -146,20 +146,20 @@ def draw_small_word(img, mask, fill, shadow):
 # --- Effects -------------------------------------------------------------------------------------
 
 
-def fireworks(img, tick, bursts, colours):
+def fireworks(img, tick, bursts, colors):
     """Rings of sparks. `bursts` is a list of (x, y, start tick)."""
     d = ImageDraw.Draw(img)
     for n, (cx, cy, start) in enumerate(bursts):
         age = (tick - start) % 16
         if tick < start or age > 8:
             continue
-        colour = colours[n % len(colours)]
+        color = colors[n % len(colors)]
         for dx, dy in [(1, 0), (-1, 0), (0, 1), (0, -1), (0.7, 0.7), (-0.7, 0.7), (0.7, -0.7), (-0.7, -0.7)]:
             for trail in (0, 1) if age < 6 else (0,):
                 r = 1 + age - trail * 1.5
                 x, y = round(cx + dx * r), round(cy + dy * r + age * age * 0.04)
                 if 0 <= x < W and 0 <= y < H:
-                    d.point((x, y), fill=colour)
+                    d.point((x, y), fill=color)
 
 
 # --- Output --------------------------------------------------------------------------------------
@@ -179,8 +179,8 @@ def led(frame, scale=10):
     px = frame.load()
     for y in range(H):
         for x in range(W):
-            colour = px[x, y] if px[x, y] != BLACK else (22, 22, 22)
-            d.ellipse([x * scale + 1, y * scale + 1, x * scale + scale - 2, y * scale + scale - 2], fill=colour)
+            color = px[x, y] if px[x, y] != BLACK else (22, 22, 22)
+            d.ellipse([x * scale + 1, y * scale + 1, x * scale + scale - 2, y * scale + scale - 2], fill=color)
     return big
 
 

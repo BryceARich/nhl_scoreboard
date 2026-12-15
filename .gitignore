@@ -16,3 +16,6 @@
 
 # Python caches from the art tool
 __pycache__/
+
+# The art tool's own Python environment
+/art/animations/.venv/

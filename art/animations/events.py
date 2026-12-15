@@ -11,7 +11,7 @@ class Event:
     quick: bool  # use the team's short intro, for events during play
     uncover: int  # frames spent revealing the card
     hold: int  # frames the card stays up
-    flash: int = 0  # flash the colours for this many hold frames
+    flash: int = 0  # flash the colors for this many hold frames
     fireworks: bool = False
     rise: bool = False  # letters pop up from below and bounce, with sparkles
 
@@ -31,25 +31,25 @@ BOUNCE = [22, 15, 9, 4, 0, -4, -5, -3, 0, 1, 0]
 
 def _card(team, event, tick, hold_tick):
     """One frame of the card. hold_tick is negative while the cover is still coming off."""
-    colours = team.colours
+    colors = team.colors
     img = kit.canvas()
     team.background(img, tick)
     flash = 0 <= hold_tick < event.flash and (hold_tick // 3) % 2 == 1
     dy = BOUNCE[min(tick, len(BOUNCE) - 1)] if event.rise else 0
     mask = kit.word_mask(event.lines, dy)
     if len(event.lines) > 1:
-        kit.draw_small_word(img, mask, fill=colours.outline if flash else colours.highlight, shadow=colours.primary)
+        kit.draw_small_word(img, mask, fill=colors.outline if flash else colors.highlight, shadow=colors.primary)
     else:
         kit.draw_word(
             img,
             mask,
-            fill=colours.secondary if flash else colours.primary,
-            outline=colours.highlight if flash else colours.outline,
-            glint=colours.highlight,
+            fill=colors.secondary if flash else colors.primary,
+            outline=colors.highlight if flash else colors.outline,
+            glint=colors.highlight,
             tick=tick,
         )
     if event.fireworks and hold_tick >= 0:
-        kit.fireworks(img, hold_tick, BURSTS, [colours.highlight, colours.outline, colours.primary])
+        kit.fireworks(img, hold_tick, BURSTS, [colors.highlight, colors.outline, colors.primary])
     if event.rise and tick >= 6:
         team.sparkle(img, tick, 0, kit.W, 0, 7)
     if len(event.lines) == 1:  # two lines fill the panel, leaving no room in front

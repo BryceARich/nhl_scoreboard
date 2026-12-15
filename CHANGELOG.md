@@ -5,6 +5,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- The Avalanche animations are redrawn with their true colors: the old Pillow rounded and speckled
+  them. The snow shapes in the intro differ slightly. Build order: C1-38.
+- The art tool's only third-party package, Pillow, is pinned at 13.0.0 with file hashes in
+  `art/animations/requirements.txt`, and runs from its own environment. Build order: C1-38.
+- Code, comments and docs use the American spelling, color, everywhere, including names in the art
+  tool such as `Colors`. Build order: C1-38.
+
 ### Fixed
 
 - The boards keep drawing while the NHL is read (C1-26): reads run on their own thread, one at a
@@ -14,6 +23,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Default animations (C1-38): every team without its own art has goal, win, power play and penalty
+  kill GIFs, a wipe in its color from `TeamColors`, in `assets/animations/`. A team's own file in
+  `art/animations/teams/` now replaces the default with no change elsewhere, and
+  `art/animations/render.py --sheet` draws every team's cards on one page. Decision in ADR 0083.
+  Build order: C1-38.
 - Team animations (C1-37): an art kit in `art/animations/` and the Avalanche's goal, win, power play
   and penalty kill GIFs in `assets/animations/`. The scoreboard doesn't play them yet. See
   `docs/ANIMATIONS.md` and ADR 0082. Issues labelled `needs-brief` are no longer listed as ready, and
@@ -88,7 +102,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `--boards`/`--columns` and its fit check are `BoardGrid.from_options`, `#fit!` and `#fits?`, used by
   `bin/scoreboard`, `bin/fake_panels` and `bin/replay_night`; the layout, ticker and display wired from
   a font are `GameDisplay.for_font`; `GoalTicker#draw` and `#draw_once` share one paint step; and the
-  colour-channel check is `ColorCheck`, shared by `Canvas` and `FakeCanvas`; the pixel-by-pixel
+  color-channel check is `ColorCheck`, shared by `Canvas` and `FakeCanvas`; the pixel-by-pixel
   blackout of a board or a band is `Blackout.rect`; the centring of the `FINAL` and `SO` text
   is `ScoreboardLayout#centred_column`; and `bin/replay_night`'s two timers share one `stopwatch`. The tri-code tables
   (`TeamLogos`, `TeamNames`, `TeamColors`) and the `sports_ingest` wiring in the two bins stay as they
@@ -160,7 +174,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Goal ticker text (C1-10): each goal scrolls as "Goal (TRI) scorer clock Pn". A goal by the
   favorite team (`--favorite`, `NHL_FAVORITE_TEAM`) scrolls as "{Team name} GOAL!!!", for example
   "AVALANCHE GOAL!!! scorer clock Pn" (`TeamNames`). `GoalTicker` takes `favorite:`.
-- Goal queue (C1-10): each goal scrolls once across its row's band, in its team's colour, then is
+- Goal queue (C1-10): each goal scrolls once across its row's band, in its team's color, then is
   dropped. Each follows the one before it: it enters once that goal's text has passed the right edge
   and a space's width has gone by (`GoalTicker#advance`, `#gap_width`). A game's goals already there when it
   first shows are history and don't scroll; `GameDisplay` takes `scroll_history:` to replay them (the
@@ -183,7 +197,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   takes `y:`, and `GoalTicker#draw` takes a band's rectangle. `bin/scoreboard --boards N --columns N`
   lays out a grid other than the panels' full one. Build order: C1-06.
 - Goal ticker (C1-05): `GoalTicker` scrolls the latest goal across a band under the boards (rows
-  24 to 31, the full canvas width) in the scoring team's colour (`TeamColors`, one primary colour
+  24 to 31, the full canvas width) in the scoring team's color (`TeamColors`, one primary color
   per team), so the text can slide from one board to the next (ADR 0006). Each board is 64 × 24
   for its scoreboard; `ScoreboardLayout#draw` takes `x:` for the board's column. `GameDisplay#show`
   takes a list of states, one board each, and `step:` and `ticker:`. `bin/fake_panels --demo ticker`

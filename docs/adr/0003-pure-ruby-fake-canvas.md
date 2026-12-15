@@ -20,7 +20,7 @@ library, and how it writes PNG.
   glyph's bitmap, and skips the rest.
 - **PNG:** `PngEncoder` writes the header, one `IDAT` chunk from `Zlib::Deflate` (standard
   library) and the CRCs from `Zlib.crc32`. Every row uses filter type 0.
-- **Terminal:** one two-space cell per LED, with 24-bit colour and no half-block characters, so no
+- **Terminal:** one two-space cell per LED, with 24-bit color and no half-block characters, so no
   LED is split across two rows.
 - **Browser window:** `PreviewServer` serves a page that reloads the latest PNG four times a second.
   It uses the standard library's `TCPServer` and binds to 127.0.0.1 only.

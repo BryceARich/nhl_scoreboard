@@ -6,26 +6,52 @@ them yet (C1-39 and C1-40).
 ## Files
 
 `assets/animations/<logo name>/<event>.gif`, with the logo name from `TeamLogos`. Events are `goal`,
-`win`, `power_play` and `penalty_kill`. Frames are 80 ms.
+`win`, `power_play` and `penalty_kill`. Frames are 80 ms, and identical neighbours are stored as one
+longer frame. Later frames hold only what changed, so read them in order.
+
+Every current team has all four. A team without its own file gets the default: a slanted wipe in its
+color, long for `goal` and `win`, quick for the others, then the same cards.
 
 ## Drawing them
 
-The GIFs are committed, so only the machine that draws them needs Python and Pillow
-([ADR 0082](adr/0082-draw-animations-with-a-python-art-tool.md)):
+The GIFs are committed, so only the machine that draws them needs Python 3.11 or newer and Pillow
+([ADR 0082](adr/0082-draw-animations-with-a-python-art-tool.md)). Set up the tool's own environment
+once, with the version and file hashes pinned in `art/animations/requirements.txt`:
 
 ```bash
-python3 art/animations/render.py                  # rewrite assets/animations/
-python3 art/animations/render.py --preview DIR    # also enlarged LED-style copies, outside the repo
+python3 -m venv art/animations/.venv
 ```
+
+```bash
+art/animations/.venv/bin/pip install --require-hashes --only-binary :all: -r art/animations/requirements.txt
+```
+
+Then draw with that Python:
+
+```bash
+art/animations/.venv/bin/python art/animations/render.py                  # rewrite assets/animations/
+art/animations/.venv/bin/python art/animations/render.py --preview DIR    # also enlarged LED-style copies, outside the repo
+art/animations/.venv/bin/python art/animations/render.py --sheet FILE     # also a PNG of every team's cards, outside the repo
+```
+
+To move to a newer Pillow, change the version and hashes together, draw again, and compare the GIFs.
 
 | File in `art/animations/` | Holds |
 |---|---|
 | `kit.py` | Lettering, effects, the frame brightness cap, file writing |
 | `events.py` | One entry per event: words, lengths and effects |
-| `teams/base.py` | What a team supplies: colours, long and quick intros, how they clear |
+| `teams/base.py` | What a team supplies: colors, long and quick intros, how they clear |
+| `teams/default.py` | The art for teams without their own file, and how its colors are picked |
+| `tables.py` | Reads the teams and colors from `TeamLogos` and `TeamColors` |
 | `teams/avalanche.py` | The Avalanche: mountain slide, snow gust, drifts |
 
-A new team is a file in `teams/` and an entry in `TEAMS` in `render.py`.
+A team gets its own art with a file in `teams/` holding a `Team` subclass whose `name` is its logo
+name; `render.py` finds it and uses it instead of the default. No other file changes. After changing
+`TeamColors` or `TeamLogos`, draw again and commit the GIFs
+([ADR 0083](adr/0083-default-animations-from-the-ruby-team-tables.md)).
+
+The default lifts colors too dim to read, and gives letters a darker outline when the color is
+light and a pale one otherwise.
 
 ## A team's ticket
 

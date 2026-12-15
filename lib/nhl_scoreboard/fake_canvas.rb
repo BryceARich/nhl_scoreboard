@@ -6,7 +6,7 @@ require_relative "color_check"
 
 module NhlScoreboard
   # A canvas kept in memory, with the same methods as {Canvas}, for the Mac. Layout code draws on
-  # it the same way it draws on the Pi. Show it with {#to_terminal} (one true-colour cell per LED),
+  # it the same way it draws on the Pi. Show it with {#to_terminal} (one true-color cell per LED),
   # {#to_png} (a PNG, with a grid), or a {PreviewServer} page in a browser. It knows nothing about
   # the hardware.
   #
@@ -136,10 +136,10 @@ module NhlScoreboard
     end
 
     # Draws the canvas as terminal text, one whole square-looking cell per LED: two spaces on the
-    # LED's background colour. There are no half-block characters, so no LED is split across two
-    # rows. A 64×32 canvas is 32 lines of 128 characters. Needs a terminal with 24-bit colour.
+    # LED's background color. There are no half-block characters, so no LED is split across two
+    # rows. A 64×32 canvas is 32 lines of 128 characters. Needs a terminal with 24-bit color.
     #
-    # @return [String] lines joined by newlines, with ANSI colour codes and a final reset.
+    # @return [String] lines joined by newlines, with ANSI color codes and a final reset.
     # @example
     #   puts NhlScoreboard::FakeCanvas.new(width: 2, height: 2).to_terminal
     def to_terminal
@@ -188,9 +188,9 @@ module NhlScoreboard
 
     private
 
-    # The three bytes of one packed colour, as a binary string, for {#to_png}.
+    # The three bytes of one packed color, as a binary string, for {#to_png}.
     #
-    # @param value [Integer] the colour, 0xRRGGBB.
+    # @param value [Integer] the color, 0xRRGGBB.
     # @return [String] three bytes, red, green, blue.
     def channel_bytes(value)
       [(value >> 16) & 0xff, (value >> 8) & 0xff, value & 0xff].pack("C3")
