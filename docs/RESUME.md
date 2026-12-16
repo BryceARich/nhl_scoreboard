@@ -2,7 +2,7 @@
 
 Start here after time away. Update this file when status or setup changes.
 
-_Last updated: 2026-12-15 (C1-62)._
+_Last updated: 2026-12-15 (C1-65)._
 
 ## Current status
 
@@ -25,6 +25,9 @@ and six tentacles for power play and penalty kill. The maintainer approved the p
 
 **C1-46** (#92) gives the Flames their own animations: a prairie night for goal and win, flames from the left for
 power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)). Checking them on the panels is for the maintainer.
+
+**C1-65** (#111) gives the Lightning their own animations: a storm over the bay for goal and win, a bolt from
+the top for power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)). Checking them on the panels is for the maintainer.
 
 Milestone C1 Scoreboard: **C1-00** (scaffold) and **C1-08** (CI, `.github/workflows/ci.yml`) are
 done. **C1-01** (#2) adds the FFI binding and `bin/hello_panels`; its specs pass offline, and the
