@@ -7,6 +7,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The Anaheim Ducks have their own animations: an original masked duck on skates winds up, slap-shots a puck at the
+  screen and cracks the glass, whose pieces fall away onto the card (goal, win), and five ducks cross a sunset in a V
+  with the card showing in their wake (power play, penalty kill), in orange letters with a gold outline over a dashed
+  orange line. A team can set the letter colors of two-line cards with `Team#two_line_colors`; no other team's
+  frames change. Art in `art/animations/teams/ducks.py`. Build order: C1-41.
 - The Pittsburgh Penguins have their own animations: an original penguin belly-slides across a dark rink, slides back
   larger and closer, then comes head-on until its ice spray swallows the panel (goal, win), and a small penguin zips
   across on a gold wake before the ice sweeps over (power play, penalty kill), on a black card with gold words and a
