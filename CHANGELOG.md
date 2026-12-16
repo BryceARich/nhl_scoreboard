@@ -7,6 +7,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The Tampa Bay Lightning have their own animations: a storm over the bay ending in a strike on the
+  water (goal, win), and a forking bolt from the top (power play, penalty kill), on a blue card with
+  rain and waves. Art in `art/animations/teams/lightning.py`. Build order: C1-65.
 - The Calgary Flames have their own animations: a prairie night whose tower flame runs down and burns
   the panel (goal, win), and flames igniting from the left (power play, penalty kill), on a red and
   gold card. Art in `art/animations/teams/flames.py`. Build order: C1-46.
