@@ -115,6 +115,7 @@ To move to a newer Pillow, change the version and hashes together, draw again, a
 | `teams/sharks.py` | The Sharks: a shark swims and bites, a 45-degree fin slice |
 | `teams/islanders.py` | The Islanders: a fisherman's catch bounces at us, a sea-level lighthouse beam |
 | `teams/ducks.py` | The Ducks (`mightyducks`): a masked duck's slap shot cracks the glass, a flying V of ducks |
+| `teams/sabres.py` | The Sabres: a buffalo charges from a snowy plain and breaks the panel, a sabre duel cuts it in quarters |
 | `teams/penguins.py` | The Penguins: a belly-sliding penguin and an ice wipe, a small penguin zipping across |
 | `teams/kraken.py` | The Kraken: a ship dragged under by tentacles, an eye and six tentacles |
 | `teams/mammoth.py` | The Mammoth: one charges the panel and it freezes over, a herd of three stampedes |

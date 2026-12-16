@@ -7,6 +7,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The Buffalo Sabres have their own animations: an original buffalo stands side on in a snowy night, paws and snorts,
+  turns its head to us, charges and crashes through the panel (goal, win), and two curved sabres cross with a clash and
+  cut the panel into quarters that slide away (power play, penalty kill), on a card with blue letters, gold edges, faint
+  blue snow and a snow line. Art in `art/animations/teams/sabres.py`. Build order: C1-43.
 - The Anaheim Ducks have their own animations: an original masked duck on skates winds up, slap-shots a puck at the
   screen and cracks the glass, whose pieces fall away onto the card (goal, win), and five ducks cross a sunset in a V
   with the card showing in their wake (power play, penalty kill), in orange letters with a gold outline over a dashed
