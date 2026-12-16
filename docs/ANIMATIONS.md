@@ -26,6 +26,56 @@ the scoreboard for 3 s, and repeats:
 script/claude/run bin/fake_panels ~/rpi-rgb-led-matrix/fonts/5x7.bdf --cols 64 --chain 2 --frame scoreboard --serve 8080 --animation COL:goal
 ```
 
+## Checking them on the panels
+
+`bin/play_animation` plays animations with no game, through `GameDisplay#play`, the path a live
+game uses. It shows each one's team and event in the terminal, and the team's scoreboard between
+them.
+
+```bash
+bin/play_animation COL                # all four events for a team, one after another
+bin/play_animation COL goal           # one team and one event
+bin/play_animation COL goal --loop    # again and again until Ctrl-C
+bin/play_animation --all              # every team in turn; --all goal does one event for each
+bin/play_animation COL --pause 5      # seconds of scoreboard between them (default 2)
+```
+
+Team codes are any case, the events are `goal`, `win`, `power_play` and `penalty_kill`. A wrong team
+or event, or one with no file, says so and lists what's valid. Ctrl-C stops it and leaves the panels
+blank.
+
+**On the Pi, stop the scoreboard first**: only one program can drive the panels. Run it as root,
+with the `--led-*` flags if your panels aren't the default ([HARDWARE](HARDWARE.md#matrix-options)),
+then start the service again:
+
+```bash
+sudo systemctl stop nhl-scoreboard
+sudo "$(mise which ruby)" bin/play_animation COL
+sudo systemctl start nhl-scoreboard
+```
+
+To watch the same frames from another device while the panels play, add `--preview PORT`. It has no
+authentication, so never forward the port. If `tailscale serve` already forwards an HTTPS address to
+a local port (check with `tailscale serve status`), use that port and leave the bind at its default,
+`127.0.0.1`; only Serve can then reach it ([PI_REMOTE](PI_REMOTE.md)):
+
+```bash
+sudo "$(mise which ruby)" bin/play_animation COL --loop --preview 8080
+```
+
+Without Serve, bind to the Pi's Tailscale address instead: `--preview-bind "$(tailscale ip -4)"`, then
+open `http://<that address>:8080`. The scoreboard service uses the same port for its own preview, so
+stop it first. `--preview-fps` caps the frames a second (default 4).
+
+On the Mac, `--serve PORT` uses the fake panels and shows them at http://127.0.0.1:PORT:
+
+```bash
+script/claude/run bin/play_animation COL --serve 8080 --font ~/rpi-rgb-led-matrix/fonts/5x7.bdf --led-cols=64 --led-chain=1
+```
+
+`--font FILE` picks the BDF font. The default is `rpi-rgb-led-matrix/fonts/5x7.bdf` in your home
+folder, found through `SUDO_USER` under `sudo` (where `~` is root's); if yours is elsewhere, pass `--font`.
+
 ## Drawing them
 
 The GIFs are committed, so only the machine that draws them needs Python 3.11 or newer and Pillow

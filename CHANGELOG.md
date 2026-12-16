@@ -5,6 +5,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- `bin/play_animation` plays a team's animations on demand, with no game, for checking the art on the
+  panels: `COL`, `COL goal`, `--loop`, `--all`, `--pause SECONDS`, `--serve PORT` for the fake
+  panels, and `--preview PORT` to also serve what the real panels show. It plays through `GameDisplay#play`, labels each one in the terminal, and stops cleanly on
+  Ctrl-C. `AnimationOverlay#clear` drops what is playing. See `docs/ANIMATIONS.md`. Build order: C1-72.
+
 ### Changed
 
 - The Avalanche animations are redrawn with their true colors: the old Pillow rounded and speckled

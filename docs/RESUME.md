@@ -2,7 +2,7 @@
 
 Start here after time away. Update this file when status or setup changes.
 
-_Last updated: 2026-12-14 (C1-39)._
+_Last updated: 2026-12-15 (C1-72)._
 
 ## Current status
 
@@ -15,6 +15,10 @@ Drawing art now uses its own Python environment with a pinned Pillow ([ANIMATION
 `bin/fake_panels --animation COL:goal` previews it ([ANIMATIONS](ANIMATIONS.md#playing-them)). Nothing
 in the scoreboard triggers one yet (C1-40). Its specs pass offline; checking it on the panels is for
 the maintainer.
+**C1-72** (#121) adds `bin/play_animation`, which plays any team's animations on demand, on the panels or
+the fake ones ([ANIMATIONS](ANIMATIONS.md#checking-them-on-the-panels)). On the Pi, stop the scoreboard
+service first: `sudo systemctl stop nhl-scoreboard`, then start it again after. Its specs pass offline;
+watching the full set on the panels is for the maintainer.
 
 Milestone C1 Scoreboard: **C1-00** (scaffold) and **C1-08** (CI, `.github/workflows/ci.yml`) are
 done. **C1-01** (#2) adds the FFI binding and `bin/hello_panels`; its specs pass offline, and the
