@@ -7,6 +7,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The Calgary Flames have their own animations: a prairie night whose tower flame runs down and burns
+  the panel (goal, win), and flames igniting from the left (power play, penalty kill), on a red and
+  gold card. Art in `art/animations/teams/flames.py`. Build order: C1-46.
 - `bin/play_animation` plays a team's animations on demand, with no game, for checking the art on the
   panels: `COL`, `COL goal`, `--loop`, `--all`, `--pause SECONDS`, `--serve PORT` for the fake
   panels, and `--preview PORT` to also serve what the real panels show. It plays through `GameDisplay#play`, labels each one in the terminal, and stops cleanly on
