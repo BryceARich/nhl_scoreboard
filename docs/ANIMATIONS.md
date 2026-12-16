@@ -110,6 +110,7 @@ To move to a newer Pillow, change the version and hashes together, draw again, a
 | `teams/avalanche.py` | The Avalanche: mountain slide, snow gust, drifts |
 | `teams/flames.py` | The Flames: prairie night burning white-hot, flames from the left |
 | `teams/lightning.py` | The Lightning: storm over the bay and a strike, a bolt from the top |
+| `teams/kraken.py` | The Kraken: a ship dragged under by tentacles, an eye and six tentacles |
 
 A team gets its own art with a file in `teams/` holding a `Team` subclass whose `name` is its logo
 name; `render.py` finds it and uses it instead of the default. No other file changes. After changing

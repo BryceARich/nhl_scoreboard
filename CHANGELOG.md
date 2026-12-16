@@ -10,6 +10,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The Tampa Bay Lightning have their own animations: a storm over the bay ending in a strike on the
   water (goal, win), and a forking bolt from the top (power play, penalty kill), on a blue card with
   rain and waves. Art in `art/animations/teams/lightning.py`. Build order: C1-65.
+- The Seattle Kraken have their own animations: a ship dragged under by tentacles with a foam wall
+  that drains off the card (goal, win), and a red eye then six crossing tentacles that pull the dark
+  cover down off the panel (power play, penalty kill), on an icy card with a red outline. Art in
+  `art/animations/teams/kraken.py`. Build order: C1-62.
 - The Calgary Flames have their own animations: a prairie night whose tower flame runs down and burns
   the panel (goal, win), and flames igniting from the left (power play, penalty kill), on a red and
   gold card. Art in `art/animations/teams/flames.py`. Build order: C1-46.

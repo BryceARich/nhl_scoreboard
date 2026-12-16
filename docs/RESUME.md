@@ -20,6 +20,9 @@ the fake ones ([ANIMATIONS](ANIMATIONS.md#checking-them-on-the-panels)). On the 
 service first: `sudo systemctl stop nhl-scoreboard`, then start it again after. Its specs pass offline;
 watching the full set on the panels is for the maintainer.
 
+**C1-62** (#108) gives the Kraken their own animations: a ship dragged under by tentacles for goal and win, an eye
+and six tentacles for power play and penalty kill. The maintainer approved the previews; checking them on the panels is for the maintainer.
+
 **C1-46** (#92) gives the Flames their own animations: a prairie night for goal and win, flames from the left for
 power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)). Checking them on the panels is for the maintainer.
 
