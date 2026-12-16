@@ -7,6 +7,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The Winnipeg Jets have their own animations: a fighter-jet flyby over a snowy prairie night that ends in a
+  flash ring and white-out (goal, win), and a three-jet V formation with widening contrails (power play,
+  penalty kill), on a blue card with drifting snow and a runway edge-light strip. Art in
+  `art/animations/teams/jets.py`. Build order: C1-70.
 - The Tampa Bay Lightning have their own animations: a storm over the bay ending in a strike on the
   water (goal, win), and a forking bolt from the top (power play, penalty kill), on a blue card with
   rain and waves. Art in `art/animations/teams/lightning.py`. Build order: C1-65.
