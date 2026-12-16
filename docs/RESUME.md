@@ -2,7 +2,7 @@
 
 Start here after time away. Update this file when status or setup changes.
 
-_Last updated: 2026-12-15 (C1-70)._
+_Last updated: 2026-12-15 (C1-63)._
 
 ## Current status
 
@@ -31,6 +31,9 @@ the top for power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them
 
 **C1-70** (#116) gives the Jets their own animations: a fighter-jet flyby for goal and win, a three-jet formation for
 power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)). The maintainer approved the previews; checking them on the panels is for the maintainer.
+
+**C1-63** (#109) gives the Sharks their own animations: a shark swims, turns and bites through the panel for goal
+and win, a 45-degree fin slice for power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)). Checking them on the panels is for the maintainer.
 
 Milestone C1 Scoreboard: **C1-00** (scaffold) and **C1-08** (CI, `.github/workflows/ci.yml`) are
 done. **C1-01** (#2) adds the FFI binding and `bin/hello_panels`; its specs pass offline, and the

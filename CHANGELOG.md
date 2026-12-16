@@ -7,6 +7,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The San Jose Sharks have their own animations: a shark that swims across, turns back closer and then bites
+  through the panel with teeth from the top and bottom (goal, win), and a 45-degree fin slice that ends in white
+  water draining off the card (power play, penalty kill), on a teal card with rising bubbles and a patrolling
+  fin. Art in `art/animations/teams/sharks.py`. Build order: C1-63.
 - The Winnipeg Jets have their own animations: a fighter-jet flyby over a snowy prairie night that ends in a
   flash ring and white-out (goal, win), and a three-jet V formation with widening contrails (power play,
   penalty kill), on a blue card with drifting snow and a runway edge-light strip. Art in
