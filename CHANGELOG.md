@@ -7,6 +7,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The Carolina Hurricanes have their own animations: storm-warning flags snapping in a rising gale on a dusk
+  coast, then a red, white and black cyclone whose eye opens on the card (goal, win), and two hurricane-warning
+  flags that unfurl, snap taut and rip into shards blown downwind (power play, penalty kill), on a red card with
+  a silver outline, rain and sea oats. A team can ask for a longer reveal with `Team#uncover_frames`; only the
+  Hurricanes' quick events use it (8 frames, not 4), so no other team's frames change. Art in
+  `art/animations/teams/hurricanes.py`. Build order: C1-44.
 - The Winnipeg Jets have their own animations: a fighter-jet flyby over a snowy prairie night that ends in a
   flash ring and white-out (goal, win), and a three-jet V formation with widening contrails (power play,
   penalty kill), on a blue card with drifting snow and a runway edge-light strip. Art in

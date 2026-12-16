@@ -2,7 +2,7 @@
 
 Start here after time away. Update this file when status or setup changes.
 
-_Last updated: 2026-12-15 (C1-70)._
+_Last updated: 2026-12-15 (C1-44)._
 
 ## Current status
 
@@ -31,6 +31,10 @@ the top for power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them
 
 **C1-70** (#116) gives the Jets their own animations: a fighter-jet flyby for goal and win, a three-jet formation for
 power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)). The maintainer approved the previews; checking them on the panels is for the maintainer.
+
+**C1-44** (#90) gives the Hurricanes their own animations: warning flags in a rising gale and a cyclone for goal and win, two
+flags ripping away for power play and penalty kill; the quick reveal is 8 frames through `Team#uncover_frames`
+([ANIMATIONS](ANIMATIONS.md#drawing-them)). Awaiting the maintainer's approval of the previews, then the panels.
 
 Milestone C1 Scoreboard: **C1-00** (scaffold) and **C1-08** (CI, `.github/workflows/ci.yml`) are
 done. **C1-01** (#2) adds the FFI binding and `bin/hello_panels`; its specs pass offline, and the
