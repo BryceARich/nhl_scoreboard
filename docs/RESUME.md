@@ -34,7 +34,9 @@ power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)). The main
 
 **C1-44** (#90) gives the Hurricanes their own animations: warning flags in a rising gale and a cyclone for goal and win, two
 flags ripping away for power play and penalty kill; the quick reveal is 8 frames through `Team#uncover_frames`
-([ANIMATIONS](ANIMATIONS.md#drawing-them)). Awaiting the maintainer's approval of the previews, then the panels.
+([ANIMATIONS](ANIMATIONS.md#drawing-them)). The maintainer approved the previews; checking them on the panels is for the maintainer.
+**C1-63** (#109) gives the Sharks their own animations: a shark swims, turns and bites through the panel for goal
+and win, a 45-degree fin slice for power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)). Checking them on the panels is for the maintainer.
 
 Milestone C1 Scoreboard: **C1-00** (scaffold) and **C1-08** (CI, `.github/workflows/ci.yml`) are
 done. **C1-01** (#2) adds the FFI binding and `bin/hello_panels`; its specs pass offline, and the
