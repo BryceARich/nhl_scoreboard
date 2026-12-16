@@ -2,7 +2,7 @@
 
 Start here after time away. Update this file when status or setup changes.
 
-_Last updated: 2026-12-15 (C1-67)._
+_Last updated: 2026-12-16 (C1-61)._
 
 ## Current status
 
@@ -44,6 +44,10 @@ panel for goal and win, a herd of three for power play and penalty kill
 
 **C1-57** (#103) gives the Islanders their own animations: an original fisherman hauls a fish that bounces at us for goal
 and win, a sea-level lighthouse beam for power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)). Checking them on the panels is for the maintainer.
+
+**C1-61** (#107) gives the Penguins their own animations: a belly-sliding penguin and an ice wipe for goal
+and win, a small penguin zipping across for power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)). Approving
+the previews and checking them on the panels are for the maintainer.
 
 Milestone C1 Scoreboard: **C1-00** (scaffold) and **C1-08** (CI, `.github/workflows/ci.yml`) are
 done. **C1-01** (#2) adds the FFI binding and `bin/hello_panels`; its specs pass offline, and the

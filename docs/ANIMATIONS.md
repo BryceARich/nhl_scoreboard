@@ -114,6 +114,7 @@ To move to a newer Pillow, change the version and hashes together, draw again, a
 | `teams/hurricanes.py` | The Hurricanes: warning flags in a gale and a cyclone, two flags ripping away |
 | `teams/sharks.py` | The Sharks: a shark swims and bites, a 45-degree fin slice |
 | `teams/islanders.py` | The Islanders: a fisherman's catch bounces at us, a sea-level lighthouse beam |
+| `teams/penguins.py` | The Penguins: a belly-sliding penguin and an ice wipe, a small penguin zipping across |
 | `teams/kraken.py` | The Kraken: a ship dragged under by tentacles, an eye and six tentacles |
 | `teams/mammoth.py` | The Mammoth: one charges the panel and it freezes over, a herd of three stampedes |
 

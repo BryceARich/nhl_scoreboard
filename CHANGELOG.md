@@ -7,6 +7,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The Pittsburgh Penguins have their own animations: an original penguin belly-slides across a dark rink, slides back
+  larger and closer, then comes head-on until its ice spray swallows the panel (goal, win), and a small penguin zips
+  across on a gold wake before the ice sweeps over (power play, penalty kill), on a black card with gold words and a
+  tiny penguin sliding along the bottom. Art in `art/animations/teams/penguins.py`. Build order: C1-61.
 - The Utah Mammoth have their own animations, in ice blue and black: a mammoth charges across a snowy ridge at dusk,
   another charges head on until the panel cracks and freezes over, and the ice slides off the card (goal, win), and a
   herd of three stampedes left to right ahead of an ice wipe (power play, penalty kill), with a small one trotting
