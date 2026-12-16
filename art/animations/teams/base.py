@@ -38,6 +38,10 @@ class Team:
 
     # Optional styling behind and in front of the words.
 
+    def uncover_frames(self, event):
+        """How many frames the reveal takes. Override to ask for longer or shorter than the event's."""
+        return event.uncover
+
     def background(self, img, tick):
         pass
 

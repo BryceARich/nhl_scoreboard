@@ -2,7 +2,7 @@
 
 Start here after time away. Update this file when status or setup changes.
 
-_Last updated: 2026-12-15 (C1-63)._
+_Last updated: 2026-12-15 (C1-44)._
 
 ## Current status
 
@@ -32,6 +32,9 @@ the top for power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them
 **C1-70** (#116) gives the Jets their own animations: a fighter-jet flyby for goal and win, a three-jet formation for
 power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)). The maintainer approved the previews; checking them on the panels is for the maintainer.
 
+**C1-44** (#90) gives the Hurricanes their own animations: warning flags in a rising gale and a cyclone for goal and win, two
+flags ripping away for power play and penalty kill; the quick reveal is 8 frames through `Team#uncover_frames`
+([ANIMATIONS](ANIMATIONS.md#drawing-them)). The maintainer approved the previews; checking them on the panels is for the maintainer.
 **C1-63** (#109) gives the Sharks their own animations: a shark swims, turns and bites through the panel for goal
 and win, a 45-degree fin slice for power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)). Checking them on the panels is for the maintainer.
 
