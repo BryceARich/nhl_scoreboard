@@ -115,6 +115,7 @@ To move to a newer Pillow, change the version and hashes together, draw again, a
 | `teams/sharks.py` | The Sharks: a shark swims and bites, a 45-degree fin slice |
 | `teams/islanders.py` | The Islanders: a fisherman's catch bounces at us, a sea-level lighthouse beam |
 | `teams/kraken.py` | The Kraken: a ship dragged under by tentacles, an eye and six tentacles |
+| `teams/mammoth.py` | The Mammoth: one charges the panel and it freezes over, a herd of three stampedes |
 
 A team that needs a longer or shorter reveal than its event's overrides `Team#uncover_frames(event)`.
 

@@ -7,6 +7,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The Utah Mammoth have their own animations, in ice blue and black: a mammoth charges across a snowy ridge at dusk,
+  another charges head on until the panel cracks and freezes over, and the ice slides off the card (goal, win), and a
+  herd of three stampedes left to right ahead of an ice wipe (power play, penalty kill), with a small one trotting
+  along the bottom of the card. Art in `art/animations/teams/mammoth.py`. Build order: C1-67.
 - The New York Islanders have their own animations: an original old-time fisherman in a rain hat, white beard and
   yellow slicker hauls a fish out of a sunset sea, it flips on the deck then bounces at us until it sails past the
   camera (goal, win), and a sea-level lighthouse whose beam pans away, sweeps back as a glare and shrinks into the

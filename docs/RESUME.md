@@ -2,7 +2,7 @@
 
 Start here after time away. Update this file when status or setup changes.
 
-_Last updated: 2026-12-15 (C1-57)._
+_Last updated: 2026-12-15 (C1-67)._
 
 ## Current status
 
@@ -37,6 +37,10 @@ flags ripping away for power play and penalty kill; the quick reveal is 8 frames
 ([ANIMATIONS](ANIMATIONS.md#drawing-them)). The maintainer approved the previews; checking them on the panels is for the maintainer.
 **C1-63** (#109) gives the Sharks their own animations: a shark swims, turns and bites through the panel for goal
 and win, a 45-degree fin slice for power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)). Checking them on the panels is for the maintainer.
+
+**C1-67** (#113) gives the Mammoth their own animations: a mammoth charges across a ridge and another head on into the
+panel for goal and win, a herd of three for power play and penalty kill
+([ANIMATIONS](ANIMATIONS.md#drawing-them)). The maintainer's approval of the previews and a check on the panels are pending.
 
 **C1-57** (#103) gives the Islanders their own animations: an original fisherman hauls a fish that bounces at us for goal
 and win, a sea-level lighthouse beam for power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)). Checking them on the panels is for the maintainer.
