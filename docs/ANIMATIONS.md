@@ -54,15 +54,18 @@ sudo "$(mise which ruby)" bin/play_animation COL
 sudo systemctl start nhl-scoreboard
 ```
 
-To watch the same frames from another device while the panels play, add `--preview PORT`. Bind it to the
-Pi's Tailscale address so only your tailnet can reach it ([PI_REMOTE](PI_REMOTE.md)); it has no
-authentication, so never forward the port:
+To watch the same frames from another device while the panels play, add `--preview PORT`. It has no
+authentication, so never forward the port. If `tailscale serve` already forwards an HTTPS address to
+a local port (check with `tailscale serve status`), use that port and leave the bind at its default,
+`127.0.0.1`; only Serve can then reach it ([PI_REMOTE](PI_REMOTE.md)):
 
 ```bash
-sudo "$(mise which ruby)" bin/play_animation COL --loop --preview 8080 --preview-bind "$(tailscale ip -4)"
+sudo "$(mise which ruby)" bin/play_animation COL --loop --preview 8080
 ```
 
-Then open `http://<that address>:8080`. `--preview-fps` caps the frames a second (default 4).
+Without Serve, bind to the Pi's Tailscale address instead: `--preview-bind "$(tailscale ip -4)"`, then
+open `http://<that address>:8080`. The scoreboard service uses the same port for its own preview, so
+stop it first. `--preview-fps` caps the frames a second (default 4).
 
 On the Mac, `--serve PORT` uses the fake panels and shows them at http://127.0.0.1:PORT:
 
