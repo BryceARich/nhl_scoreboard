@@ -2,7 +2,7 @@
 
 Start here after time away. Update this file when status or setup changes.
 
-_Last updated: 2026-12-15 (C1-44)._
+_Last updated: 2026-12-15 (C1-57)._
 
 ## Current status
 
@@ -37,6 +37,9 @@ flags ripping away for power play and penalty kill; the quick reveal is 8 frames
 ([ANIMATIONS](ANIMATIONS.md#drawing-them)). The maintainer approved the previews; checking them on the panels is for the maintainer.
 **C1-63** (#109) gives the Sharks their own animations: a shark swims, turns and bites through the panel for goal
 and win, a 45-degree fin slice for power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)). Checking them on the panels is for the maintainer.
+
+**C1-57** (#103) gives the Islanders their own animations: an original fisherman hauls a fish that bounces at us for goal
+and win, a sea-level lighthouse beam for power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)). Checking them on the panels is for the maintainer.
 
 Milestone C1 Scoreboard: **C1-00** (scaffold) and **C1-08** (CI, `.github/workflows/ci.yml`) are
 done. **C1-01** (#2) adds the FFI binding and `bin/hello_panels`; its specs pass offline, and the
