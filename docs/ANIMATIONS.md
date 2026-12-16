@@ -111,6 +111,7 @@ To move to a newer Pillow, change the version and hashes together, draw again, a
 | `teams/flames.py` | The Flames: prairie night burning white-hot, flames from the left |
 | `teams/lightning.py` | The Lightning: storm over the bay and a strike, a bolt from the top |
 | `teams/jets.py` | The Jets: a fighter-jet flyby and white-out, a three-jet formation |
+| `teams/sharks.py` | The Sharks: a shark swims and bites, a 45-degree fin slice |
 | `teams/kraken.py` | The Kraken: a ship dragged under by tentacles, an eye and six tentacles |
 
 A team gets its own art with a file in `teams/` holding a `Team` subclass whose `name` is its logo
