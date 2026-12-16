@@ -7,6 +7,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The New York Islanders have their own animations: an original old-time fisherman in a rain hat, white beard and
+  yellow slicker hauls a fish out of a sunset sea, it flips on the deck then bounces at us until it sails past the
+  camera (goal, win), and a sea-level lighthouse whose beam pans away, sweeps back as a glare and shrinks into the
+  lamp (power play, penalty kill), on an orange card with a blue outline, stars and a rolling wave line. Art in
+  `art/animations/teams/islanders.py`. Build order: C1-57.
 - The Carolina Hurricanes have their own animations: storm-warning flags snapping in a rising gale on a dusk
   coast, then a red, white and black cyclone whose eye opens on the card (goal, win), and two hurricane-warning
   flags that unfurl, snap taut and rip into shards blown downwind (power play, penalty kill), on a red card with
