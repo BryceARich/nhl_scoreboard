@@ -108,6 +108,7 @@ To move to a newer Pillow, change the version and hashes together, draw again, a
 | `teams/default.py` | The art for teams without their own file, and how its colors are picked |
 | `tables.py` | Reads the teams and colors from `TeamLogos` and `TeamColors` |
 | `teams/avalanche.py` | The Avalanche: mountain slide, snow gust, drifts |
+| `teams/flames.py` | The Flames: prairie night burning white-hot, flames from the left |
 
 A team gets its own art with a file in `teams/` holding a `Team` subclass whose `name` is its logo
 name; `render.py` finds it and uses it instead of the default. No other file changes. After changing

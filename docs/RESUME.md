@@ -2,7 +2,7 @@
 
 Start here after time away. Update this file when status or setup changes.
 
-_Last updated: 2026-12-15 (C1-72)._
+_Last updated: 2026-12-15 (C1-46)._
 
 ## Current status
 
@@ -19,6 +19,9 @@ the maintainer.
 the fake ones ([ANIMATIONS](ANIMATIONS.md#checking-them-on-the-panels)). On the Pi, stop the scoreboard
 service first: `sudo systemctl stop nhl-scoreboard`, then start it again after. Its specs pass offline;
 watching the full set on the panels is for the maintainer.
+
+**C1-46** (#92) gives the Flames their own animations: a prairie night for goal and win, flames from the left for
+power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)). Checking them on the panels is for the maintainer.
 
 Milestone C1 Scoreboard: **C1-00** (scaffold) and **C1-08** (CI, `.github/workflows/ci.yml`) are
 done. **C1-01** (#2) adds the FFI binding and `bin/hello_panels`; its specs pass offline, and the
