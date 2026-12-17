@@ -46,6 +46,26 @@ module NhlScoreboard
       publish(display.show(boards, step: step))
     end
 
+    # Passes an animation to the display (see {GameDisplay#play}).
+    #
+    # @param animation [GifImage, nil] the animation.
+    # @param board [Integer] the board's index.
+    # @return [void]
+    # @raise [ArgumentError] as {GameDisplay#play} does.
+    # @example
+    #   served.play(gif, board: 0)
+    def play(animation, board: 0)
+      display.play(animation, board: board)
+    end
+
+    # @param board [Integer] the board's index.
+    # @return [Boolean] the display's {GameDisplay#playing?}.
+    # @example
+    #   served.playing?(0) # => false
+    def playing?(board)
+      display.playing?(board)
+    end
+
     # @return [Float, nil] the display's {GameDisplay#frame_due_in}.
     # @example
     #   served.frame_due_in # => nil

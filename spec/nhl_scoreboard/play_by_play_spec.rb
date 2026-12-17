@@ -148,6 +148,15 @@ RSpec.describe NhlScoreboard::PlayByPlay do
       end
     end
 
+    it "ends a shootout game with the score the payload's teams carry" do
+      shootout = {"typeDescKey" => "game-end", "periodDescriptor" => {"number" => 5, "periodType" => "SO"},
+                  "timeInPeriod" => "00:00", "timeRemaining" => "00:00"}
+      decided = payload.merge("plays" => payload["plays"] + [shootout],
+        "homeTeam" => payload["homeTeam"].merge("score" => 3), "awayTeam" => payload["awayTeam"].merge("score" => 1))
+      last = described_class.snapshots(decided).last.state
+      expect([last.phase, last.home_team.score, last.away_team.score]).to eq([:final, 3, 1])
+    end
+
     describe "team stats" do
       # A synthetic play owned by a team, at a time in the first period unless given.
       def play(type, team, time:, remaining:, period: 1, period_type: "REG", **details)

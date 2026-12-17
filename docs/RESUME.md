@@ -2,7 +2,7 @@
 
 Start here after time away. Update this file when status or setup changes.
 
-_Last updated: 2026-12-16 (C1-73)._
+_Last updated: 2026-12-16 (C1-40)._
 
 ## Current status
 
@@ -12,9 +12,11 @@ _Last updated: 2026-12-16 (C1-73)._
 Looking over the sheet of all teams' cards, and the panels, is for the maintainer.
 Drawing art now uses its own Python environment with a pinned Pillow ([ANIMATIONS](ANIMATIONS.md#drawing-them)).
 **C1-39** (#84) plays a GIF over one board's block, once, on the loop clock (ADR 0084);
-`bin/fake_panels --animation COL:goal` previews it ([ANIMATIONS](ANIMATIONS.md#playing-them)). Nothing
-in the scoreboard triggers one yet (C1-40). Its specs pass offline; checking it on the panels is for
-the maintainer.
+`bin/fake_panels --animation COL:goal` previews it ([ANIMATIONS](ANIMATIONS.md#playing-them)). Its specs
+pass offline; checking it on the panels is for the maintainer.
+**C1-40** (#85) plays them on goals, wins, power plays and penalty kills, in live games and replays
+([ANIMATIONS](ANIMATIONS.md#when-they-play), ADR 0085). Its specs pass offline; a live game on the panels
+is for the maintainer.
 **C1-72** (#121) adds `bin/play_animation`, which plays any team's animations on demand, on the panels or
 the fake ones ([ANIMATIONS](ANIMATIONS.md#checking-them-on-the-panels)). On the Pi, stop the scoreboard
 service first: `sudo systemctl stop nhl-scoreboard`, then start it again after. Its specs pass offline;

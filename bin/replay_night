@@ -164,7 +164,8 @@ if options[:hardware]
         picker: NhlScoreboard::GamePicker.new(favorite: options[:favorite], dwell: options[:dwell], board_count: grid.boards),
         poll_interval: ->(_game) { 1 },
         clock: elapsed,
-        delay: options[:delay]
+        delay: options[:delay],
+        animations: NhlScoreboard::TeamAnimations.new(display: display, board_count: grid.boards, favorite: options[:favorite])
       ).run
     end
   ensure
@@ -218,13 +219,15 @@ else
         display, picker = build_layout.call(panels, columns)
         real = stopwatch.call
         night_time = -> { offset + real.call }
+        served = NhlScoreboard::ServedDisplay.new(display: display, server: server, scale: scale)
         loop_ = NhlScoreboard::MainLoop.new(
           source: -> { night.states_at(night_time.call) },
-          display: NhlScoreboard::ServedDisplay.new(display: display, server: server, scale: scale),
+          display: served,
           picker: picker,
           poll_interval: ->(_game) { 1 },
           clock: night_time,
-          delay: options[:delay]
+          delay: options[:delay],
+          animations: NhlScoreboard::TeamAnimations.new(display: served, board_count: picker.board_count, favorite: options[:favorite])
         )
         hold = options[:hold] || [night.duration - offset, 1].max
         while real.call < hold

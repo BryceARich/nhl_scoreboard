@@ -1,7 +1,33 @@
 # Team animations
 
-64×32 GIFs a team gets for special events, one board's whole block. The app can play one, but the
-scoreboard doesn't decide when to yet (C1-40).
+64×32 GIFs a team gets for special events, one board's whole block. The scoreboard plays them during
+live games and replays.
+
+## When they play
+
+| Event | Whose animation |
+|---|---|
+| `goal` | the scoring team |
+| `win` | the winning team, a shootout included |
+| `power_play` | the team with the advantage; a pulled goalie alone isn't one |
+| `penalty_kill` | the team that killed the penalty, not when the power play scored |
+
+- Each plays once, on its game's board. What has already happened when a game first reaches a board
+  doesn't play, so a restart replays nothing. Animations follow `--delay`.
+- Nothing plays for the team playing against the favorite.
+- A game that is off the boards waits. The first time it is back, what changed while it was away plays
+  (one goal animation per team that scored; `power_play` again for a bigger lead in skaters, such as
+  five-on-four to five-on-three; `penalty_kill` when a short side got a skater back with no goal on the
+  power play), then its new goals scroll on the ticker. Coming back with the same score and skaters
+  plays nothing. A goal that ends a penalty gives the scorer its goal, not the other team a `penalty_kill`.
+- A game's events play one after another, so an overtime goal plays before the win.
+- A game that is animating keeps its board until it has finished.
+- An animation covers the board's ticker band, stats and situation line. A new goal enters its row's
+  ticker after the row's animations end.
+- A missing animation changes nothing.
+
+Why, and the edge cases: [ADR 0085](adr/0085-trigger-team-animations-from-changes-between-reads.md).
+To watch a recorded night, use `bin/replay_night --serve` ([RESUME](RESUME.md#fake-canvas-on-the-mac)).
 
 ## Files
 
@@ -15,8 +41,9 @@ color, long for `goal` and `win`, quick for the others, then the same cards.
 ## Playing them
 
 `AnimationLibrary#find(tri_code, event)` reads a file, and `GameDisplay#play(animation, board:)`
-plays it once over that board's scoreboard and the band under it. The other boards and the goal
-ticker carry on. A missing or broken file is logged once and skipped. The GIFs are read in pure Ruby
+plays it once over that board's scoreboard and the band under it. The other boards and the goals
+already on the ticker carry on. In the main loop, `GameEvents` finds the events and `TeamAnimations`
+plays them. A missing or broken file is logged once and skipped. The GIFs are read in pure Ruby
 ([ADR 0084](adr/0084-read-gif-animations-in-pure-ruby.md)).
 
 To watch one on the Mac, open http://127.0.0.1:8080 after this. It plays on the first board, shows
