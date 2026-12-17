@@ -18,7 +18,7 @@ previews and checking them on the panels are for the maintainer.
 head-on muzzle flash for power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)). Approving the
 previews and checking them on the panels are for the maintainer.
 
-**C1-51** (#97) gives the Panthers their own animations: eyes in a dark swamp and a pounce for goal and win, a
+**C1-51** (#97) gives the Panthers their own animations: eyes in a dense swamp forest and a pounce for goal and win, a
 sitting panther's swipe that tears the panel for power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)).
 Approving the previews and checking them on the panels are for the maintainer.
 

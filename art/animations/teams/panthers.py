@@ -1,6 +1,6 @@
 """Florida Panthers: eyes in the swamp and a pounce, or a sitting panther's swipe, in red and gold.
 
-Long intro (goal, win): two gold eyes open in a dark swamp and blink, the panther's head fades out of
+Long intro (goal, win): two gold eyes open deep in a dense swamp forest and blink, the panther's head fades out of
 the dark, then it lunges at the screen with its jaws opening and sails past below, its body and tail
 following.
 Quick intro (power play, penalty kill): a panther sits in the distance at dusk, raises a paw and
@@ -122,22 +122,63 @@ def cypress(d, x, base, h, color, trunk):
         d.ellipse([x - half, y - 1, x + half + 1, y + 2], fill=color)
 
 
+def trunk(d, x, width, color, bark=None):
+    """A trunk from the canopy to the ground, flared at the foot, with a lit edge if `bark` is given."""
+    d.rectangle([x, 0, x + width - 1, H - 1], fill=color)
+    d.polygon([(x - 2, H), (x, 24), (x + width - 1, 24), (x + width + 1, H)], fill=color)
+    if bark:
+        d.line([(x, 6), (x, 26)], fill=bark)
+
+
+def leaves(d, rng, x0, x1, y0, y1, count, color):
+    """A thicket: `count` small clumps scattered over a box."""
+    for _ in range(count):
+        x, y = rng.randrange(x0, x1), rng.randrange(y0, y1)
+        d.ellipse([x - 2, y - 1, x + rng.randrange(1, 4), y + rng.randrange(1, 3)], fill=color)
+
+
 def swamp(tick):
-    """Night in the swamp: cypress silhouettes standing in still water."""
-    img = kit.canvas((6, 16, 46))
+    """Deep in a dense swamp forest at night: layers of trunks, a closed canopy, moss and undergrowth.
+
+    A dim blue mist shows between the trees; the dark gap in the middle is where the eyes are.
+    """
+    img = kit.canvas((6, 14, 40))
     d = ImageDraw.Draw(img)
-    for y in range(12, 25):
-        d.line([(0, y), (W, y)], fill=(6, 16 + (y - 12) * 2, 46 + (y - 12) * 3))
-    for x, h in ((15, 13), (47, 15)):  # the far trees
-        cypress(d, x, 25, h, (4, 40, 46), (10, 30, 40))
-    for x, h in ((5, 22), (57, 24)):
-        cypress(d, x, 27, h, (0, 22, 18), (0, 10, 12))
-    d.rectangle([0, 26, W - 1, H - 1], fill=(2, 22, 52))
+    for y in range(H):  # mist, brightest at middle height
+        glow = max(0, 14 - abs(y - 18))
+        d.line([(0, y), (W, y)], fill=(6, 14 + glow * 3, 40 + glow * 4))
     rng = random.Random(3)
-    for k in range(16):  # glints drifting on the water
+    for x in (3, 11, 17, 23, 39, 45, 50, 56):  # the far trunks, faint in the mist
+        d.line([(x, 0), (x + rng.randrange(-1, 2), 27)], fill=(4, 30, 46), width=rng.randrange(1, 3))
+    leaves(d, rng, 0, W, 2, 10, 45, (4, 36, 34))
+    d.ellipse([20, 10, 44, 25], fill=(2, 8, 20))  # the dark hollow
+    for k in range(22):  # leaves break up its edge
+        a = k * math.tau / 22
+        x, y = 32 + 13 * math.cos(a) + rng.randrange(-1, 2), 17.5 + 8 * math.sin(a) + rng.randrange(-1, 2)
+        d.ellipse([x - 2, y - 1, x + 2, y + rng.randrange(1, 3)], fill=(1, 15, 13) if k % 3 else (3, 30, 24))
+    for x, width in ((8, 3), (19, 2), (43, 3), (54, 2)):  # nearer trunks
+        trunk(d, x, width, (1, 9, 12), (10, 46, 46))
+    for x, width in ((0, 4), (60, 4)):
+        trunk(d, x, width, (0, 4, 6), (16, 40, 30))
+    leaves(d, rng, 0, W, -1, 4, 60, (0, 18, 10))  # the canopy closing overhead
+    leaves(d, rng, 0, W, 0, 6, 22, (8, 54, 26))
+    for x0, x1 in ((0, 18), (47, W)):  # boughs crowding in from the sides
+        leaves(d, rng, x0, x1, 5, 13, 9, (2, 26, 18))
+    for x in range(3, W, 5):  # hanging moss, swaying
+        sway = round(math.sin(tick * 0.35 + x))
+        top, long = rng.randrange(3, 7), rng.randrange(3, 7)
+        if 20 < x < 44:
+            long = 2
+        d.line([(x, top), (x + sway, top + long)], fill=(34, 70, 52))
+    d.rectangle([0, 27, W - 1, H - 1], fill=(2, 20, 46))
+    for k in range(10):  # glints drifting on the water
         x, y = rng.randrange(W), rng.randrange(27, H)
         x = (x + (tick // 2) * (1 if k % 2 else -1)) % W
-        d.line([(x, y), (x + 1, y)], fill=(44, 92, 150))
+        d.line([(x, y), (x + 1, y)], fill=(40, 86, 140))
+    for x in range(0, W, 2):  # ferns and reeds in front, lowest under the eyes
+        h = rng.randrange(2, 4) if 20 < x < 44 else rng.randrange(4, 9)
+        for lean in (-2, 0, 2):
+            d.line([(x, H), (x + lean, H - h + abs(lean) // 2)], fill=(0, 30, 16) if lean else (10, 58, 28))
     return img
 
 
