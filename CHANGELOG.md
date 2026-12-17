@@ -7,6 +7,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The New York Rangers have their own animations, in blue, red and white: the Statue of Liberty raises her torch over
+  the harbor, it catches and blazes, and the light opens from it to show the card (goal, win), and a subway train tears
+  past to reveal the Garden with `MSG` on it, then a yellow taxi drives across and brings in the card (power play,
+  penalty kill), on a card with tricolor confetti and a tricolor line. Art in `art/animations/teams/rangers.py`.
+  Build order: C1-58.
 - The Nashville Predators have their own animations, in gold and navy: an original sabre-toothed cat asleep in a
   block of ice opens its eyes, the ice splits corner to corner, and it bursts out roaring before the pieces fall
   away (goal, win), and a big catfish flies onto the ice, splats, holds and slides off to the right (power play,
