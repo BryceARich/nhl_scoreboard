@@ -7,6 +7,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The Toronto Maple Leafs have their own animations, in blue and white: maple leaves blow past, the wind winds them
+  into a vortex, one big leaf bursts out of the middle and the panel breaks apart into the card (goal, win), and two
+  staggered rows of big leaves blow across and drag the card in (power play, penalty kill), on a card with faint leaves
+  drifting behind and a blue and white stripe. The leaves are original pixel art. Art in
+  `art/animations/teams/mapleleafs.py`. Build order: C1-66.
 - The New York Rangers have their own animations, in blue, red and white: the Statue of Liberty raises her torch over
   the harbor, it catches and blazes, and the light opens from it to show the card (goal, win), and a subway train tears
   past to reveal the Garden with `MSG` on it, then a yellow taxi drives across and brings in the card (power play,

@@ -158,6 +158,7 @@ To move to a newer Pillow, change the version and hashes together, draw again, a
 | `teams/wild.py` | The Wild: a wolf howls at the moon and the northern lights fall, ribbons over a frozen lake spiral and open |
 | `teams/devils.py` | The Devils: a devil's pitchfork strike splits the ground, and its thin tail cracks like a whip |
 | `teams/rangers.py` | The Rangers: the Statue of Liberty's torch lights up the night, a subway train to the Garden and a taxi |
+| `teams/mapleleafs.py` | The Maple Leafs: a leaf storm winds into a vortex and one big maple leaf bursts out, a gust of big leaves drags the card in |
 | `teams/mammoth.py` | The Mammoth: one charges the panel and it freezes over, a herd of three stampedes |
 
 A team that wants different art for `goal` and `win` (or for the two quick events) overrides

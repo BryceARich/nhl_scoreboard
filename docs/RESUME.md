@@ -2,9 +2,13 @@
 
 Start here after time away. Update this file when status or setup changes.
 
-_Last updated: 2026-12-16 (C1-58)._
+_Last updated: 2026-12-17 (C1-66)._
 
 ## Current status
+
+**C1-66** (#112) gives the Maple Leafs their own animations: a leaf storm and one big maple leaf for goal and win, a
+gust of big leaves for power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)). Approving the previews
+and checking them on the panels are for the maintainer.
 
 **C1-58** (#104) gives the Rangers their own animations: Liberty's torch for goal and win, a subway train to the
 Garden and a taxi for power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)). Approving the previews
