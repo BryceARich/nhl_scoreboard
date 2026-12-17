@@ -50,8 +50,7 @@ and win, a small penguin zipping across for power play and penalty kill ([ANIMAT
 the previews and checking them on the panels are for the maintainer.
 
 **C1-43** (#89) gives the Sabres their own animations: a buffalo charge for goal and win, a sabre duel for
-power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)). Approving the previews and checking them
-on the panels are for the maintainer.
+power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)). The maintainer approved the previews; checking them on the panels is for the maintainer.
 
 **C1-41** (#87) gives the Ducks their own animations: a masked duck's slap shot that cracks the glass for goal
 and win, a flying V of ducks for power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)). Approving
