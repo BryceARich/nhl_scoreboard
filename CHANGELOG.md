@@ -7,6 +7,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The Washington Capitals have their own animations, in red, white and blue: an original bald eagle soars past the
+  Washington Monument and the Capitol, turns, dives at the screen and tears three gashes that widen onto the card (goal,
+  win), and a big eagle flaps across and drags the card in behind its tail (power play, penalty kill), on a card with
+  faint stars and a striped line. Art in `art/animations/teams/capitals.py`. Build order: C1-71.
 - The New York Rangers have their own animations, in blue, red and white: the Statue of Liberty raises her torch over
   the harbor, it catches and blazes, and the light opens from it to show the card (goal, win), and a subway train tears
   past to reveal the Garden with `MSG` on it, then a yellow taxi drives across and brings in the card (power play,
