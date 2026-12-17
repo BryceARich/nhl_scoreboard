@@ -7,6 +7,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The Montreal Canadiens have their own animations, in red, white and blue: retired-number banners (9, 4, 10, 33, 29)
+  unroll in the rafters, a silver championship set (24, '93, '79 and a plain cup) drops over them, and both part like
+  curtains (goal, win), and three stripes slide in, each with `ALLEZ!`, then fly off (power play, penalty kill), on a
+  card with tricolor confetti and a tricolor line. Art in `art/animations/teams/canadiens.py`. Build order: C1-54.
 - The Los Angeles Kings have their own animations, in silver and purple: a king on a far-off throne stands, raises a
   blazing scepter and slams it down, and cracks race forward until the screen shatters into the card (goal, win), and a
   jeweled crown turns once as it comes down, stops, and a glint sweeps the card open (power play, penalty kill), on a
