@@ -7,6 +7,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The Los Angeles Kings have their own animations, in silver and purple: a king on a far-off throne stands, raises a
+  blazing scepter and slams it down, and cracks race forward until the screen shatters into the card (goal, win), and a
+  jeweled crown turns once as it comes down, stops, and a glint sweeps the card open (power play, penalty kill), on a
+  card with faint sparkles and a silver and purple line. Art in `art/animations/teams/kings.py`. Build order: C1-52.
 - The Florida Panthers have their own animations, in red and gold: two gold eyes open deep in a dense swamp forest and blink, an
   original panther's head fades in, lunges at the screen and sails past below (goal, win), and a panther sitting at
   dusk raises a paw and swipes, three claw marks running from the top right to the bottom left and tearing open onto

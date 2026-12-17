@@ -2,9 +2,13 @@
 
 Start here after time away. Update this file when status or setup changes.
 
-_Last updated: 2026-12-16 (C1-51)._
+_Last updated: 2026-12-16 (C1-52)._
 
 ## Current status
+
+**C1-52** (#98) gives the Kings their own animations: a far-off king slams a scepter and the screen shatters for goal
+and win, a spinning crown and a glint for power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)).
+The maintainer approved the previews; checking them on the panels is for the maintainer.
 
 **C1-50** (#96) gives the Oilers their own animations: an oil gusher for goal and win, an oil splash for power play
 and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)). Approving the previews and checking them on the panels
