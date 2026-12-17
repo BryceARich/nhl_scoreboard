@@ -2,7 +2,7 @@
 
 Start here after time away. Update this file when status or setup changes.
 
-_Last updated: 2026-12-16 (C1-50)._
+_Last updated: 2026-12-16 (C1-51)._
 
 ## Current status
 
@@ -17,6 +17,10 @@ previews and checking them on the panels are for the maintainer.
 **C1-45** (#91) gives the Blue Jackets their own animations: a cannon that swings round and fires for goal and win, a
 head-on muzzle flash for power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)). Approving the
 previews and checking them on the panels are for the maintainer.
+
+**C1-51** (#97) gives the Panthers their own animations: eyes in a dense swamp forest and a pounce for goal and win, a
+sitting panther's swipe that tears the panel for power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)).
+Approving the previews and checking them on the panels are for the maintainer.
 
 **C1-37** (#82) adds the team animation art kit and the Avalanche's four GIFs
 ([ANIMATIONS](ANIMATIONS.md)). Checking them on the panels is for the maintainer.
