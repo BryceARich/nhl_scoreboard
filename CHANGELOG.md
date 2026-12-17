@@ -7,6 +7,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The Columbus Blue Jackets have their own animations, in blue and silver: an original field cannon rolls in, its fuse
+  burns down, it swings round and fires, and the ball flies at us and smashes a burning hole onto the card (goal, win),
+  and the barrel head-on flashes and its smoke blows apart (power play, penalty kill). Art in
+  `art/animations/teams/bluejackets.py`. Build order: C1-45.
 - Team animations play on game events (C1-40), in live games and replays: a goal, a win, a power play
   and a killed penalty, once each, on that game's board, following `--delay`. A game's events play in
   turn, an animating game keeps its board, and a new goal waits for the animation before entering the

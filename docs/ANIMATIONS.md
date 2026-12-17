@@ -146,6 +146,7 @@ To move to a newer Pillow, change the version and hashes together, draw again, a
 | `teams/sabres.py` | The Sabres: a buffalo charges from a snowy plain and breaks the panel, a sabre duel cuts it in quarters |
 | `teams/penguins.py` | The Penguins: a belly-sliding penguin and an ice wipe, a small penguin zipping across |
 | `teams/kraken.py` | The Kraken: a ship dragged under by tentacles, an eye and six tentacles |
+| `teams/bluejackets.py` | The Blue Jackets: a cannon that turns and fires, a head-on muzzle flash |
 | `teams/mammoth.py` | The Mammoth: one charges the panel and it freezes over, a herd of three stampedes |
 
 A team that wants different art for `goal` and `win` (or for the two quick events) overrides
