@@ -7,6 +7,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The St. Louis Blues have their own animations, in blue and gold: a saxophone player in a blue jacket and hat plays
+  with the Gateway Arch behind, notes stream from the bell and flood the panel, and the card bursts out of the middle in
+  a ring of gold notes (goal, win), and blue and gold notes pour down the panel and fall away to the card (power play,
+  penalty kill), on a card with faint notes drifting up and a blue wave. Art in `art/animations/teams/blues.py`.
+  Build order: C1-64.
 - The Vegas Golden Knights have their own animations, in gold and red: an armored knight gallops across the desert
   past a neon LAS VEGAS sign, turns, drives the lance point into the screen and the cracked pieces fall away (goal,
   win), and two gold helmet plates slam shut, the eye slit glows red and they part (power play, penalty kill), on a
