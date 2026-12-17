@@ -164,6 +164,7 @@ To move to a newer Pillow, change the version and hashes together, draw again, a
 | `teams/mapleleafs.py` | The Maple Leafs: a leaf storm winds into a vortex and one big maple leaf bursts out, a gust of big leaves drags the card in |
 | `teams/blues.py` | The Blues: a sax solo under the Gateway Arch whose notes flood the panel, a cascade of notes |
 | `teams/flyers.py` | The Flyers: a skater hits the glass and it shatters, a three-man rush with a hit, a pass and a shot |
+| `teams/canucks.py` | The Canucks: an orca's fin and breach whose splash floods the panel, a logger felling a cedar at the screen |
 | `teams/mammoth.py` | The Mammoth: one charges the panel and it freezes over, a herd of three stampedes |
 
 A team that wants different art for `goal` and `win` (or for the two quick events) overrides
