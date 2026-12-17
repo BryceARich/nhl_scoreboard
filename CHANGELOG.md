@@ -12,6 +12,26 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   staggered rows of big leaves blow across and drag the card in (power play, penalty kill), on a card with faint leaves
   drifting behind and a blue and white stripe. The leaves are original pixel art. Art in
   `art/animations/teams/mapleleafs.py`. Build order: C1-66.
+- The St. Louis Blues have their own animations, in blue and gold: a saxophone player in a blue jacket and hat plays
+  with the Gateway Arch behind, notes stream from the bell and flood the panel, and the card bursts out of the middle in
+  a ring of gold notes (goal, win), and blue and gold notes pour down the panel and fall away to the card (power play,
+  penalty kill), on a card with faint notes drifting up and a blue wave. Art in `art/animations/teams/blues.py`.
+  Build order: C1-64.
+- The Vegas Golden Knights have their own animations, in gold and red: an armored knight gallops across the desert
+  past a neon LAS VEGAS sign, turns, drives the lance point into the screen and the cracked pieces fall away (goal,
+  win), and two gold helmet plates slam shut, the eye slit glows red and they part (power play, penalty kill), on a
+  card with gold specks and chasing gold and red dots. Art in `art/animations/teams/goldenknights.py`.
+  Build order: C1-69.
+- The Philadelphia Flyers have their own animations, in orange, black and white: an original skater in a white helmet
+  builds up speed, turns and hits the glass head-on, which cracks and falls in pieces onto the card (goal, win), and
+  three skaters rush the ice, one flattening a defender, one passing and one shooting, before the card bursts out of
+  the net (power play, penalty kill), on a white card with a dashed orange and black line. Art in
+  `art/animations/teams/flyers.py`. Build order: C1-60.
+- The Ottawa Senators have their own animations, in red and gold: an original Roman centurion marches past columns,
+  raises a tall shield, turns and drives it into the screen, and the shield cracks and splits onto the card (goal,
+  win), and the centurion draws back and throws a spear, which crosses up close and drags the card in from the left
+  (power play, penalty kill), on a card with rising embers and a red and gold border. Art in
+  `art/animations/teams/senators.py`. Build order: C1-59.
 - The New York Rangers have their own animations, in blue, red and white: the Statue of Liberty raises her torch over
   the harbor, it catches and blazes, and the light opens from it to show the card (goal, win), and a subway train tears
   past to reveal the Garden with `MSG` on it, then a yellow taxi drives across and brings in the card (power play,
