@@ -38,7 +38,8 @@ def _card(team, event, tick, hold_tick):
     dy = BOUNCE[min(tick, len(BOUNCE) - 1)] if event.rise else 0
     mask = kit.word_mask(event.lines, dy)
     if len(event.lines) > 1:
-        kit.draw_small_word(img, mask, fill=colors.outline if flash else colors.highlight, shadow=colors.primary)
+        fill, shadow = team.two_line_colors(flash)
+        kit.draw_small_word(img, mask, fill=fill, shadow=shadow)
     else:
         kit.draw_word(
             img,

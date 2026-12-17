@@ -2,7 +2,7 @@
 
 Start here after time away. Update this file when status or setup changes.
 
-_Last updated: 2026-12-16 (C1-61)._
+_Last updated: 2026-12-16 (C1-41)._
 
 ## Current status
 
@@ -47,6 +47,10 @@ and win, a sea-level lighthouse beam for power play and penalty kill ([ANIMATION
 
 **C1-61** (#107) gives the Penguins their own animations: a belly-sliding penguin and an ice wipe for goal
 and win, a small penguin zipping across for power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)). Approving
+the previews and checking them on the panels are for the maintainer.
+
+**C1-41** (#87) gives the Ducks their own animations: a masked duck's slap shot that cracks the glass for goal
+and win, a flying V of ducks for power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)). Approving
 the previews and checking them on the panels are for the maintainer.
 
 Milestone C1 Scoreboard: **C1-00** (scaffold) and **C1-08** (CI, `.github/workflows/ci.yml`) are

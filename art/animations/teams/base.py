@@ -42,6 +42,10 @@ class Team:
         """How many frames the reveal takes. Override to ask for longer or shorter than the event's."""
         return event.uncover
 
+    def two_line_colors(self, flash):
+        """(fill, drop shadow) for a two-line card's letters; `flash` is true while they flash."""
+        return (self.colors.outline if flash else self.colors.highlight), self.colors.primary
+
     def background(self, img, tick):
         pass
 
