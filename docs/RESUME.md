@@ -2,9 +2,13 @@
 
 Start here after time away. Update this file when status or setup changes.
 
-_Last updated: 2026-12-16 (C1-48)._
+_Last updated: 2026-12-16 (C1-50)._
 
 ## Current status
+
+**C1-50** (#96) gives the Oilers their own animations: an oil gusher for goal and win, an oil splash for power play
+and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)). Approving the previews and checking them on the panels
+are for the maintainer.
 
 **C1-45** (#91) gives the Blue Jackets their own animations: a cannon that swings round and fires for goal and win, a
 head-on muzzle flash for power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)). Approving the

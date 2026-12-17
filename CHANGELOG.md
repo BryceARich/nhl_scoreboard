@@ -7,6 +7,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The Edmonton Oilers have their own animations: a pumpjack at sunset pumps faster until the well beside it blows, and
+  the oil floods the panel and drains away (goal, win); a glob of oil flies at the screen, splats and runs off (power
+  play, penalty kill). The card has orange letters with a blue outline, rising embers and a blue and orange wave (C1-50).
 - The Dallas Stars have their own animations: the Texas flag waves and swirls into a green and silver star, which shoots
   a lap of the night sky with a comet tail, comes at the screen and bursts into small stars (goal, win), and shooting
   stars streak across before one big star drags the card in (power play, penalty kill), on a black card with green
