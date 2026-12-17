@@ -7,6 +7,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The Minnesota Wild have their own animations, in green and wheat: an original wolf on a ridge lifts its head and
+  howls at a big moon, the northern lights wake and sweep down the panel (goal, win), and green and red ribbons sweep
+  in over a frozen lake, whirl into a spiral and open from the middle (power play, penalty kill), on a card with dark
+  pines and a red and green stripe. Art in `art/animations/teams/wild.py`. Build order: C1-53.
 - The Florida Panthers have their own animations, in red and gold: two gold eyes open deep in a dense swamp forest and blink, an
   original panther's head fades in, lunges at the screen and sails past below (goal, win), and a panther sitting at
   dusk raises a paw and swipes, three claw marks running from the top right to the bottom left and tearing open onto

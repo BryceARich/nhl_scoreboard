@@ -2,9 +2,13 @@
 
 Start here after time away. Update this file when status or setup changes.
 
-_Last updated: 2026-12-16 (C1-51)._
+_Last updated: 2026-12-16 (C1-53)._
 
 ## Current status
+
+**C1-53** (#99) gives the Wild their own animations: a wolf howling at the moon under the northern lights for goal
+and win, lights over a frozen lake for power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)).
+Approving the previews and checking them on the panels are for the maintainer.
 
 **C1-50** (#96) gives the Oilers their own animations: an oil gusher for goal and win, an oil splash for power play
 and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)). Approving the previews and checking them on the panels
