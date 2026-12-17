@@ -7,6 +7,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The Washington Capitals have their own animations, in red, white and blue: an original bald eagle soars past the
+  Washington Monument and the Capitol, turns, dives at the screen and tears three gashes that widen onto the card (goal,
+  win), and a big eagle flaps across and drags the card in behind its tail (power play, penalty kill), on a card with
+  faint stars and a striped line. Art in `art/animations/teams/capitals.py`. Build order: C1-71.
 - The Toronto Maple Leafs have their own animations, in blue and white: maple leaves blow past, the wind winds them
   into a vortex, one big leaf bursts out of the middle and the panel breaks apart into the card (goal, win), and two
   staggered rows of big leaves blow across and drag the card in (power play, penalty kill), on a card with faint leaves
