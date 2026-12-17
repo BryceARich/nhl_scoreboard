@@ -157,8 +157,11 @@ To move to a newer Pillow, change the version and hashes together, draw again, a
 | `teams/predators.py` | The Predators: a sabretooth bursts from a block of ice, a catfish hits the ice and slides off |
 | `teams/wild.py` | The Wild: a wolf howls at the moon and the northern lights fall, ribbons over a frozen lake spiral and open |
 | `teams/devils.py` | The Devils: a devil's pitchfork strike splits the ground, and its thin tail cracks like a whip |
+| `teams/goldenknights.py` | The Golden Knights: a knight charges past a neon LAS VEGAS sign and cracks the screen, a visor slams shut |
+| `teams/senators.py` | The Senators: a centurion marches in and drives his shield into the screen, then throws a spear that drags the card in |
 | `teams/rangers.py` | The Rangers: the Statue of Liberty's torch lights up the night, a subway train to the Garden and a taxi |
 | `teams/blues.py` | The Blues: a sax solo under the Gateway Arch whose notes flood the panel, a cascade of notes |
+| `teams/flyers.py` | The Flyers: a skater hits the glass and it shatters, a three-man rush with a hit, a pass and a shot |
 | `teams/mammoth.py` | The Mammoth: one charges the panel and it freezes over, a herd of three stampedes |
 
 A team that wants different art for `goal` and `win` (or for the two quick events) overrides
