@@ -7,6 +7,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The New Jersey Devils have their own animations, in red and white: a horned devil rises out of a burning floor,
+  raises a pitchfork and slams it down, the ground splits and a wall of flame burns away to the card (goal, win), and
+  the same devil winds up and cracks its thin, arrow-tipped tail before the tail crosses the panel up close (power
+  play, penalty kill). Art in `art/animations/teams/devils.py`. Build order: C1-55.
 - The Montreal Canadiens have their own animations, in red, white and blue: retired-number banners (9, 4, 10, 33, 29)
   unroll in the rafters, a silver championship set (24, '93, '79 and a plain cup) drops over them, and both part like
   curtains (goal, win), and three stripes slide in, each with `ALLEZ!`, then fly off (power play, penalty kill), on a
