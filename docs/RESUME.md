@@ -2,9 +2,13 @@
 
 Start here after time away. Update this file when status or setup changes.
 
-_Last updated: 2026-12-16 (C1-53)._
+_Last updated: 2026-12-16 (C1-55)._
 
 ## Current status
+
+**C1-55** (#101) gives the Devils their own animations: a horned devil's pitchfork strike for goal and win, its thin
+tail cracking like a whip for power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)). Approving the
+previews and checking them on the panels are for the maintainer.
 
 **C1-53** (#99) gives the Wild their own animations: a wolf howling at the moon under the northern lights for goal
 and win, lights over a frozen lake for power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)).

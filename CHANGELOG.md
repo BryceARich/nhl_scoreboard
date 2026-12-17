@@ -7,6 +7,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The New Jersey Devils have their own animations, in red and white: a horned devil rises out of a burning floor,
+  raises a pitchfork and slams it down, the ground splits and a wall of flame burns away to the card (goal, win), and
+  the same devil winds up and cracks its thin, arrow-tipped tail before the tail crosses the panel up close (power
+  play, penalty kill). Art in `art/animations/teams/devils.py`. Build order: C1-55.
 - The Minnesota Wild have their own animations, in green and wheat: an original wolf on a ridge lifts its head and
   howls at a big moon, the northern lights wake and sweep down the panel (goal, win), and green and red ribbons sweep
   in over a frozen lake, whirl into a spiral and open from the middle (power play, penalty kill), on a card with dark
