@@ -6,6 +6,14 @@ _Last updated: 2026-12-16 (C1-51)._
 
 ## Current status
 
+**C1-50** (#96) gives the Oilers their own animations: an oil gusher for goal and win, an oil splash for power play
+and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)). Approving the previews and checking them on the panels
+are for the maintainer.
+
+**C1-49** (#95) gives the Red Wings their own animations: a fan's octopus toss onto the ice and the screen for goal
+and win, the throw and a fly-past for power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)). Approving the
+previews and checking them on the panels are for the maintainer.
+
 **C1-45** (#91) gives the Blue Jackets their own animations: a cannon that swings round and fires for goal and win, a
 head-on muzzle flash for power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)). Approving the
 previews and checking them on the panels are for the maintainer.

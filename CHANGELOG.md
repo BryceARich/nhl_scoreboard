@@ -12,6 +12,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   dusk raises a paw and swipes, three claw marks running from the top right to the bottom left and tearing open onto
   the card (power play, penalty kill), on a black card with faint blue dots and sawgrass. Art in
   `art/animations/teams/panthers.py`. Build order: C1-51.
+- The Edmonton Oilers have their own animations: a pumpjack at sunset pumps faster until the well beside it blows, and
+  the oil floods the panel and drains away (goal, win); a glob of oil flies at the screen, splats and runs off (power
+  play, penalty kill). The card has orange letters with a blue outline, rising embers and a blue and orange wave Build order: C1-50.
+- The Detroit Red Wings have their own animations, in red and white: a fan in a red jersey winds up and throws an
+  original octopus, which drops onto the ice, splats, leaps at the screen, splats on it and slides down onto the card
+  (goal, win), and the throw and a close-up of the octopus flying past (power play, penalty kill), on a card with faint
+  confetti and a red and white line. Art in `art/animations/teams/redwings.py`. Build order: C1-49.
 - The Dallas Stars have their own animations: the Texas flag waves and swirls into a green and silver star, which shoots
   a lap of the night sky with a comet tail, comes at the screen and bursts into small stars (goal, win), and shooting
   stars streak across before one big star drags the card in (power play, penalty kill), on a black card with green
