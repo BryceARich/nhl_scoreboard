@@ -7,6 +7,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The Vegas Golden Knights have their own animations, in gold and red: an armored knight gallops across the desert
+  past a neon LAS VEGAS sign, turns, drives the lance point into the screen and the cracked pieces fall away (goal,
+  win), and two gold helmet plates slam shut, the eye slit glows red and they part (power play, penalty kill), on a
+  card with gold specks and chasing gold and red dots. Art in `art/animations/teams/goldenknights.py`.
+  Build order: C1-69.
 - The New York Rangers have their own animations, in blue, red and white: the Statue of Liberty raises her torch over
   the harbor, it catches and blazes, and the light opens from it to show the card (goal, win), and a subway train tears
   past to reveal the Garden with `MSG` on it, then a yellow taxi drives across and brings in the card (power play,
