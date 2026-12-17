@@ -8,7 +8,8 @@ _Last updated: 2026-12-17 (C1-71)._
 
 **C1-71** (#117) gives the Capitals their own animations: a bald eagle dives from over the Mall and tears the panel
 for goal and win, and swoops across for power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)).
-Approving the previews and checking them on the panels are for the maintainer.
+The maintainer approved the previews; checking them
+on the panels is for the maintainer.
 
 **C1-58** (#104) gives the Rangers their own animations: Liberty's torch for goal and win, a subway train to the
 Garden and a taxi for power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)). Approving the previews
