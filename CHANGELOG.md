@@ -7,6 +7,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The Detroit Red Wings have their own animations, in red and white: a fan in a red jersey winds up and throws an
+  original octopus, which drops onto the ice, splats, leaps at the screen, splats on it and slides down onto the card
+  (goal, win), and the throw and a close-up of the octopus flying past (power play, penalty kill), on a card with faint
+  confetti and a red and white line. Art in `art/animations/teams/redwings.py`. Build order: C1-49.
 - The Dallas Stars have their own animations: the Texas flag waves and swirls into a green and silver star, which shoots
   a lap of the night sky with a comet tail, comes at the screen and bursts into small stars (goal, win), and shooting
   stars streak across before one big star drags the card in (power play, penalty kill), on a black card with green
