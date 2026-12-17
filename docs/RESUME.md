@@ -2,9 +2,13 @@
 
 Start here after time away. Update this file when status or setup changes.
 
-_Last updated: 2026-12-16 (C1-58)._
+_Last updated: 2026-12-17 (C1-64)._
 
 ## Current status
+
+**C1-64** (#110) gives the Blues their own animations: a saxophone solo under the Gateway Arch for goal and win, a
+cascade of notes for power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)). Approving the previews
+and checking them on the panels are for the maintainer.
 
 **C1-58** (#104) gives the Rangers their own animations: Liberty's torch for goal and win, a subway train to the
 Garden and a taxi for power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)). Approving the previews

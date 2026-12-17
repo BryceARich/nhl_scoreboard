@@ -7,6 +7,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The St. Louis Blues have their own animations, in blue and gold: a saxophone player in a blue jacket and hat plays
+  with the Gateway Arch behind, notes stream from the bell and flood the panel, and the card bursts out of the middle in
+  a ring of gold notes (goal, win), and blue and gold notes pour down the panel and fall away to the card (power play,
+  penalty kill), on a card with faint notes drifting up and a blue wave. Art in `art/animations/teams/blues.py`.
+  Build order: C1-64.
 - The New York Rangers have their own animations, in blue, red and white: the Statue of Liberty raises her torch over
   the harbor, it catches and blazes, and the light opens from it to show the card (goal, win), and a subway train tears
   past to reveal the Garden with `MSG` on it, then a yellow taxi drives across and brings in the card (power play,
