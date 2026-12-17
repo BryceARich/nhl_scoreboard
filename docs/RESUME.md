@@ -2,7 +2,7 @@
 
 Start here after time away. Update this file when status or setup changes.
 
-_Last updated: 2026-12-16 (C1-42)._
+_Last updated: 2026-12-16 (C1-73)._
 
 ## Current status
 
@@ -59,6 +59,10 @@ power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)). The main
 **C1-41** (#87) gives the Ducks their own animations: a masked duck's slap shot that cracks the glass for goal
 and win, a flying V of ducks for power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)). Approving
 the previews and checking them on the panels are for the maintainer.
+
+**C1-73** (#136) redraws the Avalanche's animations: one continuous slide for goal, a roaring yeti for win, a skier's
+powder wall for power play and penalty kill, and `Team#intro_frames` to pick an intro by event
+([ANIMATIONS](ANIMATIONS.md#drawing-them)). The maintainer approved the previews; checking them on the panels is for the maintainer.
 
 Milestone C1 Scoreboard: **C1-00** (scaffold) and **C1-08** (CI, `.github/workflows/ci.yml`) are
 done. **C1-01** (#2) adds the FFI binding and `bin/hello_panels`; its specs pass offline, and the

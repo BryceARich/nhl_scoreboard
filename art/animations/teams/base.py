@@ -32,6 +32,10 @@ class Team:
         """Frames for events during play (power play, kill). Keep it short."""
         raise NotImplementedError
 
+    def intro_frames(self, event):
+        """The intro for one event. Override to give events of the same length different art."""
+        return self.quick_intro() if event.quick else self.intro()
+
     def uncover(self, card, progress):
         """Draw what is left of the intro's cover over `card`; progress goes from 0 to 1."""
         raise NotImplementedError
