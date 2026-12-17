@@ -2,9 +2,13 @@
 
 Start here after time away. Update this file when status or setup changes.
 
-_Last updated: 2026-12-17 (C1-64)._
+_Last updated: 2026-12-17 (C1-66)._
 
 ## Current status
+
+**C1-66** (#112) gives the Maple Leafs their own animations: a leaf storm and one big maple leaf for goal and win, a
+gust of big leaves for power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)). The maintainer
+approved the previews; checking them on the panels is for the maintainer.
 
 **C1-64** (#110) gives the Blues their own animations: a saxophone solo under the Gateway Arch for goal and win, a
 cascade of notes for power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)). The maintainer approved

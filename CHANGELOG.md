@@ -7,6 +7,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The Toronto Maple Leafs have their own animations, in blue and white: maple leaves blow past, the wind winds them
+  into a vortex, one big leaf bursts out of the middle and the panel breaks apart into the card (goal, win), and two
+  staggered rows of big leaves blow across and drag the card in (power play, penalty kill), on a card with faint leaves
+  drifting behind and a blue and white stripe. The leaves are original pixel art. Art in
+  `art/animations/teams/mapleleafs.py`. Build order: C1-66.
 - The St. Louis Blues have their own animations, in blue and gold: a saxophone player in a blue jacket and hat plays
   with the Gateway Arch behind, notes stream from the bell and flood the panel, and the card bursts out of the middle in
   a ring of gold notes (goal, win), and blue and gold notes pour down the panel and fall away to the card (power play,
