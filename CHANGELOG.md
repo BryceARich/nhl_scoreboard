@@ -11,6 +11,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   original octopus, which drops onto the ice, splats, leaps at the screen, splats on it and slides down onto the card
   (goal, win), and the throw and a close-up of the octopus flying past (power play, penalty kill), on a card with faint
   confetti and a red and white line. Art in `art/animations/teams/redwings.py`. Build order: C1-49.
+- The Dallas Stars have their own animations: the Texas flag waves and swirls into a green and silver star, which shoots
+  a lap of the night sky with a comet tail, comes at the screen and bursts into small stars (goal, win), and shooting
+  stars streak across before one big star drags the card in (power play, penalty kill), on a black card with green
+  words edged in silver, faint floating stars and a comet along the bottom. Art in
+  `art/animations/teams/stars.py`. Build order: C1-48.
 - The Chicago Blackhawks have their own animations, in red and white: an original black hawk soars over the skyline
   under a red sky, turns head-on, tucks its wings, drops at the screen and tears three gashes onto the card (goal,
   win), and the Chicago flag waves until its stars lift off, whirl into one and open a star-shaped window (power

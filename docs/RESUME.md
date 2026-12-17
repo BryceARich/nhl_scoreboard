@@ -78,6 +78,10 @@ the previews and checking them on the panels are for the maintainer.
 powder wall for power play and penalty kill, and `Team#intro_frames` to pick an intro by event
 ([ANIMATIONS](ANIMATIONS.md#drawing-them)). The maintainer approved the previews; checking them on the panels is for the maintainer.
 
+**C1-48** (#94) gives the Stars their own animations: the Texas flag swirls into a shooting star for goal and win,
+comet streaks for power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)). Approving the previews
+and checking them on the panels are for the maintainer.
+
 Milestone C1 Scoreboard: **C1-00** (scaffold) and **C1-08** (CI, `.github/workflows/ci.yml`) are
 done. **C1-01** (#2) adds the FFI binding and `bin/hello_panels`; its specs pass offline, and the
 panel check is waiting for the maintainer on the Pi. **C1-02** (#3) adds the fake canvas for the

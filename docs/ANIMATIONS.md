@@ -149,6 +149,7 @@ To move to a newer Pillow, change the version and hashes together, draw again, a
 | `teams/kraken.py` | The Kraken: a ship dragged under by tentacles, an eye and six tentacles |
 | `teams/bluejackets.py` | The Blue Jackets: a cannon that turns and fires, a head-on muzzle flash |
 | `teams/redwings.py` | The Red Wings: a fan throws an octopus that splats on the ice and the screen, or flies past |
+| `teams/stars.py` | The Stars: the Texas flag swirls into a shooting star, comet streaks and one star dragging the card in |
 | `teams/mammoth.py` | The Mammoth: one charges the panel and it freezes over, a herd of three stampedes |
 
 A team that wants different art for `goal` and `win` (or for the two quick events) overrides
