@@ -12,6 +12,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   win), and the centurion draws back and throws a spear, which crosses up close and drags the card in from the left
   (power play, penalty kill), on a card with rising embers and a red and gold border. Art in
   `art/animations/teams/senators.py`. Build order: C1-59.
+- The New York Rangers have their own animations, in blue, red and white: the Statue of Liberty raises her torch over
+  the harbor, it catches and blazes, and the light opens from it to show the card (goal, win), and a subway train tears
+  past to reveal the Garden with `MSG` on it, then a yellow taxi drives across and brings in the card (power play,
+  penalty kill), on a card with tricolor confetti and a tricolor line. Art in `art/animations/teams/rangers.py`.
+  Build order: C1-58.
+- The Nashville Predators have their own animations, in gold and navy: an original sabre-toothed cat asleep in a
+  block of ice opens its eyes, the ice splits corner to corner, and it bursts out roaring before the pieces fall
+  away (goal, win), and a big catfish flies onto the ice, splats, holds and slides off to the right (power play,
+  penalty kill), on a card with faint blue dots and a dashed blue line. Art in `art/animations/teams/predators.py`.
+  Build order: C1-56.
 - The New Jersey Devils have their own animations, in red and white: a horned devil rises out of a burning floor,
   raises a pitchfork and slams it down, the ground splits and a wall of flame burns away to the card (goal, win), and
   the same devil winds up and cracks its thin, arrow-tipped tail before the tail crosses the panel up close (power
