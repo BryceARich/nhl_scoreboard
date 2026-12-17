@@ -7,6 +7,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The Vegas Golden Knights have their own animations, in gold and red: an armored knight gallops across the desert
+  past a neon LAS VEGAS sign, turns, drives the lance point into the screen and the cracked pieces fall away (goal,
+  win), and two gold helmet plates slam shut, the eye slit glows red and they part (power play, penalty kill), on a
+  card with gold specks and chasing gold and red dots. Art in `art/animations/teams/goldenknights.py`.
+  Build order: C1-69.
 - The Philadelphia Flyers have their own animations, in orange, black and white: an original skater in a white helmet
   builds up speed, turns and hits the glass head-on, which cracks and falls in pieces onto the card (goal, win), and
   three skaters rush the ice, one flattening a defender, one passing and one shooting, before the card bursts out of
