@@ -150,6 +150,7 @@ To move to a newer Pillow, change the version and hashes together, draw again, a
 | `teams/bluejackets.py` | The Blue Jackets: a cannon that turns and fires, a head-on muzzle flash |
 | `teams/redwings.py` | The Red Wings: a fan throws an octopus that splats on the ice and the screen, or flies past |
 | `teams/stars.py` | The Stars: the Texas flag swirls into a shooting star, comet streaks and one star dragging the card in |
+| `teams/kings.py` | The Kings: a far-off king slams a scepter and the screen shatters, a spinning crown and a glint |
 | `teams/panthers.py` | The Panthers: eyes in the swamp and a pounce, a sitting panther's swipe that tears the panel |
 | `teams/oilers.py` | The Oilers: a pumpjack, a gusher that floods the panel and drains, a splat of oil |
 | `teams/wild.py` | The Wild: a wolf howls at the moon and the northern lights fall, ribbons over a frozen lake spiral and open |
