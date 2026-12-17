@@ -108,6 +108,7 @@ To move to a newer Pillow, change the version and hashes together, draw again, a
 | `teams/default.py` | The art for teams without their own file, and how its colors are picked |
 | `tables.py` | Reads the teams and colors from `TeamLogos` and `TeamColors` |
 | `teams/avalanche.py` | The Avalanche: mountain slide, snow gust, drifts |
+| `teams/bruins.py` | The Bruins: a brown bear rears up, roars and claws the panel open, a roaring head swallows the view |
 | `teams/flames.py` | The Flames: prairie night burning white-hot, flames from the left |
 | `teams/lightning.py` | The Lightning: storm over the bay and a strike, a bolt from the top |
 | `teams/jets.py` | The Jets: a fighter-jet flyby and white-out, a three-jet formation |
