@@ -7,6 +7,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The Florida Panthers have their own animations, in red and gold: two gold eyes open in a dark swamp and blink, an
+  original panther's head fades in, lunges at the screen and sails past below (goal, win), and a panther sitting at
+  dusk raises a paw and swipes, three claw marks running from the top right to the bottom left and tearing open onto
+  the card (power play, penalty kill), on a black card with faint blue dots and sawgrass. Art in
+  `art/animations/teams/panthers.py`. Build order: C1-51.
 - The Dallas Stars have their own animations: the Texas flag waves and swirls into a green and silver star, which shoots
   a lap of the night sky with a comet tail, comes at the screen and bursts into small stars (goal, win), and shooting
   stars streak across before one big star drags the card in (power play, penalty kill), on a black card with green
