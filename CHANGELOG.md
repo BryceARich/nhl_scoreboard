@@ -7,6 +7,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The Chicago Blackhawks have their own animations, in red and white: an original black hawk soars over the skyline
+  under a red sky, turns head-on, tucks its wings, drops at the screen and tears three gashes onto the card (goal,
+  win), and the Chicago flag waves until its stars lift off, whirl into one and open a star-shaped window (power
+  play, penalty kill), on a black card with faint falling feathers and a red and white line. Art in
+  `art/animations/teams/blackhawks.py`. Build order: C1-47.
 - The Columbus Blue Jackets have their own animations, in blue and silver: an original field cannon rolls in, its fuse
   burns down, it swings round and fires, and the ball flies at us and smashes a burning hole onto the card (goal, win),
   and the barrel head-on flashes and its smoke blows apart (power play, penalty kill). Art in

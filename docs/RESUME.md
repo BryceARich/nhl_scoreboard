@@ -2,7 +2,7 @@
 
 Start here after time away. Update this file when status or setup changes.
 
-_Last updated: 2026-12-16 (C1-45)._
+_Last updated: 2026-12-16 (C1-47)._
 
 ## Current status
 
@@ -54,6 +54,10 @@ and win, a sea-level lighthouse beam for power play and penalty kill ([ANIMATION
 **C1-61** (#107) gives the Penguins their own animations: a belly-sliding penguin and an ice wipe for goal
 and win, a small penguin zipping across for power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)). Approving
 the previews and checking them on the panels are for the maintainer.
+
+**C1-47** (#93) gives the Blackhawks their own animations: a black hawk dives over the Chicago skyline for goal and win, the
+Chicago flag's stars for power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)). Approving the previews and checking
+them on the panels are for the maintainer.
 
 **C1-42** (#88) gives the Bruins their own animations: a brown bear that rears up, roars and claws the panel open for
 goal and win, a roaring bear head for power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)). The
