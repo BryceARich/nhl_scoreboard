@@ -2,9 +2,13 @@
 
 Start here after time away. Update this file when status or setup changes.
 
-_Last updated: 2026-12-17 (C1-71)._
+_Last updated: 2026-12-17 (C1-68)._
 
 ## Current status
+
+**C1-68** (#114) gives the Canucks their own animations: an orca breach for goal and win, a logger felling a cedar for
+power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)). The maintainer approved the previews; checking
+them on the panels is for the maintainer.
 
 **C1-71** (#117) gives the Capitals their own animations: a bald eagle dives from over the Mall and tears the panel
 for goal and win, and swoops across for power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)).

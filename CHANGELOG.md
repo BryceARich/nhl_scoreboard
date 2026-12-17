@@ -7,6 +7,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The Vancouver Canucks have their own animations, in blue and green: an orca's fin circles under mountains at dusk,
+  the orca breaches, and its splash floods the panel and drains away (goal, win), and a logger takes two axe blows at
+  a great cedar that falls at the screen before its boughs drop away (power play, penalty kill), on a card with rain
+  and a blue and green wave. Art in `art/animations/teams/canucks.py`. Build order: C1-68.
 - The Washington Capitals have their own animations, in red, white and blue: an original bald eagle soars past the
   Washington Monument and the Capitol, turns, dives at the screen and tears three gashes that widen onto the card (goal,
   win), and a big eagle flaps across and drags the card in behind its tail (power play, penalty kill), on a card with
