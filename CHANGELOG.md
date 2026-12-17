@@ -7,6 +7,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The Boston Bruins have their own animations, in gold and black: an original brown bear lumbers in among moonlit
+  pines, rears up, roars and claws three gashes open onto the card (goal, win), and a bear's head lunges up, roars,
+  and the view goes into its mouth (power play, penalty kill). Art in `art/animations/teams/bruins.py`.
+  Build order: C1-42.
 - The Buffalo Sabres have their own animations: an original buffalo stands side on in a snowy night, paws and snorts,
   turns its head to us, charges and crashes through the panel (goal, win), and two curved sabres cross with a clash and
   cut the panel into quarters that slide away (power play, penalty kill), on a card with blue letters, gold edges, faint

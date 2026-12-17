@@ -49,6 +49,10 @@ and win, a sea-level lighthouse beam for power play and penalty kill ([ANIMATION
 and win, a small penguin zipping across for power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)). Approving
 the previews and checking them on the panels are for the maintainer.
 
+**C1-42** (#88) gives the Bruins their own animations: a brown bear that rears up, roars and claws the panel open for
+goal and win, a roaring bear head for power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)). The
+maintainer approved the previews; checking them on the panels is for the maintainer.
+
 **C1-43** (#89) gives the Sabres their own animations: a buffalo charge for goal and win, a sabre duel for
 power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)). The maintainer approved the previews; checking them on the panels is for the maintainer.
 
