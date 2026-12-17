@@ -153,6 +153,7 @@ To move to a newer Pillow, change the version and hashes together, draw again, a
 | `teams/kings.py` | The Kings: a far-off king slams a scepter and the screen shatters, a spinning crown and a glint |
 | `teams/panthers.py` | The Panthers: eyes in the swamp and a pounce, a sitting panther's swipe that tears the panel |
 | `teams/oilers.py` | The Oilers: a pumpjack, a gusher that floods the panel and drains, a splat of oil |
+| `teams/wild.py` | The Wild: a wolf howls at the moon and the northern lights fall, ribbons over a frozen lake spiral and open |
 | `teams/mammoth.py` | The Mammoth: one charges the panel and it freezes over, a herd of three stampedes |
 
 A team that wants different art for `goal` and `win` (or for the two quick events) overrides
