@@ -7,6 +7,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The Ottawa Senators have their own animations, in red and gold: an original Roman centurion marches past columns,
+  raises a tall shield, turns and drives it into the screen, and the shield cracks and splits onto the card (goal,
+  win), and the centurion draws back and throws a spear, which crosses up close and drags the card in from the left
+  (power play, penalty kill), on a card with rising embers and a red and gold border. Art in
+  `art/animations/teams/senators.py`. Build order: C1-59.
 - The New Jersey Devils have their own animations, in red and white: a horned devil rises out of a burning floor,
   raises a pitchfork and slams it down, the ground splits and a wall of flame burns away to the card (goal, win), and
   the same devil winds up and cracks its thin, arrow-tipped tail before the tail crosses the panel up close (power

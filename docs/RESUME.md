@@ -2,9 +2,13 @@
 
 Start here after time away. Update this file when status or setup changes.
 
-_Last updated: 2026-12-16 (C1-55)._
+_Last updated: 2026-12-17 (C1-59)._
 
 ## Current status
+
+**C1-59** (#105) gives the Senators their own animations: an original centurion's shield charge for goal and win,
+a spear throw for power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)). Approving the previews and
+checking them on the panels are for the maintainer.
 
 **C1-55** (#101) gives the Devils their own animations: a horned devil's pitchfork strike for goal and win, its thin
 tail cracking like a whip for power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)). Approving the
