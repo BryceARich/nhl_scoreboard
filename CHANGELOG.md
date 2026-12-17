@@ -7,6 +7,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The Ottawa Senators have their own animations, in red and gold: an original Roman centurion marches past columns,
+  raises a tall shield, turns and drives it into the screen, and the shield cracks and splits onto the card (goal,
+  win), and the centurion draws back and throws a spear, which crosses up close and drags the card in from the left
+  (power play, penalty kill), on a card with rising embers and a red and gold border. Art in
+  `art/animations/teams/senators.py`. Build order: C1-59.
 - The New York Rangers have their own animations, in blue, red and white: the Statue of Liberty raises her torch over
   the harbor, it catches and blazes, and the light opens from it to show the card (goal, win), and a subway train tears
   past to reveal the Garden with `MSG` on it, then a yellow taxi drives across and brings in the card (power play,
