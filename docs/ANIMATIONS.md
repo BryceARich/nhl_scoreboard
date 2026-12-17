@@ -159,6 +159,7 @@ To move to a newer Pillow, change the version and hashes together, draw again, a
 | `teams/devils.py` | The Devils: a devil's pitchfork strike splits the ground, and its thin tail cracks like a whip |
 | `teams/senators.py` | The Senators: a centurion marches in and drives his shield into the screen, then throws a spear that drags the card in |
 | `teams/rangers.py` | The Rangers: the Statue of Liberty's torch lights up the night, a subway train to the Garden and a taxi |
+| `teams/flyers.py` | The Flyers: a skater hits the glass and it shatters, a three-man rush with a hit, a pass and a shot |
 | `teams/mammoth.py` | The Mammoth: one charges the panel and it freezes over, a herd of three stampedes |
 
 A team that wants different art for `goal` and `win` (or for the two quick events) overrides

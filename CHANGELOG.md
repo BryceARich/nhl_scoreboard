@@ -7,6 +7,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The Philadelphia Flyers have their own animations, in orange, black and white: an original skater in a white helmet
+  builds up speed, turns and hits the glass head-on, which cracks and falls in pieces onto the card (goal, win), and
+  three skaters rush the ice, one flattening a defender, one passing and one shooting, before the card bursts out of
+  the net (power play, penalty kill), on a white card with a dashed orange and black line. Art in
+  `art/animations/teams/flyers.py`. Build order: C1-60.
 - The Ottawa Senators have their own animations, in red and gold: an original Roman centurion marches past columns,
   raises a tall shield, turns and drives it into the screen, and the shield cracks and splits onto the card (goal,
   win), and the centurion draws back and throws a spear, which crosses up close and drags the card in from the left
