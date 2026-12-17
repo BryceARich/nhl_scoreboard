@@ -7,6 +7,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The Montreal Canadiens have their own animations, in red, white and blue: retired-number banners (9, 4, 10, 33, 29)
+  unroll in the rafters, a silver championship set (24, '93, '79 and a plain cup) drops over them, and both part like
+  curtains (goal, win), and three stripes slide in, each with `ALLEZ!`, then fly off (power play, penalty kill), on a
+  card with tricolor confetti and a tricolor line. Art in `art/animations/teams/canadiens.py`. Build order: C1-54.
 - The Minnesota Wild have their own animations, in green and wheat: an original wolf on a ridge lifts its head and
   howls at a big moon, the northern lights wake and sweep down the panel (goal, win), and green and red ribbons sweep
   in over a frozen lake, whirl into a spiral and open from the middle (power play, penalty kill), on a card with dark
