@@ -7,6 +7,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The Philadelphia Flyers have their own animations, in orange, black and white: an original skater in a white helmet
+  builds up speed, turns and hits the glass head-on, which cracks and falls in pieces onto the card (goal, win), and
+  three skaters rush the ice, one flattening a defender, one passing and one shooting, before the card bursts out of
+  the net (power play, penalty kill), on a white card with a dashed orange and black line. Art in
+  `art/animations/teams/flyers.py`. Build order: C1-60.
 - The New York Rangers have their own animations, in blue, red and white: the Statue of Liberty raises her torch over
   the harbor, it catches and blazes, and the light opens from it to show the card (goal, win), and a subway train tears
   past to reveal the Garden with `MSG` on it, then a yellow taxi drives across and brings in the card (power play,
