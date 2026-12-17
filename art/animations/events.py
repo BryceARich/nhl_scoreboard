@@ -60,7 +60,7 @@ def _card(team, event, tick, hold_tick):
 
 def build(team, event):
     """The finished frames for one team and event."""
-    frames = list(team.quick_intro() if event.quick else team.intro())
+    frames = list(team.intro_frames(event))
     reveal = team.uncover_frames(event)
     for i in range(reveal):
         img = _card(team, event, i, -1)
