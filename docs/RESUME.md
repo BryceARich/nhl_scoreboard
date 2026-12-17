@@ -10,6 +10,10 @@ _Last updated: 2026-12-16 (C1-55)._
 tail cracking like a whip for power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)). Approving the
 previews and checking them on the panels are for the maintainer.
 
+**C1-54** (#100) gives the Canadiens their own animations: retired-number banners under a silver championship set for
+goal and win, three `ALLEZ!` stripes for power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)).
+Approving the previews and checking them on the panels are for the maintainer.
+
 **C1-53** (#99) gives the Wild their own animations: a wolf howling at the moon under the northern lights for goal
 and win, lights over a frozen lake for power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)).
 Approving the previews and checking them on the panels are for the maintainer.
