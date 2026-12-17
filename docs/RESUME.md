@@ -7,8 +7,8 @@ _Last updated: 2026-12-17 (C1-59)._
 ## Current status
 
 **C1-59** (#105) gives the Senators their own animations: an original centurion's shield charge for goal and win,
-a spear throw for power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)). Approving the previews and
-checking them on the panels are for the maintainer.
+a spear throw for power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)). The maintainer approved the
+previews; checking them on the panels is for the maintainer.
 
 **C1-58** (#104) gives the Rangers their own animations: Liberty's torch for goal and win, a subway train to the
 Garden and a taxi for power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)). Approving the previews
