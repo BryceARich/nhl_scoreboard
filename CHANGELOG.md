@@ -7,6 +7,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Spec for the board preview (C1-09): the server keeps answering when a browser drops a connection mid-response. The
+  fix itself is already on main. Build order: C1-09.
+
 - How to open the board preview from anywhere on the tailnet (C1-36): keep `--preview PORT` on its
   localhost bind and put `tailscale serve` in front of it, with the check that Funnel is off. In
   `docs/PI_REMOTE.md`. Decision in ADR 0086. Build order: C1-36.
