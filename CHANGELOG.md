@@ -7,6 +7,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- How to open the board preview from anywhere on the tailnet (C1-36): keep `--preview PORT` on its
+  localhost bind and put `tailscale serve` in front of it, with the check that Funnel is off. In
+  `docs/PI_REMOTE.md`. Decision in ADR 0086. Build order: C1-36.
 - The Vancouver Canucks have their own animations, in blue and green: an orca's fin circles under mountains at dusk,
   the orca breaches, and its splash floods the panel and drains away (goal, win), and a logger takes two axe blows at
   a great cedar that falls at the screen before its boughs drop away (power play, penalty kill), on a card with rain

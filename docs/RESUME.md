@@ -202,6 +202,9 @@ device and watching the panels for flicker with a viewer connected are for the m
 **C1-35** (#77) documents reaching the Pi from anywhere with Tailscale ([PI_REMOTE](PI_REMOTE.md), ADR 0077) and adds
 `script/pi/provision --tailscale`. Its specs pass offline; installing, signing in and SSH from outside the home
 network are for the maintainer.
+**C1-36** (#78) documents putting `tailscale serve` in front of the localhost preview, to open it from anywhere on the tailnet
+([PI_REMOTE](PI_REMOTE.md#the-board-preview-over-tailscale), ADR 0086). Docs only; trying it from outside the home network is
+for the maintainer.
 CI runs the licensed-data guard and the specs and lint on every pull request and on `main`. Check each issue's
 "Blocked by", which can name `sports_ingest` issues. `script/claude/ready-issues --all` does that
 for you, and `/spawn_unblocked` starts sessions for the ready ones.

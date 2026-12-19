@@ -64,6 +64,8 @@ Then open `http://PI_ADDRESS:8080` (the Pi's address or `raspberrypi.local`). Th
   viewer connected, lower `--preview-fps` or close the page.
 - **Failures** (a port in use, a browser that drops) are logged once in the journal and never stop the boards.
   A busy port means the boards run without the preview.
+- From outside the home network, keep the default bind and use `tailscale serve`
+  ([PI_REMOTE](PI_REMOTE.md#the-board-preview-over-tailscale)).
 - Without `--preview`, nothing listens. Checking it from another device, and watching the panels
   for flicker with a viewer connected, are for the maintainer on the Pi.
 
