@@ -68,6 +68,33 @@ change. Read [tailscale.com/pricing](https://tailscale.com/pricing) before depen
 - **Plain WireGuard** on the router or a small server: no third party, but you manage the keys and
   config for each device, and the router needs a forwarded UDP port.
 
+## The board preview over Tailscale
+
+Keep the preview on its default bind (`--preview 8080`, no `--preview-bind`), which only the Pi itself can
+open, and put `tailscale serve` in front of it ([ADR 0086](adr/0086-serve-the-preview-with-tailscale-serve.md)).
+Serve is Tailscale's own proxy: it takes HTTPS from your tailnet and passes it to the local port. **[Pi]**:
+
+```bash
+sudo tailscale serve --bg 8080
+tailscale serve status
+```
+
+If it asks you to turn on HTTPS certificates, do that in the admin console (they're for your tailnet's
+names, which then appear in Certificate Transparency logs). Then, from a phone or laptop signed in to
+the tailnet, at home or away, open the `https://<hostname>.<tailnet>.ts.net` address `status` prints.
+The page refreshes itself.
+
+- Only devices on the tailnet can open it. The home network and the internet can't, because the preview
+  itself still listens on `127.0.0.1`. Whoever your tailnet's access rules let reach the Pi can open it:
+  there's still no password.
+- **Never run `tailscale funnel` on it.** Funnel publishes the same port to the internet. `status` says
+  whether a port is "(tailnet only)" or "(Funnel on)".
+- `sudo tailscale serve reset` turns it off. It doesn't depend on the scoreboard's start order, and the
+  forward stays across reboots with `--bg`.
+- The preview shows the frame the code drew, not what the LEDs do: flicker, wiring and brightness
+  problems on the panels don't show in it ([PI_SERVICE](PI_SERVICE.md#preview-the-boards-from-another-device)).
+- Checking it from outside the home network is for the maintainer.
+
 ## Don't forward port 22 or the preview port
 
 Don't forward either on the router:
@@ -75,7 +102,7 @@ Don't forward either on the router:
 - Port 22 on the open internet gets password guesses within minutes, and any SSH flaw is
   yours to patch the day it appears.
 - The preview server (`--serve`) has **no authentication** at all. It listens on `127.0.0.1` for
-  that reason; keep it that way and reach it through an SSH forward.
+  that reason; keep it that way and reach it through an SSH forward or `tailscale serve` (above).
 
 If you forward SSH anyway, at least, **[Pi]**:
 
