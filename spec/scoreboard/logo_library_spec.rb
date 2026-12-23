@@ -6,8 +6,8 @@ require_relative "../../lib/scoreboard"
 RSpec.describe Scoreboard::LogoLibrary do
   let(:logos) { described_class.load }
 
-  it "loads all 34 team logos, each pre-sized to 20×20" do
-    expect(logos.size).to eq(34)
+  it "loads the 34 NHL and 32 NFL logos, each pre-sized to 20×20" do
+    expect(logos.keys.partition { |name| name.start_with?("nfl/") }.map(&:size)).to eq([32, 34])
     expect(logos.values.map { |logo| [logo.width, logo.height] }.uniq).to eq([[20, 20]])
   end
 
