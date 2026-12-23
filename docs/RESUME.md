@@ -2,9 +2,13 @@
 
 Start here after time away. Update this file when status or setup changes.
 
-_Last updated: 2026-12-23 (C1-76)._
+_Last updated: 2026-12-23 (C1-80)._
 
 ## Current status
+
+**C1-80** (#163) gives all 32 NFL teams default animations for seven events
+([ANIMATIONS](ANIMATIONS_FOOTBALL.md)). `bin/play_animation --sport nfl` plays them; live games don't until #164.
+Approving the previews and watching them on the panels are for the maintainer.
 
 **C1-76** (#159) moves everything that is hockey's own into `lib/scoreboard/nhl/` and has the shared classes ask each
 game's `Sport` for it; the loop reads one feed per sport (ADR 0159). Hockey draws the same pixels, so there is nothing

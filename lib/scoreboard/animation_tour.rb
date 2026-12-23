@@ -8,7 +8,7 @@ module Scoreboard
   # Plays team animations one after another on the first board, with no game and no live event, so
   # the maintainer can check each team's art on the panels (`bin/play_animation`). It draws and
   # plays through {GameDisplay#play}, the path a live game uses, and shows a scoreboard between
-  # animations. It stops cleanly on Ctrl-C and leaves the boards blank.
+  # animations, or a blank board for a sport with no scoreboard to show yet. It stops cleanly on Ctrl-C and leaves the boards blank.
   #
   # @example
   #   entries = Scoreboard::AnimationTour.plan(library, state.sport, team: "col")
@@ -59,8 +59,9 @@ module Scoreboard
 
     # @param display [GameDisplay] draws the boards; animations play through its +play+.
     # @param library [AnimationLibrary] where the animations come from.
-    # @param state [#sport, #home_team, #with] the scoreboard shown between animations; its home team becomes the
-    #   team being checked, and its sport is the one the entries were planned for.
+    # @param state [#sport, #home_team, #with, nil] the scoreboard shown between animations; its home team becomes the
+    #   team being checked. nil leaves the boards blank between them, and needs +sport+.
+    # @param sport [Sport, #key] the sport the entries were planned for.
     # @param pause [Numeric] seconds of scoreboard between animations.
     # @param out [IO, #puts] where each animation's label is printed.
     # @param clock [#call] seconds, monotonic; the same clock the display was built with.
@@ -69,13 +70,14 @@ module Scoreboard
     # @raise [ArgumentError] if +pause+ is negative.
     # @example
     #   Scoreboard::AnimationTour.new(display: display, library: library, state: state, pause: 1)
-    def initialize(display:, library:, state:, pause: DEFAULT_PAUSE, out: $stdout,
+    def initialize(display:, library:, state: nil, sport: state&.sport, pause: DEFAULT_PAUSE, out: $stdout,
       clock: AnimationOverlay::CLOCK, sleeper: ->(seconds) { sleep(seconds) }, publish: nil)
       raise ArgumentError, "pause can't be negative" if pause.negative?
 
       @display = display
       @library = library
       @state = state
+      @sport = sport
       @pause = pause
       @out = out
       @clock = clock
@@ -118,7 +120,7 @@ module Scoreboard
     # @return [void]
     def play(entry, position)
       @out.puts "#{entry.tri_code} #{entry.event} (#{position})"
-      @display.play(@library.find(@state.sport, entry.tri_code, entry.event), board: 0)
+      @display.play(@library.find(@sport, entry.tri_code, entry.event), board: 0)
       draw(entry)
       while @display.animations.playing?(0)
         @sleeper.call((@display.frame_due_in || TICK).clamp(0.01, TICK))
@@ -144,9 +146,17 @@ module Scoreboard
     # @param entry [Entry] the team whose scoreboard is under the animation.
     # @return [void]
     def draw(entry)
-      home = @state.home_team.dup.tap { |team| team.tri_code = entry.tri_code }
-      canvas = @display.show([@state.with(home_team: home)])
+      canvas = @display.show(scoreboards(entry))
       @publish&.call(canvas)
+    end
+
+    # @param entry [Entry] the team being checked.
+    # @return [Array] the games to draw: the one scoreboard, or none without a state.
+    def scoreboards(entry)
+      return [] unless @state
+
+      home = @state.home_team.dup.tap { |team| team.tri_code = entry.tri_code }
+      [@state.with(home_team: home)]
     end
 
     # Leaves the boards black.

@@ -8,6 +8,9 @@
 #   bin/play_animation COL goal       # one team and one event
 #   bin/play_animation COL goal --loop
 #   bin/play_animation --all          # every team in turn
+#   bin/play_animation DEN touchdown --sport nfl
+#
+# Football has no scoreboard yet, so the boards are blank between its animations.
 #
 # On the Pi it drives the real panels as root, and only one program can: stop the scoreboard first
 # (docs/ANIMATIONS.md). With --serve PORT it draws on the fake panels instead, shown in a browser, on
@@ -23,10 +26,13 @@ DEFAULT_FONT = File.expand_path("#{FONT_HOME}/rpi-rgb-led-matrix/fonts/5x7.bdf")
 DEMO_STATE = File.expand_path("../assets/demo_game.json", __dir__)
 
 panel_settings = {}
-options = {pause: Scoreboard::AnimationTour::DEFAULT_PAUSE, font: DEFAULT_FONT}
+SPORTS = {"nhl" => Scoreboard::NHL::SPORT, "nfl" => Scoreboard::NFL::ANIMATIONS}.freeze
+
+options = {pause: Scoreboard::AnimationTour::DEFAULT_PAUSE, font: DEFAULT_FONT, sport: "nhl"}
 parser = OptionParser.new do |opts|
   opts.banner = "usage: bin/play_animation TEAM [EVENT] [options] | bin/play_animation --all [EVENT] [options]\n" \
-    "events: #{Scoreboard::NHL::SPORT.events.join(", ")}"
+    "#{SPORTS.map { |name, sport| "#{name} events: #{sport.events.join(", ")}" }.join("\n")}"
+  opts.on("--sport SPORT", SPORTS.keys, "whose team: #{SPORTS.keys.join(" or ")} (default nhl)") { |name| options[:sport] = name }
   opts.on("--all", "every team in turn") { options[:all] = true }
   opts.on("--loop", "go round again until Ctrl-C") { options[:repeat] = true }
   opts.on("--pause SECONDS", Float, "scoreboard between animations (default #{Scoreboard::AnimationTour::DEFAULT_PAUSE})") { |s| options[:pause] = s }
@@ -46,15 +52,16 @@ abort "--preview-bind and --preview-fps need --preview PORT" if !options[:previe
 abort "--preview-fps must be above 0" if options[:preview_fps] && !options[:preview_fps].positive?
 abort "--preview is for the real panels; --serve already shows the fake ones" if options[:preview] && options[:serve]
 
+sport = SPORTS.fetch(options[:sport])
 library = Scoreboard::AnimationLibrary.new
 entries = begin
-  Scoreboard::AnimationTour.plan(library, Scoreboard::NHL::SPORT, team: team, event: event, all: options[:all])
+  Scoreboard::AnimationTour.plan(library, sport, team: team, event: event, all: options[:all])
 rescue Scoreboard::Error => e
   abort e.message
 end
 abort "nothing to play" if entries.empty?
 
-state = Scoreboard::NHL::GameState.load(DEMO_STATE)
+state = (Scoreboard::NHL::GameState.load(DEMO_STATE) if sport == Scoreboard::NHL::SPORT)
 logos = Scoreboard::LogoLibrary.load
 settings = begin
   Scoreboard::MatrixSettings.new(**panel_settings)
@@ -64,7 +71,7 @@ end
 
 play = lambda do |matrix, font, publish|
   display = Scoreboard::GameDisplay.for_font(matrix, font, logos)
-  Scoreboard::AnimationTour.new(display: display, library: library, state: state, pause: options[:pause], publish: publish)
+  Scoreboard::AnimationTour.new(display: display, library: library, state: state, sport: sport, pause: options[:pause], publish: publish)
     .run(entries, repeat: options[:repeat])
 end
 

@@ -1,4 +1,4 @@
-"""Write every team's GIFs.
+"""Write every team's GIFs, hockey's and football's.
 
     python3 art/animations/render.py                    # 64x32 files into assets/animations/<team>/
     python3 art/animations/render.py --preview DIR      # also enlarged LED-style previews into DIR
@@ -16,6 +16,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 import events
+import football
 import kit
 import tables
 import teams
@@ -46,6 +47,16 @@ def all_teams():
     return {name: custom.get(name) or partial(DefaultTeam, name, rgb) for name, rgb in sorted(colors.items())}
 
 
+def jobs():
+    """(logo name, event name, frames maker) for every team of both sports."""
+    for name, make_team in all_teams().items():
+        for event_name, event in events.EVENTS.items():
+            yield name, event_name, partial(lambda make, e: events.build(make(), e), make_team, event)
+    for name, colors in sorted(tables.football_teams().items()):
+        for event_name in football.EVENTS:
+            yield name, event_name, partial(football.build, colors, event_name)
+
+
 def sheet(cards, path):
     """One PNG of every team's finished cards, in two columns of teams, to look over in one go.
 
@@ -53,7 +64,7 @@ def sheet(cards, path):
     """
     width, height, gap = kit.W * SHEET_SCALE, kit.H * SHEET_SCALE, 8
     rows = (len(cards) + 1) // 2
-    column_width = LABEL + len(events.EVENTS) * (width + gap) + gap
+    column_width = LABEL + max(map(len, cards.values())) * (width + gap) + gap
     img = Image.new("RGB", (2 * column_width, rows * (height + gap)), (40, 40, 40))
     d = ImageDraw.Draw(img)
     for n, (name, frames) in enumerate(cards.items()):
@@ -70,20 +81,23 @@ def main():
     parser.add_argument("--out", type=Path, default=Path(__file__).resolve().parents[2] / "assets" / "animations")
     parser.add_argument("--preview", type=Path)
     parser.add_argument("--sheet", type=Path, help="a PNG of every team's cards, outside the repo")
+    parser.add_argument("--sport", choices=["nhl", "nfl"], help="draw only one sport's teams")
     args = parser.parse_args()
 
     cards = {}
-    for team_name, make_team in all_teams().items():
+    for team_name, name, make_frames in jobs():
+        if args.sport and team_name.startswith("nfl/") != (args.sport == "nfl"):
+            continue
         folder = args.out / team_name
         folder.mkdir(parents=True, exist_ok=True)
-        for name, event in events.EVENTS.items():
-            frames = events.build(make_team(), event)
-            kit.save(frames, folder / f"{name}.gif")
-            cards.setdefault(team_name, []).append(frames[-1])
-            if args.preview:
-                args.preview.mkdir(parents=True, exist_ok=True)
-                kit.save([kit.led(f) for f in frames], args.preview / f"{team_name}_{name}_preview.gif")
-            print(f"{team_name}/{name}: {len(frames)} frames, {len(frames) * kit.FRAME_MS / 1000:.1f} s")
+        frames = make_frames()
+        kit.save(frames, folder / f"{name}.gif")
+        cards.setdefault(team_name, []).append(frames[-1])
+        if args.preview:
+            args.preview.mkdir(parents=True, exist_ok=True)
+            file = f"{team_name.replace('/', '_')}_{name}_preview.gif"
+            kit.save([kit.led(f) for f in frames], args.preview / file)
+        print(f"{team_name}/{name}: {len(frames)} frames, {len(frames) * kit.FRAME_MS / 1000:.1f} s")
     if args.sheet:
         sheet(cards, args.sheet)
 

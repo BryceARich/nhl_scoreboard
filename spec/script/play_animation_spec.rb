@@ -40,4 +40,14 @@ RSpec.describe "bin/play_animation" do
     expect(status).not_to be_success
     expect(err).to include("--preview is for the real panels")
   end
+
+  it "looks teams and events up in the sport given" do
+    _out, err, status = run_script(root, "COL", "--sport", "nfl")
+    expect(status).not_to be_success
+    expect(err).to match(/no team "COL"; the teams are ARI/)
+
+    _out, err, status = run_script(root, "DAL", "goal", "--sport", "nfl")
+    expect(status).not_to be_success
+    expect(err).to include("the events are touchdown, field_goal")
+  end
 end

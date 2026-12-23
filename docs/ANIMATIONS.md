@@ -1,7 +1,8 @@
 # Team animations
 
 64×32 GIFs a team gets for special events, one board's whole block. The scoreboard plays them during
-live games and replays.
+live games and replays. This page is mostly about hockey's; football's events and art are in
+[ANIMATIONS_FOOTBALL](ANIMATIONS_FOOTBALL.md).
 
 ## When they play
 
