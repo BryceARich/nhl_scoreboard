@@ -75,6 +75,7 @@ net shows that in its part instead (`SituationLine`, [ADR 0063](adr/0063-situati
 | `lib/scoreboard/feed.rb`, `feed_reader.rb` | `Feed` is one sport's games and how often to read them; `FeedReader` reads one with adaptive polling, keeps the last games when a read fails, and holds them back by the delay (C1-76) |
 | `lib/scoreboard/board_shape.rb`, `board_layout.rb`, `bottom_line.rb` | The sizes every board shares; `BoardLayout` and `BottomLine` draw each game with its own sport's layout and line (C1-76) |
 | `assets/logos/` | 34 team logos, 20×20 PPM, made by `script/import_logos` ([ADR 0004](adr/0004-ppm-logos-presized.md)) (C1-03) |
+| `assets/logos/nfl/`, `lib/scoreboard/nfl/team_logos.rb` | 32 NFL logos, 20×20 PPM, made by `art/logos/nfl.py` ([ADR 0160](adr/0160-draw-the-weak-nfl-logos-by-hand.md)); `NFL::TeamLogos` maps tri-codes to them (C1-77) |
 | `lib/scoreboard/` | `Matrix`, `Canvas`, `Font`, `MatrixSettings` (C1-01); `native.rb` and `native/` are the only C binding ([ADR 0002](adr/0002-ffi-to-librgbmatrix.md)) |
 | `lib/scoreboard/pixel_mapper.rb`, `matrix_flags.rb` | `PixelMapper` checks `--led-pixel-mapper` and sizes the canvas as librgbmatrix will; `MatrixFlags` is the `--led-*` options the scripts share ([ADR 0066](adr/0066-size-the-canvas-from-the-pixel-mapper.md)) (C1-28) |
 | `lib/scoreboard/` (fake) | `FakeMatrix`, `FakeCanvas`, `BdfFont`, `PngEncoder`, `PreviewServer`, and `ColorCheck` and `Blackout` (shared with the real canvas): pure Ruby, no C ([ADR 0003](adr/0003-pure-ruby-fake-canvas.md)) (C1-02) |

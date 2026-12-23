@@ -7,6 +7,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- 20×20 logos for all 32 NFL teams, in `assets/logos/nfl/`, with `NFL::TeamLogos` to find them by team code.
+  The Jets, Panthers, Ravens, Patriots and Seahawks are drawn by hand, since a plain resize doesn't read on the
+  panels. Made by `art/logos/nfl.py` (ADR 0160). Nothing shows them until live NFL games do. Build order: C1-77.
 - Spec for the board preview (C1-09): the server keeps answering when a browser drops a connection mid-response. The
   fix itself is already on main. Build order: C1-09.
 
