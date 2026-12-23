@@ -189,6 +189,20 @@ RSpec.describe Scoreboard::GameDisplay do
       expect(read(goal("MacKinnon", clock: "03:25"))).to eq(["CORRECTION: Goal (COL) MacKinnon 03:25 P2"])
     end
 
+    it "scrolls two items with one id once each, and marks only a change to one" do
+      read
+      both = [goal("MacKinnon"), goal("Makar")]
+      read(*both)
+      scrolled.clear
+      display.show(plain.with(goals: both), step: @step += 100) # the second starts after the first
+
+      expect(scrolled.uniq).to include("Goal (COL) Makar 03:21 P2")
+      expect(read(*both)).to eq([])
+      expect(read(both.first)).to eq([])
+      expect(read(*both)).to eq([])
+      expect(read(both.first, goal("Toews"))).to eq(["CORRECTION: Goal (COL) Toews 03:21 P2"])
+    end
+
     it "doesn't mark a new goal, the same team's second one included" do
       read
       read(goal("MacKinnon"))

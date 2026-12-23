@@ -18,6 +18,10 @@ like a new goal. To say it is a correction, the ticker needs to know which earli
   to game, and the display remembers games for as long as it runs. A goal with neither, from an older
   recording, is known by its team, period and clock.
 
+  `sports_ingest` keys its goal diff on `eventId` because it is stable for the game (its ADR 0020).
+- **Items that share an id in one read** are compared as one group: they are a correction only if a
+  version seen before has gone.
+
 ## Alternatives considered
 
 - **Match on team, period and clock only,** as the animation rules do. A corrected time would read as a new
@@ -26,7 +30,8 @@ like a new goal. To say it is a correction, the ticker needs to know which earli
 
 ## Consequences
 
-- The animation rules are unchanged and keep their own ids.
+- The animation rules use the same id for a goal, so one credited to the other team scrolls as a
+  correction and plays nothing.
 - If a feed gave a corrected goal a new `eventId`, it would scroll unmarked, as it does today.
 - A feed that flips between two versions of a goal scrolls a correction at each flip. Before, the older
   version never scrolled twice.

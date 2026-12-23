@@ -250,15 +250,16 @@ module Scoreboard
     def queue_new_items(canvas, row, band, state, step)
       game = GameKey.for(state)
       new_game = @known_games.add?(game)
-      state.ticker_items.each do |item|
-        key = [game, item.id]
-        seen = @seen_items[key]
-        next if seen == item
+      state.ticker_items.group_by(&:id).each do |id, items|
+        seen = @seen_items.fetch([game, id], [])
+        fresh = items.uniq - seen
+        next if fresh.empty?
 
-        @seen_items[key] = item
+        @seen_items[[game, id]] = items
         next if new_game && !@scroll_history
 
-        enqueue(canvas, row, band, seen ? Ticker::Correction.new(item) : item, step)
+        corrected = !(seen - items).empty?
+        fresh.each { |item| enqueue(canvas, row, band, corrected ? Ticker::Correction.new(item) : item, step) }
       end
     end
 
