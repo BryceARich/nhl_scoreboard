@@ -12,12 +12,12 @@ module Scoreboard
   #   logo.width # => 20
   #   logo.draw(canvas, 54, 6)
   class PpmImage
-    # Matches a P6 header: the magic, width, height and maxval, with `#` comments allowed between
-    # fields. One whitespace byte follows maxval, and the pixel data starts after it.
     # The color that means "transparent". P6 has no alpha channel, so a logo keys out its
     # transparent pixels to this color, and {#draw} skips them. No logo uses it for art.
     TRANSPARENT = [255, 0, 255].freeze
 
+    # Matches a P6 header: the magic, width, height and maxval, with `#` comments allowed between
+    # fields. One whitespace byte follows maxval, and the pixel data starts after it.
     HEADER = /\AP6\s+(?:#[^\n]*\n\s*)*(\d+)\s+(?:#[^\n]*\n\s*)*(\d+)\s+(?:#[^\n]*\n\s*)*(\d+)\s/
 
     # @return [Integer] the number of columns.
@@ -97,7 +97,8 @@ module Scoreboard
     end
 
     # Draws every pixel onto a canvas, except {TRANSPARENT} pixels, which leave the canvas as it
-    # was. The canvas clips anything outside its bounds.
+    # was. The canvas clips anything outside its bounds. It reads the bytes in place and makes no
+    # objects per pixel, because every logo is drawn again on every redraw.
     #
     # @param canvas [FakeCanvas, Canvas] any object with `set_pixel(x, y, r, g, b)`.
     # @param x [Integer] the canvas column of the image's left edge.
@@ -106,12 +107,17 @@ module Scoreboard
     # @example
     #   logo.draw(canvas, 54, 6)
     def draw(canvas, x, y)
+      clear_red, clear_green, clear_blue = TRANSPARENT
+      offset = 0
       height.times do |row|
         width.times do |column|
-          color = pixel(column, row)
-          next if color == TRANSPARENT
+          red = @data.getbyte(offset)
+          green = @data.getbyte(offset + 1)
+          blue = @data.getbyte(offset + 2)
+          offset += 3
+          next if red == clear_red && green == clear_green && blue == clear_blue
 
-          canvas.set_pixel(x + column, y + row, *color)
+          canvas.set_pixel(x + column, y + row, red, green, blue)
         end
       end
       nil
