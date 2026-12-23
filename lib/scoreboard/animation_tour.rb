@@ -8,7 +8,8 @@ module Scoreboard
   # Plays team animations one after another on the first board, with no game and no live event, so
   # the maintainer can check each team's art on the panels (`bin/play_animation`). It draws and
   # plays through {GameDisplay#play}, the path a live game uses, and shows a scoreboard between
-  # animations, or a blank board for a sport with no scoreboard to show yet. It stops cleanly on Ctrl-C and leaves the boards blank.
+  # animations, or a blank board for a sport with no scoreboard to show yet. It stops cleanly on
+  # Ctrl-C and leaves the boards blank.
   #
   # @example
   #   entries = Scoreboard::AnimationTour.plan(library, state.sport, team: "col")
@@ -67,12 +68,13 @@ module Scoreboard
     # @param clock [#call] seconds, monotonic; the same clock the display was built with.
     # @param sleeper [#call] waits the given seconds.
     # @param publish [#call, nil] given each canvas drawn, such as a preview server's publish.
-    # @raise [ArgumentError] if +pause+ is negative.
+    # @raise [ArgumentError] if +pause+ is negative, or there is neither a +state+ nor a +sport+.
     # @example
     #   Scoreboard::AnimationTour.new(display: display, library: library, state: state, pause: 1)
     def initialize(display:, library:, state: nil, sport: state&.sport, pause: DEFAULT_PAUSE, out: $stdout,
       clock: AnimationOverlay::CLOCK, sleeper: ->(seconds) { sleep(seconds) }, publish: nil)
       raise ArgumentError, "pause can't be negative" if pause.negative?
+      raise ArgumentError, "give a state or a sport" unless sport
 
       @display = display
       @library = library

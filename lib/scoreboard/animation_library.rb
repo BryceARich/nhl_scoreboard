@@ -6,9 +6,10 @@ require_relative "board_shape"
 
 module Scoreboard
   # The team animations under `assets/animations/<logo name>/<event>.gif`, such as
-  # `avalanche/win.gif` or `nfl/broncos/win.gif`. The sport gives the logo name, so two sports' teams with one code have their
-  # own files. Each file is read the first time it's asked for and kept. A file that's missing or
-  # broken is logged once and gives nil from then on, so the scoreboard carries on without it.
+  # `avalanche/win.gif` or `nfl/broncos/win.gif`. The sport gives the logo name, so two sports' teams
+  # with one code have their own files. Each file is read the first time it's asked for and kept. A
+  # file that's missing or broken is logged once and gives nil from then on, so the scoreboard carries
+  # on without it.
   #
   # @example
   #   library = Scoreboard::AnimationLibrary.new

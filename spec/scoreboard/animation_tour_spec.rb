@@ -134,6 +134,10 @@ RSpec.describe Scoreboard::AnimationTour do
       expect(rounds).to eq(4)
     end
 
+    it "needs a state or a sport" do
+      expect { described_class.new(display: display, library: library) }.to raise_error(ArgumentError, "give a state or a sport")
+    end
+
     it "rejects a negative pause" do
       expect { described_class.new(display: display, library: library, state: state, pause: -1) }.to raise_error(ArgumentError)
     end
