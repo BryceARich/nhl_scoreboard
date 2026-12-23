@@ -162,6 +162,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- The project is now called Scoreboard, not `nhl_scoreboard`: the Ruby module is `Scoreboard`, the library is in
+  `lib/scoreboard/`, and the Pi's service, settings file, logs and log rotation are named `scoreboard`
+  (`SCOREBOARD_ARGS` in `/etc/scoreboard.env`; `NHL_FAVORITE_TEAM` stays). On a Pi with the old service,
+  `script/pi/provision` carries its settings, CPU and logs over and removes it. Steps in `docs/RENAME.md`.
+  Decision in ADR 0157. Build order: C1-74.
 - The Colorado Avalanche's animations are redrawn: a crack and one continuous slide that buries the panel (goal), an
   original yeti that drops onto the summit and roars the snow down (win), and a skier who stops hard and throws a wall
   of powder (power play, penalty kill). Each ends in textured snow that slides off the unchanged card. A team can pick

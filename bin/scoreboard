@@ -18,23 +18,23 @@
 
 require "optparse"
 require "sports_ingest/nhl"
-require_relative "../lib/nhl_scoreboard"
+require_relative "../lib/scoreboard"
 
 panel_settings = {}
-options = {favorite: ENV["NHL_FAVORITE_TEAM"], dwell: NhlScoreboard::GamePicker::DEFAULT_DWELL, delay: 0, refresh_limit: 0, stat_seconds: NhlScoreboard::StatRotation::DEFAULT_SECONDS}
+options = {favorite: ENV["NHL_FAVORITE_TEAM"], dwell: Scoreboard::GamePicker::DEFAULT_DWELL, delay: 0, refresh_limit: 0, stat_seconds: Scoreboard::StatRotation::DEFAULT_SECONDS}
 parser = OptionParser.new do |opts|
   opts.banner = "usage: bin/scoreboard path/to/font.bdf [options]"
   opts.on("--favorite TRI", "favorite team's code, such as COL; its game takes the first board while it plays today (default $NHL_FAVORITE_TEAM)") { |tri| options[:favorite] = tri }
-  opts.on("--dwell SECONDS", Float, "seconds each game holds its board in the rotation (default #{NhlScoreboard::GamePicker::DEFAULT_DWELL})") { |s| options[:dwell] = s }
-  opts.on("--stat-seconds SECONDS", Float, "seconds each team stat holds the band under the boards (default #{NhlScoreboard::StatRotation::DEFAULT_SECONDS})") { |s| options[:stat_seconds] = s }
+  opts.on("--dwell SECONDS", Float, "seconds each game holds its board in the rotation (default #{Scoreboard::GamePicker::DEFAULT_DWELL})") { |s| options[:dwell] = s }
+  opts.on("--stat-seconds SECONDS", Float, "seconds each team stat holds the band under the boards (default #{Scoreboard::StatRotation::DEFAULT_SECONDS})") { |s| options[:stat_seconds] = s }
   opts.on("--delay SECONDS", Float, "seconds to hold the boards back from the live feed, to line them up with a delayed TV broadcast (default 0)") { |s| options[:delay] = s }
   opts.on("--boards N", Integer, "how many boards (default: a full grid of the panels)") { |n| options[:boards] = n }
   opts.on("--columns N", Integer, "boards per row (default: all on one row)") { |n| options[:columns] = n }
   opts.on("--refresh-limit HZ", Integer, "cap the panels' refresh rate in Hz, 0 for the library's default (default 0); lower it if the panels flicker") { |hz| options[:refresh_limit] = hz }
   opts.on("--preview PORT", Integer, "serve the frames the panels show to a browser at http://ADDR:PORT, for a trusted home network only (default: off)") { |port| options[:preview] = port }
-  opts.on("--preview-bind ADDR", "with --preview, the address to bind (default #{NhlScoreboard::LivePreview::DEFAULT_BIND}); the preview has no authentication, so a LAN address or 0.0.0.0 is a choice, and never forward the port through the router") { |addr| options[:preview_bind] = addr }
-  opts.on("--preview-fps FPS", Float, "with --preview, the most frames a second encoded for a viewer (default #{NhlScoreboard::LivePreview::DEFAULT_FPS})") { |fps| options[:preview_fps] = fps }
-  NhlScoreboard::MatrixFlags.define(opts, panel_settings)
+  opts.on("--preview-bind ADDR", "with --preview, the address to bind (default #{Scoreboard::LivePreview::DEFAULT_BIND}); the preview has no authentication, so a LAN address or 0.0.0.0 is a choice, and never forward the port through the router") { |addr| options[:preview_bind] = addr }
+  opts.on("--preview-fps FPS", Float, "with --preview, the most frames a second encoded for a viewer (default #{Scoreboard::LivePreview::DEFAULT_FPS})") { |fps| options[:preview_fps] = fps }
+  Scoreboard::MatrixFlags.define(opts, panel_settings)
   opts.on("--check", "check the options, print the panel layout and exit") { options[:check] = true }
 end
 parser.parse!
@@ -46,9 +46,9 @@ abort "--refresh-limit can't be negative" if options[:refresh_limit].negative?
 abort "--preview-bind and --preview-fps need --preview PORT" if !options[:preview] && (options[:preview_bind] || options[:preview_fps])
 abort "--preview-fps must be above 0" if options[:preview_fps] && !options[:preview_fps].positive?
 settings, grid = begin
-  settings = NhlScoreboard::MatrixSettings.new(limit_refresh_rate_hz: options[:refresh_limit], **panel_settings)
-  [settings, NhlScoreboard::BoardGrid.from_options(canvas_width: settings.width, canvas_height: settings.height, boards: options[:boards], columns: options[:columns])]
-rescue NhlScoreboard::Error, ArgumentError => e
+  settings = Scoreboard::MatrixSettings.new(limit_refresh_rate_hz: options[:refresh_limit], **panel_settings)
+  [settings, Scoreboard::BoardGrid.from_options(canvas_width: settings.width, canvas_height: settings.height, boards: options[:boards], columns: options[:columns])]
+rescue Scoreboard::Error, ArgumentError => e
   abort e.message
 end
 if options[:check]
@@ -56,26 +56,26 @@ if options[:check]
   exit
 end
 
-font = NhlScoreboard::Font.load(font_path)
+font = Scoreboard::Font.load(font_path)
 # Load the logos before the matrix opens: the library drops root's privileges once the GPIO is set up,
 # and a user who can't enter the checkout's parent folder then can't read them (docs/RESUME.md, gotchas).
-logos = NhlScoreboard::LogoLibrary.load
+logos = Scoreboard::LogoLibrary.load
 begin
-  NhlScoreboard::Matrix.open(settings) do |matrix|
+  Scoreboard::Matrix.open(settings) do |matrix|
     if options[:preview]
-      matrix = NhlScoreboard::LivePreview.start(matrix, shadow_font: NhlScoreboard::BdfFont.load(font_path), port: options[:preview],
-        host: options[:preview_bind] || NhlScoreboard::LivePreview::DEFAULT_BIND, fps: options[:preview_fps] || NhlScoreboard::LivePreview::DEFAULT_FPS)
+      matrix = Scoreboard::LivePreview.start(matrix, shadow_font: Scoreboard::BdfFont.load(font_path), port: options[:preview],
+        host: options[:preview_bind] || Scoreboard::LivePreview::DEFAULT_BIND, fps: options[:preview_fps] || Scoreboard::LivePreview::DEFAULT_FPS)
     end
-    display = NhlScoreboard::GameDisplay.for_font(matrix, font, logos, favorite: options[:favorite], grid: grid, stat_seconds: options[:stat_seconds])
-    live_games = NhlScoreboard::LiveGames.new(goals: ->(id) { SportsIngest::NHL.goals(id) }, player: ->(id) { SportsIngest::NHL.player(id) },
+    display = Scoreboard::GameDisplay.for_font(matrix, font, logos, favorite: options[:favorite], grid: grid, stat_seconds: options[:stat_seconds])
+    live_games = Scoreboard::LiveGames.new(goals: ->(id) { SportsIngest::NHL.goals(id) }, player: ->(id) { SportsIngest::NHL.player(id) },
       team_stats: ->(id) { SportsIngest::NHL.team_stats(id) })
-    loop_ = NhlScoreboard::MainLoop.new(
-      source: NhlScoreboard::DayScores.new(scores: ->(date) { live_games.call(SportsIngest::NHL.scores(date: date)) }),
+    loop_ = Scoreboard::MainLoop.new(
+      source: Scoreboard::DayScores.new(scores: ->(date) { live_games.call(SportsIngest::NHL.scores(date: date)) }),
       display: display,
-      picker: NhlScoreboard::GamePicker.new(favorite: options[:favorite], dwell: options[:dwell], board_count: grid.boards),
+      picker: Scoreboard::GamePicker.new(favorite: options[:favorite], dwell: options[:dwell], board_count: grid.boards),
       poll_interval: ->(game) { SportsIngest::NHL::PollInterval.for_phase(game.phase) },
       delay: options[:delay],
-      animations: NhlScoreboard::TeamAnimations.new(display: display, board_count: grid.boards, favorite: options[:favorite])
+      animations: Scoreboard::TeamAnimations.new(display: display, board_count: grid.boards, favorite: options[:favorite])
     )
     loop_.run
   end

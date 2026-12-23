@@ -39,7 +39,7 @@ concern, so it belongs here.
 - Replay of a backfill drifts from the real clock by each stoppage's length. The goals, scores and
   periods are exact.
 - The `at` of a backfill snapshot is game time, not a read time. Replay only uses the differences
-  between reads, so it works either way; [`GameRecording`](../../lib/nhl_scoreboard/game_recording.rb)
+  between reads, so it works either way; [`GameRecording`](../../lib/scoreboard/game_recording.rb)
   documents both.
 - Reading the play-by-play from the NHL still needs the `sports_ingest` gem in this repo. That
   decision is the open question on #19.

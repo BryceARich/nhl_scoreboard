@@ -10,13 +10,13 @@ Claude contributes as **BryceAIRich**; the rules are in
 
    ```bash
    git config --local claude.botUser BryceAIRich
-   git remote add bot https://BryceAIRich@github.com/BryceARich/nhl_scoreboard.git
+   git remote add bot https://BryceAIRich@github.com/BryceARich/scoreboard.git
    git config --local --add 'credential.https://BryceAIRich@github.com.helper' ''
    git config --local --add 'credential.https://BryceAIRich@github.com.helper' \
      '!f() { test "$1" = get && echo username=BryceAIRich && echo "password=$(gh auth token --user BryceAIRich)"; }; f'
    ```
 
-Check it: `GH_TOKEN=$(gh auth token --user BryceAIRich) gh api repos/BryceARich/nhl_scoreboard -q .permissions.push`
+Check it: `GH_TOKEN=$(gh auth token --user BryceAIRich) gh api repos/BryceARich/scoreboard -q .permissions.push`
 should print `true`.
 
 ## The ruleset on `main`
@@ -45,14 +45,14 @@ New ruleset → Import a ruleset and pick the JSON file, or run this with your o
 `gh`:
 
 ```bash
-gh api -X POST repos/BryceARich/nhl_scoreboard/rulesets --input .github/rulesets/main.json
+gh api -X POST repos/BryceARich/scoreboard/rulesets --input .github/rulesets/main.json
 ```
 
 **Check it:** this should list `pull_request` with `require_code_owner_review: true`, along with
 `required_status_checks`, `non_fast_forward` and `deletion`:
 
 ```bash
-gh api repos/BryceARich/nhl_scoreboard/rules/branches/main
+gh api repos/BryceARich/scoreboard/rules/branches/main
 ```
 
 The bypass list only shows to an admin, on the ruleset's settings page.

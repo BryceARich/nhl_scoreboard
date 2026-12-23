@@ -1,6 +1,6 @@
-# nhl_scoreboard
+# Scoreboard
 
-A live NHL scoreboard on LED matrix panels driven by a Raspberry Pi, written in Ruby. Game data
+A live scoreboard for NHL games on LED matrix panels driven by a Raspberry Pi, written in Ruby. Game data
 comes from the [sports_ingest](https://github.com/BryceARich/sports_ingest) gem. It replaces the
 Python scoreboard in NHL_Apps (`led_scoreboard.py`).
 
@@ -22,6 +22,7 @@ Python scoreboard in NHL_Apps (`led_scoreboard.py`).
 | [`docs/BOT_ACCOUNT.md`](docs/BOT_ACCOUNT.md) | Setting up the account Claude contributes as, and the ruleset on `main` |
 | [`CHANGELOG.md`](CHANGELOG.md) | What changed |
 | [`docs/WORKTREES.md`](docs/WORKTREES.md) | Finding a ticket's branch and worktree |
+| [`docs/RENAME.md`](docs/RENAME.md) | Moving the repo, clones and Pi from the old `nhl_scoreboard` name |
 | [`docs/GAME_DATA.md`](docs/GAME_DATA.md) | Where game data lives, and fetching it |
 
 ## Quick start
@@ -78,5 +79,5 @@ script/claude/run bin/replay_night ~/rpi-rgb-led-matrix/fonts/5x7.bdf ~/nhl-game
 Use 15 or 20 for longer gaps between goals. Fetching a night is in
 [`docs/RESUME.md`](docs/RESUME.md#fake-canvas-on-the-mac).
 
-Work is tracked in [issues](https://github.com/BryceARich/nhl_scoreboard/issues) titled
+Work is tracked in [issues](https://github.com/BryceARich/scoreboard/issues) titled
 `[C1-yy]`, in build order.

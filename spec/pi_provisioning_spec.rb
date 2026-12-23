@@ -6,8 +6,8 @@ require "open3"
 # is checked by hand (docs/RESUME.md, "Running on boot").
 RSpec.describe "Pi provisioning" do
   root = File.expand_path("..", __dir__)
-  unit = File.read(File.join(root, "deploy/nhl-scoreboard.service"))
-  logrotate = File.read(File.join(root, "deploy/nhl-scoreboard.logrotate"))
+  unit = File.read(File.join(root, "deploy/scoreboard.service"))
+  logrotate = File.read(File.join(root, "deploy/scoreboard.logrotate"))
 
   def directives(text)
     text.lines.map(&:strip).reject { |line| line.empty? || line.start_with?("#") || line.start_with?("[") }
@@ -24,16 +24,16 @@ RSpec.describe "Pi provisioning" do
   it "runs bin/scoreboard from the checkout, with its flags read from the env file" do
     exec_start = directives(unit).find { |line| line.start_with?("ExecStart=") }
 
-    # $NHL_SCOREBOARD_ARGS, not ${...}: systemd splits $VAR on spaces, so each flag is an argument.
-    expect(exec_start).to eq("ExecStart=@BUNDLE@ exec @RUBY@ bin/scoreboard @FONT@ $NHL_SCOREBOARD_ARGS")
-    expect(directives(unit)).to include("WorkingDirectory=@APP_DIR@", "EnvironmentFile=/etc/nhl-scoreboard.env")
+    # $SCOREBOARD_ARGS, not ${...}: systemd splits $VAR on spaces, so each flag is an argument.
+    expect(exec_start).to eq("ExecStart=@BUNDLE@ exec @RUBY@ bin/scoreboard @FONT@ $SCOREBOARD_ARGS")
+    expect(directives(unit)).to include("WorkingDirectory=@APP_DIR@", "EnvironmentFile=/etc/scoreboard.env")
   end
 
   it "appends to the log that logrotate rotates" do
     output = directives(unit).find { |line| line.start_with?("StandardOutput=") }
 
-    expect(output).to eq("StandardOutput=append:/var/log/nhl-scoreboard/scoreboard.log")
-    expect(logrotate).to include("/var/log/nhl-scoreboard/*.log {")
+    expect(output).to eq("StandardOutput=append:/var/log/scoreboard/scoreboard.log")
+    expect(logrotate).to include("/var/log/scoreboard/*.log {")
     expect(directives(logrotate)).to include("copytruncate", "daily")
   end
 
@@ -42,7 +42,7 @@ RSpec.describe "Pi provisioning" do
 
     expect(text).to include("--boards", "--columns", "--dwell", "--delay", "--stat-seconds", "--refresh-limit", "--isolcpus")
     expect(text).to include("--preview", "--preview-bind", "--preview-fps")
-    expect(text).to include("/boot/firmware/cmdline.txt", "CPUAffinity=", "NHL_SCOREBOARD_ARGS=")
+    expect(text).to include("/boot/firmware/cmdline.txt", "CPUAffinity=", "SCOREBOARD_ARGS=")
   end
 
   it "has a provision script that takes the panel layout and checks it" do

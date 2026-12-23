@@ -76,9 +76,9 @@ with the `--led-*` flags if your panels aren't the default ([HARDWARE](HARDWARE.
 then start the service again:
 
 ```bash
-sudo systemctl stop nhl-scoreboard
+sudo systemctl stop scoreboard
 sudo "$(mise which ruby)" bin/play_animation COL
-sudo systemctl start nhl-scoreboard
+sudo systemctl start scoreboard
 ```
 
 To watch the same frames from another device while the panels play, add `--preview PORT`. It has no

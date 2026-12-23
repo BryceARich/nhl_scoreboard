@@ -15,7 +15,7 @@
 # address. Ctrl-C stops it and leaves the panels blank.
 
 require "optparse"
-require_relative "../lib/nhl_scoreboard"
+require_relative "../lib/scoreboard"
 
 # Under sudo, ~ is root's home, so look in the home of the user who ran sudo.
 FONT_HOME = (ENV["SUDO_USER"].to_s.empty? ? "~" : "~#{ENV["SUDO_USER"]}")
@@ -23,19 +23,19 @@ DEFAULT_FONT = File.expand_path("#{FONT_HOME}/rpi-rgb-led-matrix/fonts/5x7.bdf")
 DEMO_STATE = File.expand_path("../assets/demo_game.json", __dir__)
 
 panel_settings = {}
-options = {pause: NhlScoreboard::AnimationTour::DEFAULT_PAUSE, font: DEFAULT_FONT}
+options = {pause: Scoreboard::AnimationTour::DEFAULT_PAUSE, font: DEFAULT_FONT}
 parser = OptionParser.new do |opts|
   opts.banner = "usage: bin/play_animation TEAM [EVENT] [options] | bin/play_animation --all [EVENT] [options]\n" \
-    "events: #{NhlScoreboard::AnimationLibrary::EVENTS.join(", ")}"
+    "events: #{Scoreboard::AnimationLibrary::EVENTS.join(", ")}"
   opts.on("--all", "every team in turn") { options[:all] = true }
   opts.on("--loop", "go round again until Ctrl-C") { options[:repeat] = true }
-  opts.on("--pause SECONDS", Float, "scoreboard between animations (default #{NhlScoreboard::AnimationTour::DEFAULT_PAUSE})") { |s| options[:pause] = s }
+  opts.on("--pause SECONDS", Float, "scoreboard between animations (default #{Scoreboard::AnimationTour::DEFAULT_PAUSE})") { |s| options[:pause] = s }
   opts.on("--font FILE", "BDF font (default #{DEFAULT_FONT})") { |file| options[:font] = file }
   opts.on("--serve PORT", Integer, "use the fake panels, shown at http://127.0.0.1:PORT, not the real ones") { |port| options[:serve] = port }
   opts.on("--preview PORT", Integer, "also serve what the real panels show at http://ADDR:PORT, for a trusted network only (default: off)") { |port| options[:preview] = port }
-  opts.on("--preview-bind ADDR", "with --preview, the address to bind (default #{NhlScoreboard::LivePreview::DEFAULT_BIND}); it has no authentication, so use a Tailscale or LAN address, never forward the port") { |addr| options[:preview_bind] = addr }
-  opts.on("--preview-fps FPS", Float, "with --preview, the most frames a second encoded (default #{NhlScoreboard::LivePreview::DEFAULT_FPS})") { |fps| options[:preview_fps] = fps }
-  NhlScoreboard::MatrixFlags.define(opts, panel_settings)
+  opts.on("--preview-bind ADDR", "with --preview, the address to bind (default #{Scoreboard::LivePreview::DEFAULT_BIND}); it has no authentication, so use a Tailscale or LAN address, never forward the port") { |addr| options[:preview_bind] = addr }
+  opts.on("--preview-fps FPS", Float, "with --preview, the most frames a second encoded (default #{Scoreboard::LivePreview::DEFAULT_FPS})") { |fps| options[:preview_fps] = fps }
+  Scoreboard::MatrixFlags.define(opts, panel_settings)
 end
 parser.parse!
 
@@ -46,43 +46,43 @@ abort "--preview-bind and --preview-fps need --preview PORT" if !options[:previe
 abort "--preview-fps must be above 0" if options[:preview_fps] && !options[:preview_fps].positive?
 abort "--preview is for the real panels; --serve already shows the fake ones" if options[:preview] && options[:serve]
 
-library = NhlScoreboard::AnimationLibrary.new
+library = Scoreboard::AnimationLibrary.new
 entries = begin
-  NhlScoreboard::AnimationTour.plan(library, team: team, event: event, all: options[:all])
-rescue NhlScoreboard::Error => e
+  Scoreboard::AnimationTour.plan(library, team: team, event: event, all: options[:all])
+rescue Scoreboard::Error => e
   abort e.message
 end
 abort "nothing to play" if entries.empty?
 
-state = NhlScoreboard::GameState.load(DEMO_STATE)
-logos = NhlScoreboard::LogoLibrary.load
+state = Scoreboard::GameState.load(DEMO_STATE)
+logos = Scoreboard::LogoLibrary.load
 settings = begin
-  NhlScoreboard::MatrixSettings.new(**panel_settings)
-rescue NhlScoreboard::Error, ArgumentError => e
+  Scoreboard::MatrixSettings.new(**panel_settings)
+rescue Scoreboard::Error, ArgumentError => e
   abort e.message
 end
 
 play = lambda do |matrix, font, publish|
-  display = NhlScoreboard::GameDisplay.for_font(matrix, font, logos)
-  NhlScoreboard::AnimationTour.new(display: display, library: library, state: state, pause: options[:pause], publish: publish)
+  display = Scoreboard::GameDisplay.for_font(matrix, font, logos)
+  Scoreboard::AnimationTour.new(display: display, library: library, state: state, pause: options[:pause], publish: publish)
     .run(entries, repeat: options[:repeat])
 end
 
 if options[:serve]
-  font = NhlScoreboard::BdfFont.load(options[:font])
-  matrix = NhlScoreboard::FakeMatrix.new(settings)
-  server = NhlScoreboard::PreviewServer.new(port: options[:serve])
+  font = Scoreboard::BdfFont.load(options[:font])
+  matrix = Scoreboard::FakeMatrix.new(settings)
+  server = Scoreboard::PreviewServer.new(port: options[:serve])
   listener = server.listen
   Thread.new { server.serve(listener) }
   puts "fake panels at http://127.0.0.1:#{server.port} (Ctrl-C to stop)"
   play.call(matrix, font, ->(canvas) { server.publish(canvas, scale: 7) })
 else
-  font = NhlScoreboard::Font.load(options[:font])
+  font = Scoreboard::Font.load(options[:font])
   begin
-    NhlScoreboard::Matrix.open(settings) do |matrix|
+    Scoreboard::Matrix.open(settings) do |matrix|
       if options[:preview]
-        matrix = NhlScoreboard::LivePreview.start(matrix, shadow_font: NhlScoreboard::BdfFont.load(options[:font]), port: options[:preview],
-          host: options[:preview_bind] || NhlScoreboard::LivePreview::DEFAULT_BIND, fps: options[:preview_fps] || NhlScoreboard::LivePreview::DEFAULT_FPS)
+        matrix = Scoreboard::LivePreview.start(matrix, shadow_font: Scoreboard::BdfFont.load(options[:font]), port: options[:preview],
+          host: options[:preview_bind] || Scoreboard::LivePreview::DEFAULT_BIND, fps: options[:preview_fps] || Scoreboard::LivePreview::DEFAULT_FPS)
       end
       play.call(matrix, font, nil)
     end

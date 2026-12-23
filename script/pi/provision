@@ -4,6 +4,9 @@
 # who owns the checkout, not as root; it calls sudo for the system steps. Safe to run again: the
 # settings it writes replace the old ones. See docs/PI_SERVICE.md for each setting.
 #
+# On a Pi set up before the rename (C1-74, ADR 0157), it moves the nhl-scoreboard service's settings
+# over, with any flag given here winning, and removes that service: two would fight over the panels.
+#
 #   script/pi/provision --font ~/rpi-rgb-led-matrix/fonts/5x7.bdf --favorite COL --boards 2 --columns 2
 #
 # --tailscale installs Tailscale (C1-35, ADR 0077) and prints the command that signs in. The sign-in
@@ -14,9 +17,20 @@ IFS=$'\n\t'
 # Pinned like docs/HARDWARE.md ("Building librgbmatrix"); ADR 0008 notes the duplication.
 LIBRGBMATRIX_REPO="https://github.com/hzeller/rpi-rgb-led-matrix.git"
 LIBRGBMATRIX_COMMIT="a8dd6854580b7e2b18d0f697cec94415dd8824cd"
-CMDLINE="/boot/firmware/cmdline.txt"
-ENV_FILE="/etc/nhl-scoreboard.env"
-DROPIN_DIR="/etc/systemd/system/nhl-scoreboard.service.d"
+# Where the system files go. Only the specs set PROVISION_SYSROOT, to a scratch folder.
+SYSROOT="${PROVISION_SYSROOT:-}"
+CMDLINE="$SYSROOT/boot/firmware/cmdline.txt"
+ENV_FILE="$SYSROOT/etc/scoreboard.env"
+UNIT_FILE="$SYSROOT/etc/systemd/system/scoreboard.service"
+DROPIN_DIR="$UNIT_FILE.d"
+LOGROTATE_FILE="$SYSROOT/etc/logrotate.d/scoreboard"
+LOG_DIR="$SYSROOT/var/log/scoreboard"
+# The same files under the name used before the rename.
+OLD_ENV_FILE="$SYSROOT/etc/nhl-scoreboard.env"
+OLD_UNIT_FILE="$SYSROOT/etc/systemd/system/nhl-scoreboard.service"
+OLD_DROPIN_DIR="$OLD_UNIT_FILE.d"
+OLD_LOGROTATE_FILE="$SYSROOT/etc/logrotate.d/nhl-scoreboard"
+OLD_LOG_DIR="$SYSROOT/var/log/nhl-scoreboard"
 
 usage() {
   cat >&2 <<'USAGE'
@@ -97,6 +111,44 @@ while [ "$#" -gt 0 ]; do
 done
 [ -n "$font" ] || [ -n "$tailscale" ] || usage
 
+# Prints a setting from the old service's env file, without the quotes systemd allows around it.
+old_setting() { sed -n -E "s/^$1=//p" "$OLD_ENV_FILE" | tail -n 1 | sed -E -e 's/^"(.*)"$/\1/' -e "s/^'(.*)'\$/\1/"; }
+
+# Fills in every setting that has no flag on this run from the old service's env file.
+carry_over_settings() {
+  local vars=(favorite boards columns dwell delay stat_seconds refresh_limit preview preview_bind preview_fps
+    led_rows led_cols led_chain led_parallel led_pixel_mapper)
+  local words=() var known value i=0
+  [ -r "$OLD_ENV_FILE" ] || die "can't read $OLD_ENV_FILE, which has the old service's settings"
+  for var in "${vars[@]}"; do local "old_$var="; done
+  old_favorite=$(old_setting NHL_FAVORITE_TEAM)
+  IFS=' ' read -r -a words <<<"$(old_setting NHL_SCOREBOARD_ARGS)" || true
+  while [ "$i" -lt "${#words[@]}" ]; do
+    case "${words[$i]}" in
+      --*=*) value="${words[$i]#*=}" ;;
+      *) value="${words[$((i + 1))]:-}" ;;
+    esac
+    known=""
+    for var in "${vars[@]}"; do
+      if [ "${words[$i]%%=*}" = "--${var//_/-}" ]; then
+        printf -v "old_$var" '%s' "$value"
+        known=1
+      fi
+    done
+    [ -n "$known" ] || die "can't carry over '${words[$i]}' from $OLD_ENV_FILE; correct or remove it there, then run this again"
+    case "${words[$i]}" in --*=*) i=$((i + 1)) ;; *) i=$((i + 2)) ;; esac
+  done
+  for var in "${vars[@]}"; do
+    known="old_$var"
+    [ -n "${!var}" ] || printf -v "$var" '%s' "${!known}"
+  done
+}
+
+if [ -n "$font" ] && [ -e "$OLD_ENV_FILE" ]; then
+  echo "== Carrying over the settings in $OLD_ENV_FILE"
+  carry_over_settings
+fi
+
 # Check the values here, so a typo fails now and not on the service's first start.
 int_re='^[0-9]+$'
 num_re='^[0-9]+(\.[0-9]+)?$'
@@ -115,7 +167,7 @@ for flag in rows cols chain parallel; do
   var="led_$flag"
   [ -z "${!var}" ] || [[ "${!var}" =~ $int_re && "${!var}" -ge 1 ]] || die "--led-$flag takes a whole number of at least 1"
 done
-# No spaces or quotes: systemd splits NHL_SCOREBOARD_ARGS on them.
+# No spaces or quotes: systemd splits SCOREBOARD_ARGS on them.
 mapper_re='^[A-Za-z0-9:;,|-]+$'
 [ -z "$led_pixel_mapper" ] || [[ "$led_pixel_mapper" =~ $mapper_re ]] || die "--led-pixel-mapper takes mappers without spaces, such as U-mapper"
 [ -z "$isolcpus" ] || [[ "$isolcpus" =~ $int_re ]] || die "--isolcpus takes a CPU number, such as 3"
@@ -178,7 +230,7 @@ echo "== Panel layout"
 (cd "$root" && "$bundle_bin" exec "$ruby_bin" bin/scoreboard "$font" ${args[@]+"${args[@]}"} --check)
 
 echo "== librgbmatrix"
-if [ ! -f /usr/local/lib/librgbmatrix.so ]; then
+if [ ! -f "$SYSROOT/usr/local/lib/librgbmatrix.so" ]; then
   src="$HOME/rpi-rgb-led-matrix"
   [ -d "$src" ] || git clone "$LIBRGBMATRIX_REPO" "$src"
   git -C "$src" checkout --quiet "$LIBRGBMATRIX_COMMIT"
@@ -189,14 +241,32 @@ else
   echo "already installed"
 fi
 
+# Stops and removes the service from before the rename. Its env file goes last, so a run that fails
+# part way still finds the settings next time.
+remove_old_service() {
+  if [ -e "$OLD_UNIT_FILE" ]; then
+    echo "== Removing the old nhl-scoreboard service"
+    sudo systemctl disable --now nhl-scoreboard.service
+  fi
+  sudo rm -f "$OLD_UNIT_FILE" "$OLD_LOGROTATE_FILE"
+  sudo rm -rf "$OLD_DROPIN_DIR"
+  if [ -d "$OLD_LOG_DIR" ]; then
+    if [ -e "$LOG_DIR" ]; then
+      echo "$LOG_DIR is already there, so the old logs stay in $OLD_LOG_DIR"
+    else
+      sudo mv "$OLD_LOG_DIR" "$LOG_DIR"
+    fi
+  fi
+  sudo rm -f "$OLD_ENV_FILE"
+}
+
 echo "== Service, settings and log rotation"
-sudo install -d -m 0755 /var/log/nhl-scoreboard
 render() { sed -e "s|@APP_DIR@|$root|g" -e "s|@BUNDLE@|$bundle_bin|g" -e "s|@RUBY@|$ruby_bin|g" -e "s|@FONT@|$font|g" "$1"; }
-render "$root/deploy/nhl-scoreboard.service" | sudo tee /etc/systemd/system/nhl-scoreboard.service >/dev/null
-sudo install -m 0644 "$root/deploy/nhl-scoreboard.logrotate" /etc/logrotate.d/nhl-scoreboard
+render "$root/deploy/scoreboard.service" | sudo tee "$UNIT_FILE" >/dev/null
+sudo install -m 0644 "$root/deploy/scoreboard.logrotate" "$LOGROTATE_FILE"
 {
   printf 'NHL_FAVORITE_TEAM=%s\n' "$favorite"
-  printf 'NHL_SCOREBOARD_ARGS=%s\n' "$(IFS=' '; echo "${args[*]:-}")"
+  printf 'SCOREBOARD_ARGS=%s\n' "$(IFS=' '; echo "${args[*]:-}")"
 } | sudo tee "$ENV_FILE" >/dev/null
 sudo chmod 0644 "$ENV_FILE"
 
@@ -212,6 +282,10 @@ if [ -n "$isolcpus" ]; then
     sudo sed -i -E "s/\$/ isolcpus=$isolcpus/" "$CMDLINE"
     reboot_needed=1
   fi
+elif [ -e "$OLD_DROPIN_DIR/cpu.conf" ]; then
+  sudo install -d -m 0755 "$DROPIN_DIR"
+  sudo install -m 0644 "$OLD_DROPIN_DIR/cpu.conf" "$DROPIN_DIR/cpu.conf"
+  echo "Kept the old service's CPU: $(grep CPUAffinity= "$DROPIN_DIR/cpu.conf")"
 else
   sudo rm -f "$DROPIN_DIR/cpu.conf"
   echo "No --isolcpus: the service isn't pinned. An isolcpus= already on the kernel command line is left alone; see docs/PI_SERVICE.md to remove it."
@@ -219,11 +293,13 @@ fi
 
 [ -z "$tailscale" ] || install_tailscale
 
+remove_old_service
+sudo install -d -m 0755 "$LOG_DIR"
 sudo systemctl daemon-reload
-sudo systemctl enable nhl-scoreboard.service
+sudo systemctl enable scoreboard.service
 if [ -n "$reboot_needed" ]; then
   echo "The kernel command line changed: reboot with 'sudo reboot' to isolate CPU $isolcpus. The service starts on boot."
 else
-  sudo systemctl restart nhl-scoreboard.service
-  echo "Started. Follow it with: sudo journalctl -u nhl-scoreboard -f  (or tail -f /var/log/nhl-scoreboard/scoreboard.log)"
+  sudo systemctl restart scoreboard.service
+  echo "Started. Follow it with: sudo journalctl -u scoreboard -f  (or tail -f /var/log/scoreboard/scoreboard.log)"
 fi

@@ -1,13 +1,13 @@
 # frozen_string_literal: true
 
-require "nhl_scoreboard"
+require "scoreboard"
 
 RSpec.describe "the committed team animations" do
   root = File.expand_path("../assets/animations", __dir__)
   events = %w[goal penalty_kill power_play win]
 
   it "has all four events for every team TeamLogos knows" do
-    expected = NhlScoreboard::TeamLogos::FILES.values.product(events).map { |name, event| "#{name}/#{event}.gif" }
+    expected = Scoreboard::TeamLogos::FILES.values.product(events).map { |name, event| "#{name}/#{event}.gif" }
 
     expect(expected - Dir.glob("*/*.gif", base: root)).to be_empty
   end
@@ -15,7 +15,7 @@ RSpec.describe "the committed team animations" do
   it "keeps each file under a team's logo name, named after an event" do
     paths = Dir.glob("*/*", base: root)
 
-    expect(paths.map { |path| File.dirname(path) } - NhlScoreboard::TeamLogos::FILES.values).to be_empty
+    expect(paths.map { |path| File.dirname(path) } - Scoreboard::TeamLogos::FILES.values).to be_empty
     expect(paths.map { |path| File.basename(path) } - events.map { |event| "#{event}.gif" }).to be_empty
   end
 

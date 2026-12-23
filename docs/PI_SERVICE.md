@@ -10,17 +10,19 @@ On the Pi, as the user who owns the checkout (not root; the script calls `sudo` 
 
 ```bash
 script/pi/provision --font ~/rpi-rgb-led-matrix/fonts/5x7.bdf --favorite COL --boards 2 --columns 2
-sudo journalctl -u nhl-scoreboard -f
+sudo journalctl -u scoreboard -f
 ```
 
 The script runs `bin/setup`, builds librgbmatrix at the pinned commit if it isn't installed, writes
 the unit, the settings and the log rotation, then enables and restarts the service. It starts on
-boot and restarts after a crash. Logs go to `/var/log/nhl-scoreboard/scoreboard.log` (rotated daily,
+boot and restarts after a crash. Logs go to `/var/log/scoreboard/scoreboard.log` (rotated daily,
 7 kept) and to the journal.
+
+A Pi with the older `nhl-scoreboard` service moves over on its next run: see [`RENAME.md`](RENAME.md).
 
 ## The settings
 
-Every setting is a `script/pi/provision` flag. The values are kept in `/etc/nhl-scoreboard.env`.
+Every setting is a `script/pi/provision` flag. The values are kept in `/etc/scoreboard.env`.
 
 | Setting | Flag | Default | What it does |
 |---|---|---|---|
@@ -71,19 +73,19 @@ Then open `http://PI_ADDRESS:8080` (the Pi's address or `raspberrypi.local`). Th
 
 ## Change a value later
 
-The settings are in `/etc/nhl-scoreboard.env`, one line for the favorite and one for the other
+The settings are in `/etc/scoreboard.env`, one line for the favorite and one for the other
 flags:
 
 ```
 NHL_FAVORITE_TEAM=COL
-NHL_SCOREBOARD_ARGS=--boards 2 --columns 2 --dwell 10 --delay 0 --refresh-limit 0
+SCOREBOARD_ARGS=--boards 2 --columns 2 --dwell 10 --delay 0 --refresh-limit 0
 ```
 
 Edit the line, then restart the service:
 
 ```bash
-sudoedit /etc/nhl-scoreboard.env
-sudo systemctl restart nhl-scoreboard
+sudoedit /etc/scoreboard.env
+sudo systemctl restart scoreboard
 ```
 
 Or run `script/pi/provision` again with every flag you want. It rewrites the file, so **a flag you
@@ -94,7 +96,7 @@ leave out goes back to its default.** It does not touch the kernel command line 
 
 `--isolcpus CPU` does two things: it adds `isolcpus=CPU` to the kernel command line in
 `/boot/firmware/cmdline.txt`, which keeps the scheduler from running other work on that core, and it
-pins the service to that core with a systemd drop-in, `/etc/systemd/system/nhl-scoreboard.service.d/cpu.conf`.
+pins the service to that core with a systemd drop-in, `/etc/systemd/system/scoreboard.service.d/cpu.conf`.
 A Pi 3 or 4 has four cores (0 to 3), so `3` is the usual choice.
 
 ```bash
@@ -117,7 +119,7 @@ rest), delete the drop-in, and reboot:
 
 ```bash
 sudo sed -i -E 's/ ?isolcpus=[^ ]*//' /boot/firmware/cmdline.txt
-sudo rm -f /etc/systemd/system/nhl-scoreboard.service.d/cpu.conf
+sudo rm -f /etc/systemd/system/scoreboard.service.d/cpu.conf
 sudo systemctl daemon-reload
 sudo reboot
 ```
@@ -128,9 +130,9 @@ so.
 ## Check it
 
 ```bash
-systemctl status nhl-scoreboard       # active (running), and enabled
-sudo journalctl -u nhl-scoreboard -n 50
-tail -n 50 /var/log/nhl-scoreboard/scoreboard.log
+systemctl status scoreboard       # active (running), and enabled
+sudo journalctl -u scoreboard -n 50
+tail -n 50 /var/log/scoreboard/scoreboard.log
 ```
 
 A network drop doesn't stop the boards: the main loop keeps the last games up while reads fail
@@ -142,5 +144,5 @@ on a real Pi is for the maintainer.
 ## Stop it
 
 ```bash
-sudo systemctl disable --now nhl-scoreboard
+sudo systemctl disable --now scoreboard
 ```

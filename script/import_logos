@@ -8,7 +8,7 @@
 #   script/claude/run script/import_logos ../NHL_Apps/resources/tsn_pixelated_logos
 
 require "fileutils"
-require_relative "../lib/nhl_scoreboard"
+require_relative "../lib/scoreboard"
 
 SIZE = 20
 
@@ -20,7 +20,7 @@ paths = Dir.glob(File.join(source, "*.ppm")).sort
 abort "no .ppm files in #{source}" if paths.empty?
 
 paths.each do |path|
-  image = NhlScoreboard::PpmImage.load(path).resize_box(SIZE, SIZE)
+  image = Scoreboard::PpmImage.load(path).resize_box(SIZE, SIZE)
   File.binwrite(File.join(out, File.basename(path)), image.to_ppm)
 end
 puts "wrote #{paths.size} logos at #{SIZE}x#{SIZE} to #{out}"
