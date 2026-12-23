@@ -49,4 +49,4 @@ didn't, and what follows.
 | [0157](0157-migrate-the-old-service-in-provision.md) | Migrate the old service inside the provision script | Proposed |
 | [0158](0158-a-team-code-belongs-to-a-sport.md) | A team code belongs to a sport, and every game says which sport it is | Proposed |
 | [0159](0159-each-sport-supplies-its-own-parts.md) | Each sport supplies its own parts and feed, and the shared classes ask for them | Proposed |
-| [0160](0160-draw-the-weak-nfl-logos-by-hand.md) | Resize most NFL logos and draw the six weak ones by hand | Proposed |
+| [0160](0160-scale-the-nfl-logos-from-their-images.md) | Scale the NFL logos from their own images, with no redrawing | Proposed |
