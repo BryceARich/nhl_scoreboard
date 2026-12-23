@@ -1,6 +1,7 @@
 # Football animations
 
-Every NFL team has the same seven scenes, drawn in its own two colors. Files are
+Every NFL team has the same seven scenes, drawn in its own two colors, and a team can have
+[its own scene before the trophy lift](#a-teams-own-win-scene). Files are
 `assets/animations/nfl/<nickname>/<event>.gif`, such as `nfl/broncos/field_goal.gif`, in the same
 format as hockey's ([ANIMATIONS](ANIMATIONS.md#files)). Live games don't play them yet (#164).
 
@@ -38,10 +39,22 @@ art/animations/.venv/bin/python art/animations/render.py --sport nfl
 | File | Holds |
 |---|---|
 | `art/animations/football/scenes.py` | The seven events |
+| `art/animations/football/wins/` | Teams' own win scenes, one file a team |
 | `art/animations/football/figures.py` | Players by pose, the ball, the goalposts |
 | `art/animations/football/letters.py` | The narrow letters, six to a panel |
 | `lib/scoreboard/nfl/team_colors.rb` | Each team's main color and accent |
 
 After changing a color, draw again and commit the GIFs
-([ADR 0163](adr/0163-one-set-of-football-scenes-in-two-colors.md)). The art is original: no logos,
-mascots or league trophy.
+([ADR 0163](adr/0163-one-set-of-football-scenes-in-two-colors.md)). The art is original: no official logo,
+mascot or league trophy. A team's own scene may show our own drawing of its animal or idea.
+
+## A team's own win scene
+
+Add `art/animations/football/wins/<nickname>.py` (such as `bills.py` or `49ers.py`) with a
+`scene(team)` that returns about 3 to 4 seconds of 64×32 frames; `team` holds the two colors, as in
+`scenes.py`. Draw again, and that team's `win.gif` is the scene followed by the trophy lift and card
+([ADR 0186](adr/0186-join-a-teams-win-scene-to-the-lift-when-drawing.md)). To check the join:
+
+```bash
+art/animations/.venv/bin/python -m unittest discover -s art/animations/tests -t art/animations
+```
