@@ -37,6 +37,10 @@ RSpec.describe Scoreboard::NHL::PlayByPlay do
       expect(states[120].goals.first.tri_code).to eq("COL")
     end
 
+    it "names each goal by its game and play, for the ticker to tell a correction" do
+      expect(states.last.goals.first.id).to eq("9000001-2")
+    end
+
     it "names a scorer missing from the roster by its player id" do
       expect(states[600].goals.last.scorer).to eq("8002")
       expect(states[600].goals.last.tri_code).to eq("CHI")

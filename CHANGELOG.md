@@ -5,12 +5,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- Drawing a logo or an animation frame reads its bytes in place instead of making two objects for every pixel, so each
+  redraw costs much less CPU. The pixels drawn are the same. Build order: C1-92.
+
 ### Added
 
 - Every NFL team has default animations for a touchdown, field goal, two-point try, safety, interception, fumble
   recovery and win, in its own colors, under `assets/animations/nfl/`. `bin/play_animation --sport nfl` plays them.
   Live games don't yet. Decision in ADR 0163. Build order: C1-80.
 
+- A goal the NHL corrects, such as one credited to another scorer, scrolls again starting with
+  `CORRECTION:`, so it doesn't look like another goal. Decision in ADR 0172. Build order: C1-93.
 - Spec for the board preview (C1-09): the server keeps answering when a browser drops a connection mid-response. The
   fix itself is already on main. Build order: C1-09.
 

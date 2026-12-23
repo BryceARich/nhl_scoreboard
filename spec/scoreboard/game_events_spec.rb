@@ -33,6 +33,15 @@ RSpec.describe Scoreboard::GameEvents do
         .to eq([[], [["goal", "AAA"]], [], [], []])
     end
 
+    it "plays nothing for a goal the feed credits to the other team" do
+      before = game(**first_goal)
+      before.goals.first.feed_id = "1-151"
+      after = game(away: 1, goals: [["BBB", 1, "12:00"]])
+      after.goals.first.feed_id = "1-151"
+
+      expect(play(game, before, after)).to eq([[], [["goal", "AAA"]], []])
+    end
+
     it "gives a goal scored after an overturned one" do
       again = game(home: 1, goals: [["AAA", 1, "08:00"]])
       expect(play(game, game(**first_goal), game, again).last).to eq([["goal", "AAA"]])

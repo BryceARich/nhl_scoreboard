@@ -11,7 +11,7 @@ module Scoreboard
     #
     # - **Goal:** a team has more goals in the list than before; its latest one is the event. A team that
     #   scored twice while the game was away gets one. A changed scorer or clock, or a goal that drops out
-    #   of the feed and comes back, isn't a new one; a goal after an overturned one is. Shootout goals
+    #   of the feed and comes back, isn't a new one, nor is one with a feed id credited to the other team; a goal after an overturned one is. Shootout goals
     #   aren't in the list.
     # - **Power play:** a side's advantage in skaters is bigger than before, not counting the extra
     #   attacker for a pulled goalie, so a delayed penalty or a late empty net isn't one. Going from
@@ -81,9 +81,10 @@ module Scoreboard
           .map { |goal| GameEvents::Change.new(goal.tri_code, "goal", goal_id(goal)) }
       end
 
-      # @return [Array] what tells one goal from another: the team, period and clock.
+      # @return [String, Array] what tells one goal from another: {GameState::Goal#id}, which a goal
+      #   credited to the other team keeps, so it doesn't play again.
       def goal_id(goal)
-        [goal.tri_code, goal.period, goal.clock]
+        goal.id
       end
 
       # @return [Integer] the seconds on an `MM:SS` clock.

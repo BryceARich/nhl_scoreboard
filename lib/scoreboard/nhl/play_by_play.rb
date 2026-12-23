@@ -274,7 +274,8 @@ module Scoreboard
         details = play.fetch("details")
         goal = GameState::Goal.new(
           tri_code: owner_code(details), period: event.period,
-          clock: format("%02d:%02d", *event.remaining.divmod(60)), scorer: scorer_name(details.fetch("scoringPlayerId"))
+          clock: format("%02d:%02d", *event.remaining.divmod(60)), scorer: scorer_name(details.fetch("scoringPlayerId")),
+          feed_id: play["eventId"] && "#{@payload["id"]}-#{play["eventId"]}"
         )
         event.goal = goal
         event.score = [details.fetch("homeScore"), details.fetch("awayScore")]

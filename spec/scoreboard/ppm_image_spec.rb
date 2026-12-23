@@ -80,5 +80,35 @@ RSpec.describe Scoreboard::PpmImage do
       expect(canvas.pixel(2, 1)).to eq([0, 255, 0])
       expect(canvas.pixel(0, 0)).to eq([0, 0, 0])
     end
+
+    it "makes the same set_pixel calls, in the same order, as reading each pixel" do
+      # 3×2 with transparent pixels, and colors that match TRANSPARENT in one or two channels only
+      colors = [[255, 0, 255], [255, 0, 254], [255, 1, 255], [254, 0, 255], [255, 0, 255], [1, 2, 3]]
+      image = described_class.new(3, 2, colors.flatten.pack("C*"))
+      expected = [0, 1].product([0, 1, 2]).filter_map do |row, column|
+        color = image.pixel(column, row)
+        [5 + column, 7 + row, *color] unless color == described_class::TRANSPARENT
+      end
+      calls = []
+      canvas = Object.new
+      canvas.define_singleton_method(:set_pixel) { |*args| calls << args }
+
+      image.draw(canvas, 5, 7)
+
+      expect(calls).to eq(expected)
+    end
+
+    it "makes no objects per pixel" do
+      image = described_class.new(64, 32, "\x40\x80\xC0".b * (64 * 32))
+      canvas = Object.new
+      def canvas.set_pixel(_x, _y, _red, _green, _blue) = nil
+      image.draw(canvas, 0, 0) # the first call may fill Ruby's own caches
+
+      before = GC.stat(:total_allocated_objects)
+      image.draw(canvas, 0, 0)
+
+      # A handful for the calls themselves, against 2,048 pixels
+      expect(GC.stat(:total_allocated_objects) - before).to be < 16
+    end
   end
 end

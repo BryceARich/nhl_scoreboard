@@ -14,7 +14,7 @@ RSpec.describe "Scoreboard::NHL.feed" do
   end
 
   it "reads today's games through the gem, as hockey states with their goals" do
-    goal = Struct.new(:side, :period, :time_remaining, :scorer_id).new(:home, 1, "12:00", 8)
+    goal = Struct.new(:side, :period, :time_remaining, :scorer_id, :game_id, :event_id).new(:home, 1, "12:00", 8, 7, 151)
     allow(SportsIngest::NHL).to receive_messages(scores: [score(:live)], goals: [goal], team_stats: nil,
       player: Struct.new(:full_name).new("A Skater"))
 

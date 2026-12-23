@@ -150,6 +150,94 @@ RSpec.describe Scoreboard::GameDisplay do
     end
   end
 
+  describe "a corrected goal (C1-93)" do
+    let(:ticker) { Scoreboard::Ticker.new(font) }
+    let(:wide_matrix) { Scoreboard::FakeMatrix.new(Scoreboard::MatrixSettings.new(rows: 32, cols: 64, chain_length: 2)) }
+    let(:display) do
+      grid = Scoreboard::BoardGrid.new(boards: 2, columns: 2)
+      described_class.new(wide_matrix, Scoreboard::NHL::ScoreboardLayout.new(font), logos, ticker: ticker, grid: grid)
+    end
+    let(:plain) { state(home: "COL", away: "CHI") }
+    let(:scrolled) { [] }
+
+    before do
+      allow(ticker).to receive(:draw_once).and_wrap_original do |draw, canvas, item, **place|
+        scrolled << ticker.text_for(item)
+        draw.call(canvas, item, **place)
+      end
+    end
+
+    def goal(scorer, clock: "03:21", feed_id: "1-151")
+      Scoreboard::NHL::GameState::Goal.new(tri_code: "COL", period: 2, clock: clock, scorer: scorer, feed_id: feed_id)
+    end
+
+    # Shows each read in turn, each after the last one's text has left the band, and returns what the
+    # last one scrolled.
+    def read(*goals)
+      @step = @step ? @step + 1000 : 0
+      scrolled.clear
+      display.show(plain.with(goals: goals), step: @step)
+      scrolled.uniq
+    end
+
+    it "scrolls again, marked, and again for a second correction" do
+      read
+      expect(read(goal("MacKinnon"))).to eq(["Goal (COL) MacKinnon 03:21 P2"])
+      expect(read(goal("Makar"))).to eq(["CORRECTION: Goal (COL) Makar 03:21 P2"])
+      expect(read(goal("Makar"))).to eq([])
+      expect(read(goal("Makar", clock: "03:25"))).to eq(["CORRECTION: Goal (COL) Makar 03:25 P2"])
+      expect(read(goal("MacKinnon", clock: "03:25"))).to eq(["CORRECTION: Goal (COL) MacKinnon 03:25 P2"])
+    end
+
+    it "scrolls two items with one id once each, and marks only a change to one" do
+      read
+      both = [goal("MacKinnon"), goal("Makar")]
+      read(*both)
+      scrolled.clear
+      display.show(plain.with(goals: both), step: @step += 100) # the second starts after the first
+
+      expect(scrolled.uniq).to include("Goal (COL) Makar 03:21 P2")
+      expect(read(*both)).to eq([])
+      expect(read(both.first)).to eq([])
+      expect(read(*both)).to eq([])
+      expect(read(both.first, goal("Toews"))).to eq(["CORRECTION: Goal (COL) Toews 03:21 P2"])
+    end
+
+    it "doesn't mark a new goal, the same team's second one included" do
+      read
+      read(goal("MacKinnon"))
+      second = goal("MacKinnon", clock: "01:00", feed_id: "1-160")
+
+      expect(read(goal("MacKinnon"), second)).to eq(["Goal (COL) MacKinnon 01:00 P2"])
+    end
+
+    it "doesn't mark a goal in the same teams' next game, though its play has the same number" do
+      read
+      read(goal("MacKinnon"))
+
+      expect(read(goal("Makar", feed_id: "2-151"))).to eq(["Goal (COL) Makar 03:21 P2"])
+    end
+
+    it "doesn't scroll a goal that drops out and comes back unchanged" do
+      read
+      read(goal("MacKinnon"))
+      read
+
+      expect(read(goal("MacKinnon"))).to eq([])
+    end
+
+    it "doesn't scroll a goal corrected before the game first appeared" do
+      expect(read(goal("Makar"))).to eq([])
+    end
+
+    it "marks a changed scorer on a goal with no id from the feed" do
+      read
+      read(goal("MacKinnon", feed_id: nil))
+
+      expect(read(goal("Makar", feed_id: nil))).to eq(["CORRECTION: Goal (COL) Makar 03:21 P2"])
+    end
+  end
+
   it "fails clearly when there are more games than boards" do
     grid = Scoreboard::BoardGrid.new(boards: 1, columns: 1)
     expect { described_class.new(matrix, Scoreboard::NHL::ScoreboardLayout.new(font), logos, grid: grid).show([state(home: "COL", away: "CHI"), state(home: "VGK", away: "CHI")]) }

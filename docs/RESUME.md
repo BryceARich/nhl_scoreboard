@@ -10,6 +10,9 @@ _Last updated: 2026-12-23 (C1-80)._
 ([ANIMATIONS](ANIMATIONS_FOOTBALL.md)). `bin/play_animation --sport nfl` plays them; live games don't until #164.
 Approving the previews and watching them on the panels are for the maintainer.
 
+**C1-93** (#172) starts a corrected goal's second scroll with `CORRECTION:` (ADR 0172). Its specs pass offline; seeing
+one during a live game on the panels is for the maintainer.
+
 **C1-76** (#159) moves everything that is hockey's own into `lib/scoreboard/nhl/` and has the shared classes ask each
 game's `Sport` for it; the loop reads one feed per sport (ADR 0159). Hockey draws the same pixels, so there is nothing
 new to check on the panels. The log's read lines now end with `(nhl)`.

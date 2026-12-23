@@ -64,6 +64,7 @@ RSpec.describe "two sports whose teams share codes" do
     let(:sport) { nfl }
     let(:live) { football(away: 6, plays: [[1, "DAL", "touchdown"]]) }
     let(:final) { football(away: 6, status: :final, period: 4, clock: nil, plays: [[1, "DAL", "touchdown"]]) }
+    let(:corrected) { football(away: 6, plays: [[1, "DAL", "safety"]]) }
     let(:payload) { [[0, football], [60, live]] }
   end
 
