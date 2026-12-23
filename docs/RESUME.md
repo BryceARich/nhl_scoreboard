@@ -2,9 +2,14 @@
 
 Start here after time away. Update this file when status or setup changes.
 
-_Last updated: 2026-12-23 (C1-93)._
+_Last updated: 2026-12-23 (C1-77)._
 
 ## Current status
+
+**C1-77** (#160) adds 20×20 logos for the 32 NFL teams in `assets/logos/nfl/` ([ADR 0160](adr/0160-scale-the-nfl-logos-from-their-images.md)).
+Each is the team's own image scaled down by `art/logos/nfl.py`, from PNGs kept outside the repo. The Panthers
+have their blue behind them. Nothing shows
+them until #161. Approving the sheet, and checking them on the panels, is for the maintainer.
 
 **C1-93** (#172) starts a corrected goal's second scroll with `CORRECTION:` (ADR 0172). Its specs pass offline; seeing
 one during a live game on the panels is for the maintainer.

@@ -12,6 +12,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- 20×20 logos for all 32 NFL teams, in `assets/logos/nfl/`, with `NFL::TeamLogos` to find them by team code.
+  Each is the team's own image scaled down, with nothing redrawn;
+  the Panthers sit on their blue so they show. Made by `art/logos/nfl.py` (ADR 0160). Nothing shows them until live NFL games do. Build order: C1-77.
 - A goal the NHL corrects, such as one credited to another scorer, scrolls again starting with
   `CORRECTION:`, so it doesn't look like another goal. Decision in ADR 0172. Build order: C1-93.
 - Spec for the board preview (C1-09): the server keeps answering when a browser drops a connection mid-response. The
