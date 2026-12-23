@@ -33,7 +33,7 @@
 
 require "json"
 require "optparse"
-require_relative "../lib/nhl_scoreboard"
+require_relative "../lib/scoreboard"
 
 # @param text [String] a comma-separated list of positive integers, such as "2,4".
 # @return [Array<Integer>] the numbers, in the order given.
@@ -48,7 +48,7 @@ def parse_list(text, name)
 end
 
 panel_settings = {}
-options = {panels: [2], favorite: ENV["NHL_FAVORITE_TEAM"], dwell: NhlScoreboard::GamePicker::DEFAULT_DWELL, delay: 0, stat_seconds: NhlScoreboard::StatRotation::DEFAULT_SECONDS}
+options = {panels: [2], favorite: ENV["NHL_FAVORITE_TEAM"], dwell: Scoreboard::GamePicker::DEFAULT_DWELL, delay: 0, stat_seconds: Scoreboard::StatRotation::DEFAULT_SECONDS}
 parser = OptionParser.new do |opts|
   opts.banner = "usage: bin/replay_night path/to/font.bdf RECORDINGS_DIR [options]"
   opts.on("--panels LIST", "boards on the panels, such as 2 or 2,4,6 (default 2)") { |s| options[:panels] = s }
@@ -56,16 +56,16 @@ parser = OptionParser.new do |opts|
   opts.on("--pace NAME", %w[game events], "game (default: game-clock speed from each start time) or events (one play a second)") { |name| options[:pace] = name.to_sym }
   opts.on("--step SECONDS", Float, "with --pace events, the seconds between plays (default 1)") { |s| options[:step] = s }
   opts.on("--favorite TRI", "favorite team's code, such as COL; its game takes the first board while it plays (default $NHL_FAVORITE_TEAM)") { |tri| options[:favorite] = tri }
-  opts.on("--dwell SECONDS", Float, "seconds each game holds its board in the rotation (default #{NhlScoreboard::GamePicker::DEFAULT_DWELL})") { |s| options[:dwell] = s }
-  opts.on("--stat-seconds SECONDS", Float, "seconds each team stat holds the band under the boards (default #{NhlScoreboard::StatRotation::DEFAULT_SECONDS})") { |s| options[:stat_seconds] = s }
+  opts.on("--dwell SECONDS", Float, "seconds each game holds its board in the rotation (default #{Scoreboard::GamePicker::DEFAULT_DWELL})") { |s| options[:dwell] = s }
+  opts.on("--stat-seconds SECONDS", Float, "seconds each team stat holds the band under the boards (default #{Scoreboard::StatRotation::DEFAULT_SECONDS})") { |s| options[:stat_seconds] = s }
   opts.on("--delay SECONDS", Float, "hold the boards back this many seconds, as bin/scoreboard --delay does (default 0)") { |s| options[:delay] = s }
   opts.on("--serve PORT", Integer, "play the layouts in a browser at real speed, at http://127.0.0.1:PORT until Ctrl-C") { |port| options[:serve] = port }
   opts.on("--hold SECONDS", Float, "with --serve, seconds each layout plays before the next (default: the whole night)") { |s| options[:hold] = s }
   opts.on("--hardware", "play on the real panels, one layout sized to them, as bin/scoreboard does (run as root on the Pi)") { options[:hardware] = true }
   opts.on("--preview PORT", Integer, "with --hardware, serve the frames the panels show to a browser, as bin/scoreboard --preview does") { |port| options[:preview] = port }
-  opts.on("--preview-bind ADDR", "with --preview, the address to bind (default #{NhlScoreboard::LivePreview::DEFAULT_BIND}); no authentication, trusted home network only") { |addr| options[:preview_bind] = addr }
-  opts.on("--preview-fps FPS", Float, "with --preview, the most frames a second encoded for a viewer (default #{NhlScoreboard::LivePreview::DEFAULT_FPS})") { |fps| options[:preview_fps] = fps }
-  NhlScoreboard::MatrixFlags.define(opts, panel_settings)
+  opts.on("--preview-bind ADDR", "with --preview, the address to bind (default #{Scoreboard::LivePreview::DEFAULT_BIND}); no authentication, trusted home network only") { |addr| options[:preview_bind] = addr }
+  opts.on("--preview-fps FPS", Float, "with --preview, the most frames a second encoded for a viewer (default #{Scoreboard::LivePreview::DEFAULT_FPS})") { |fps| options[:preview_fps] = fps }
+  Scoreboard::MatrixFlags.define(opts, panel_settings)
   opts.on("--png FILE", "write one frame per layout as a PNG instead of playing") { |file| options[:png] = file }
   opts.on("--scale N", Integer, "with --png, pixels per LED, e.g. 8 for a readable image (default 1)") { |n| options[:scale] = n }
   opts.on("--at SECONDS", Float, "with --png, the frame this many seconds into the night (default 0)") { |s| options[:at] = s }
@@ -107,21 +107,21 @@ abort "no recordings (.jsonl) or play-by-play (.json) in #{directory}" if paths.
 games = begin
   paths.map do |path|
     if path.end_with?(".jsonl")
-      NhlScoreboard::GameRecording.read(path)
+      Scoreboard::GameRecording.read(path)
     else
-      NhlScoreboard::PlayByPlay.snapshots(JSON.parse(File.read(path)), pace: pace, step: step)
+      Scoreboard::PlayByPlay.snapshots(JSON.parse(File.read(path)), pace: pace, step: step)
     end
   end
-rescue NhlScoreboard::Error, JSON::ParserError, Errno::ENOENT => e
+rescue Scoreboard::Error, JSON::ParserError, Errno::ENOENT => e
   abort e.message
 end
 night = begin
-  NhlScoreboard::NightReplay.new(games)
-rescue NhlScoreboard::Error => e
+  Scoreboard::NightReplay.new(games)
+rescue Scoreboard::Error => e
   abort e.message
 end
 
-logos = NhlScoreboard::LogoLibrary.load
+logos = Scoreboard::LogoLibrary.load
 
 # --from-period: the night starts when the favorite's game reaches that period, so every game
 # starts from the same moment. Games that started earlier show their state at that moment.
@@ -143,29 +143,29 @@ if options[:hardware]
   abort "--hardware needs one layout; give one --panels and one --columns" unless layouts.size == 1
   panels, columns = layouts.first
   settings, grid = begin
-    settings = NhlScoreboard::MatrixSettings.new(**panel_settings)
-    [settings, NhlScoreboard::BoardGrid.from_options(canvas_width: settings.width, canvas_height: settings.height, boards: panels, columns: columns)]
-  rescue NhlScoreboard::Error, ArgumentError => e
+    settings = Scoreboard::MatrixSettings.new(**panel_settings)
+    [settings, Scoreboard::BoardGrid.from_options(canvas_width: settings.width, canvas_height: settings.height, boards: panels, columns: columns)]
+  rescue Scoreboard::Error, ArgumentError => e
     abort e.message
   end
 
-  font = NhlScoreboard::Font.load(font_path)
+  font = Scoreboard::Font.load(font_path)
   begin
-    NhlScoreboard::Matrix.open(settings) do |matrix|
+    Scoreboard::Matrix.open(settings) do |matrix|
       if options[:preview]
-        matrix = NhlScoreboard::LivePreview.start(matrix, shadow_font: NhlScoreboard::BdfFont.load(font_path), port: options[:preview],
-          host: options[:preview_bind] || NhlScoreboard::LivePreview::DEFAULT_BIND, fps: options[:preview_fps] || NhlScoreboard::LivePreview::DEFAULT_FPS)
+        matrix = Scoreboard::LivePreview.start(matrix, shadow_font: Scoreboard::BdfFont.load(font_path), port: options[:preview],
+          host: options[:preview_bind] || Scoreboard::LivePreview::DEFAULT_BIND, fps: options[:preview_fps] || Scoreboard::LivePreview::DEFAULT_FPS)
       end
-      display = NhlScoreboard::GameDisplay.for_font(matrix, font, logos, favorite: options[:favorite], grid: grid, stat_seconds: options[:stat_seconds])
+      display = Scoreboard::GameDisplay.for_font(matrix, font, logos, favorite: options[:favorite], grid: grid, stat_seconds: options[:stat_seconds])
       elapsed = stopwatch.call
-      NhlScoreboard::MainLoop.new(
+      Scoreboard::MainLoop.new(
         source: -> { night.states_at(elapsed.call) },
         display: display,
-        picker: NhlScoreboard::GamePicker.new(favorite: options[:favorite], dwell: options[:dwell], board_count: grid.boards),
+        picker: Scoreboard::GamePicker.new(favorite: options[:favorite], dwell: options[:dwell], board_count: grid.boards),
         poll_interval: ->(_game) { 1 },
         clock: elapsed,
         delay: options[:delay],
-        animations: NhlScoreboard::TeamAnimations.new(display: display, board_count: grid.boards, favorite: options[:favorite])
+        animations: Scoreboard::TeamAnimations.new(display: display, board_count: grid.boards, favorite: options[:favorite])
       ).run
     end
   ensure
@@ -174,17 +174,17 @@ if options[:hardware]
   exit
 end
 
-font = NhlScoreboard::BdfFont.load(font_path)
+font = Scoreboard::BdfFont.load(font_path)
 
 # Builds the main loop's parts for one layout: the grid, the fake panels sized to it, the display and
 # the picker. The loop itself is made by {build_loop}.
 build_layout = lambda do |panels, columns, clock = nil|
-  grid = NhlScoreboard::BoardGrid.new(boards: panels, columns: columns)
-  settings = NhlScoreboard::MatrixSettings.new(rows: grid.height, cols: grid.width, chain_length: 1)
-  matrix = NhlScoreboard::FakeMatrix.new(settings)
-  display = NhlScoreboard::GameDisplay.for_font(matrix, font, logos, favorite: options[:favorite], grid: grid,
+  grid = Scoreboard::BoardGrid.new(boards: panels, columns: columns)
+  settings = Scoreboard::MatrixSettings.new(rows: grid.height, cols: grid.width, chain_length: 1)
+  matrix = Scoreboard::FakeMatrix.new(settings)
+  display = Scoreboard::GameDisplay.for_font(matrix, font, logos, favorite: options[:favorite], grid: grid,
     stat_seconds: options[:stat_seconds], clock: clock)
-  picker = NhlScoreboard::GamePicker.new(favorite: options[:favorite], dwell: options[:dwell], board_count: grid.boards)
+  picker = Scoreboard::GamePicker.new(favorite: options[:favorite], dwell: options[:dwell], board_count: grid.boards)
   [display, picker]
 end
 
@@ -208,7 +208,7 @@ if options[:png]
 else
   scale = 7
   first_display, first_picker = build_layout.call(*layouts.first)
-  server = NhlScoreboard::PreviewServer.new(port: options[:serve])
+  server = Scoreboard::PreviewServer.new(port: options[:serve])
   server.publish(first_display.show(first_picker.boards(night.states_at(offset), now: offset)), scale: scale)
   listener = server.listen
   Thread.new do
@@ -219,15 +219,15 @@ else
         display, picker = build_layout.call(panels, columns)
         real = stopwatch.call
         night_time = -> { offset + real.call }
-        served = NhlScoreboard::ServedDisplay.new(display: display, server: server, scale: scale)
-        loop_ = NhlScoreboard::MainLoop.new(
+        served = Scoreboard::ServedDisplay.new(display: display, server: server, scale: scale)
+        loop_ = Scoreboard::MainLoop.new(
           source: -> { night.states_at(night_time.call) },
           display: served,
           picker: picker,
           poll_interval: ->(_game) { 1 },
           clock: night_time,
           delay: options[:delay],
-          animations: NhlScoreboard::TeamAnimations.new(display: served, board_count: picker.board_count, favorite: options[:favorite])
+          animations: Scoreboard::TeamAnimations.new(display: served, board_count: picker.board_count, favorite: options[:favorite])
         )
         hold = options[:hold] || [night.duration - offset, 1].max
         while real.call < hold

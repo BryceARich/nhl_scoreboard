@@ -5,7 +5,7 @@ gotchas. This file covers the rules that don't change much.
 
 ## What this project is
 
-`nhl_scoreboard` is a Ruby app that shows live NHL games on LED panels on a Raspberry Pi. The
+`scoreboard` is a Ruby app that shows live NHL games on LED panels on a Raspberry Pi. The
 `sports_ingest` gem reads the data; this repo only picks a game, lays it out and draws it. See
 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 

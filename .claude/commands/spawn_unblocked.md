@@ -27,7 +27,7 @@ For each one, call `mcp__ccd_session__start_session` with `initiation: "user_ask
 `context: "fresh"`, `use_worktree: true`, `model: "<model>"` (the line's last column, don't choose
 your own), `name: "<branch>"` (cut to 24 characters), `title: "<branch> (#<N>)"`, and:
 
-- `background`: "`nhl_scoreboard` is a Ruby app that shows live NHL games on LED panels on a
+- `background`: "`scoreboard` is a Ruby app that shows live NHL games on LED panels on a
   Raspberry Pi, using the `sports_ingest` gem. This session was started by `/spawn_unblocked`
   because every blocker of #<N> has closed. The maintainer follows it from their phone through
   Remote Control."

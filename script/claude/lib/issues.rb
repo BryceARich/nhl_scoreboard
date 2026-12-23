@@ -48,7 +48,7 @@ module ClaudeScripts
   # @return [String] "owner/name"
   # @raise [SystemExit] when gh fails
   # @example
-  #   repo # => "BryceARich/nhl_scoreboard"
+  #   repo # => "BryceARich/scoreboard"
   def repo
     @repo ||= run("gh", "repo", "view", "--json", "nameWithOwner", "--jq", ".nameWithOwner").strip
   end
@@ -210,7 +210,7 @@ module ClaudeScripts
   # @return [Array<Array(String, Integer)>] repo and issue number of each
   # @raise [SystemExit] when gh fails
   # @example
-  #   native_open_blockers(9) # => [["BryceARich/nhl_scoreboard", 1]]
+  #   native_open_blockers(9) # => [["BryceARich/scoreboard", 1]]
   def native_open_blockers(number)
     gh_lines("api", "repos/#{repo}/issues/#{number}/dependencies/blocked_by",
       "--jq", '.[] | select(.state != "closed") | {number, repo: (.repository_url | sub(".*/repos/"; ""))}')

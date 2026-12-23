@@ -75,7 +75,7 @@ Inside tmux:
 sudo apt install -y curl git build-essential libssl-dev libyaml-dev zlib1g-dev libffi-dev libreadline-dev
 curl https://mise.run | sh
 echo 'eval "$(~/.local/bin/mise activate bash)"' >> ~/.bashrc && exec bash
-git clone https://github.com/BryceARich/nhl_scoreboard.git && cd nhl_scoreboard
+git clone https://github.com/BryceARich/scoreboard.git && cd scoreboard
 bin/setup                 # Ruby, gems, pre-commit hook
 bundle exec rspec         # should be green
 ```

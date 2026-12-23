@@ -2,9 +2,13 @@
 
 Start here after time away. Update this file when status or setup changes.
 
-_Last updated: 2026-12-17 (C1-68)._
+_Last updated: 2026-12-23 (C1-74)._
 
 ## Current status
+
+**C1-74** (#157) renames the project from `nhl_scoreboard` to `scoreboard`: the module, the library folder, and the
+Pi's service, settings file and logs. `script/pi/provision` moves an installed Pi over (ADR 0157). Its specs pass
+offline; renaming the GitHub repo, updating the clones and running it on the Pi are for the maintainer ([RENAME](RENAME.md)).
 
 **C1-68** (#114) gives the Canucks their own animations: an orca breach for goal and win, a logger felling a cedar for
 power play and penalty kill ([ANIMATIONS](ANIMATIONS.md#drawing-them)). The maintainer approved the previews; checking
@@ -88,7 +92,7 @@ pass offline; checking it on the panels is for the maintainer.
 is for the maintainer.
 **C1-72** (#121) adds `bin/play_animation`, which plays any team's animations on demand, on the panels or
 the fake ones ([ANIMATIONS](ANIMATIONS.md#checking-them-on-the-panels)). On the Pi, stop the scoreboard
-service first: `sudo systemctl stop nhl-scoreboard`, then start it again after. Its specs pass offline;
+service first: `sudo systemctl stop scoreboard`, then start it again after. Its specs pass offline;
 watching the full set on the panels is for the maintainer.
 
 **C1-62** (#108) gives the Kraken their own animations: a ship dragged under by tentacles for goal and win, an eye
@@ -225,8 +229,8 @@ install in `tmux`, and viewing a Pi-side preview from the Mac's browser.
 Then on the Mac:
 
 ```bash
-git clone https://github.com/BryceARich/nhl_scoreboard.git
-cd nhl_scoreboard
+git clone https://github.com/BryceARich/scoreboard.git
+cd scoreboard
 bin/setup                 # Ruby, gems, pre-commit hook
 bundle exec rspec         # should be green
 bundle exec standardrb    # should be clean
