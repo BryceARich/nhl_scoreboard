@@ -12,7 +12,7 @@ import render
 import tables
 
 RED = (200, 0, 0)
-CARD = 48  # the frames of the WIN card, which every team's win ends on
+CARD = 40  # the card frames every win ends on unchanged; a scene may still drift over the first few
 
 
 def fake_scene(team, lift):

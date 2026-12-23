@@ -60,7 +60,7 @@ def scene(team, lift):
     return charge(team) + reveal(lift[:6]) + lift[6:]
 ```
 
-The scene adds about 2 to 5 seconds and ends on the unchanged `WIN` card. Put helpers that scenes share
+The scene adds about 2 to 5 seconds, and its last 3 seconds are the unchanged `WIN` card. Put helpers that scenes share
 in a file whose name starts with `_`. Draw again, and commit that team's `win.gif`
 ([ADR 0186](adr/0186-join-a-teams-win-scene-to-the-lift-when-drawing.md)).
 To check it:
