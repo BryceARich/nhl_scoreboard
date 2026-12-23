@@ -38,6 +38,9 @@ bundle exec standardrb # lint
 To line the boards up with a TV broadcast that runs behind the live feed, `bin/scoreboard --delay SECONDS`
 holds them back by that many seconds (see [setup and running](docs/RESUME.md#running-the-app)).
 
+A goal the NHL corrects, such as one credited to another scorer, scrolls again starting with
+`CORRECTION:`.
+
 ## Team stats under the boards
 
 While no goal is ticking, the band under each row of boards shows one team stat per game, away on the

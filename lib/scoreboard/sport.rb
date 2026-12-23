@@ -11,8 +11,10 @@ module Scoreboard
   # for what the shared classes ask of it. `spec/support/a_sport.rb` checks this list for every sport.
   #
   # - **To show a live game:** +sport+; +home_team+ and +away_team+, each with +tri_code+ and +score+;
-  #   +live?+ and +final?+; and +ticker_items+. An item has a +sport+ and a +tri_code+, and equals the same
-  #   item in a later read, or it would scroll twice.
+  #   +live?+ and +final?+; and +ticker_items+. An item has a +sport+, a +tri_code+ and an +id+. The
+  #   +id+ stays the same when the item's details change, and no other item has it, in this game or a
+  #   later one. An item equals itself in a later read while nothing in it has changed, or it would
+  #   scroll again, as a correction.
   # - **To record and replay one:** +as_hash+, with string keys, which {#state_from} turns back into an
   #   equal state; and +period+, a number that goes up through the game, or nil before it starts.
   # - **For the demos and the animation player:** +with(home_team:)+ and +with(clock:)+, a copy with that

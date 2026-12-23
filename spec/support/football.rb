@@ -23,7 +23,7 @@ module Football
 
   Team = Struct.new(:tri_code, :score)
 
-  # One play the ticker scrolls and an animation plays for.
+  # One play the ticker scrolls and an animation plays for. Its +id+ stays when the rest is corrected.
   Play = Struct.new(:id, :tri_code, :name) do
     def sport = SPORT
   end
