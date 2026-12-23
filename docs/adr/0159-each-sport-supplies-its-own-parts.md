@@ -46,7 +46,8 @@ the loop had one source of games, so a second one could only be read with the fi
   Commands still name hockey, so #161 changes them, and sharing the boards between two favorites (#166) changes
   the picker.
 - The shared classes assume two teams, one of them at home, and that the higher score wins. A `GameKey` has no
-  game id, so they also assume that two teams meet once in a day's games: a baseball doubleheader would need one.
+  game id, so two games of the same teams are one game until a read lists neither: a baseball doubleheader, or
+  a series on consecutive days, would need an id.
 - Two feeds can read at the same moment. [0062](0062-read-the-nhl-on-a-separate-thread.md) still holds inside one
   feed, but anything two feeds share, such as the `sports_ingest` cache, has to be safe from two threads.
 - A failed or hung read touches only its own feed. A hung read whose thread can't be stopped still ends

@@ -186,7 +186,7 @@ font = Scoreboard::BdfFont.load(font_path)
 
 # Builds the main loop's parts for one layout: the grid, the fake panels sized to it, the display and
 # the picker. The loop itself is made by {build_loop}.
-build_layout = lambda do |panels, columns, clock = nil|
+build_layout = lambda do |panels, columns, clock = Scoreboard::AnimationOverlay::CLOCK|
   grid = Scoreboard::BoardGrid.new(boards: panels, columns: columns)
   settings = Scoreboard::MatrixSettings.new(rows: grid.height, cols: grid.width, chain_length: 1)
   matrix = Scoreboard::FakeMatrix.new(settings)
