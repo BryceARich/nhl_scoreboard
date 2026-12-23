@@ -18,6 +18,30 @@ module Scoreboard
   #   ticker = Scoreboard::Ticker.new(font)
   #   ticker.draw(canvas, item, step: 12, x: 0, top: 24, width: 128)
   class Ticker
+    # An item whose details changed after it was first shown (C1-93). The ticker scrolls it in the
+    # item's color, with {CORRECTION_PREFIX} before the sport's words.
+    #
+    # @!attribute [r] item
+    #   @return [#sport, #tri_code] the item as it is now.
+    Correction = Struct.new(:item) do
+      # @return [Sport] the item's sport.
+      # @example
+      #   Scoreboard::Ticker::Correction.new(item).sport
+      def sport
+        item.sport
+      end
+
+      # @return [String] the item's team code.
+      # @example
+      #   Scoreboard::Ticker::Correction.new(item).tri_code # => "COL"
+      def tri_code
+        item.tri_code
+      end
+    end
+
+    # @return [String] what a corrected item's text starts with.
+    CORRECTION_PREFIX = "CORRECTION: "
+
     # @return [Integer] the default band's first row, below a board's rows.
     DEFAULT_TOP = BoardShape::HEIGHT
     # @return [Integer] the default band's height, in rows.
@@ -124,13 +148,15 @@ module Scoreboard
       paint(canvas, item, x + width - step, x: x, top: top, width: width)
     end
 
-    # The text the ticker scrolls for one item, in its sport's words.
+    # The text the ticker scrolls for one item, in its sport's words. A {Correction} says it is one first.
     #
     # @param item [#sport, #tri_code] the item.
     # @return [String] the text.
     # @example
     #   ticker.text_for(item)
     def text_for(item)
+      return "#{CORRECTION_PREFIX}#{text_for(item.item)}" if item.is_a?(Correction)
+
       item.sport.ticker_text(item, favorite: favorites.team?(item.sport, item.tri_code))
     end
 

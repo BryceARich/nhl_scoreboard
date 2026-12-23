@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- A goal the NHL corrects, such as one credited to another scorer, scrolls again starting with
+  `CORRECTION:`, so it doesn't look like another goal. Decision in ADR 0172. Build order: C1-93.
 - Spec for the board preview (C1-09): the server keeps answering when a browser drops a connection mid-response. The
   fix itself is already on main. Build order: C1-09.
 

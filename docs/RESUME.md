@@ -2,9 +2,12 @@
 
 Start here after time away. Update this file when status or setup changes.
 
-_Last updated: 2026-12-23 (C1-76)._
+_Last updated: 2026-12-23 (C1-93)._
 
 ## Current status
+
+**C1-93** (#172) starts a corrected goal's second scroll with `CORRECTION:` (ADR 0172). Its specs pass offline; seeing
+one during a live game on the panels is for the maintainer.
 
 **C1-76** (#159) moves everything that is hockey's own into `lib/scoreboard/nhl/` and has the shared classes ask each
 game's `Sport` for it; the loop reads one feed per sport (ADR 0159). Hockey draws the same pixels, so there is nothing
