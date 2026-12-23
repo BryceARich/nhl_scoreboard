@@ -7,7 +7,8 @@ _Last updated: 2026-12-23 (C1-77)._
 ## Current status
 
 **C1-77** (#160) adds 20×20 logos for the 32 NFL teams in `assets/logos/nfl/` ([ADR 0160](adr/0160-scale-the-nfl-logos-from-their-images.md)).
-Each is the team's own image scaled down by `art/logos/nfl.py`, from PNGs kept outside the repo. Nothing shows
+Each is the team's own image scaled down by `art/logos/nfl.py`, from PNGs kept outside the repo. The Panthers
+have their blue behind them. Nothing shows
 them until #161. Approving the sheet, and checking them on the panels, is for the maintainer.
 
 **C1-76** (#159) moves everything that is hockey's own into `lib/scoreboard/nhl/` and has the shared classes ask each

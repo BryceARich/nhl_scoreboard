@@ -16,6 +16,8 @@ Jets, Panthers, Texans, Ravens, Patriots and Seahawks. The ticket suggested touc
   It box-averages with premultiplied alpha, and a pixel under alpha 110 is transparent, which keeps thin
   edges from turning into a dim halo.
 - Nothing is redrawn, recolored or outlined. The maintainer chose the real logos over touch-ups.
+- The Panthers are the exception to a transparent background: the maintainer asked for their blue in those
+  cells, since the black head didn't show on black. `BACKGROUNDS` in the script lists such teams.
 - The output is committed to `assets/logos/nfl/` as P6 PPM, as [ADR 0004](0004-ppm-logos-presized.md) does for
   hockey.
 - The script is Python with the art tool's pinned Pillow ([ADR 0082](0082-draw-animations-with-a-python-art-tool.md);
@@ -34,4 +36,4 @@ Jets, Panthers, Texans, Ravens, Patriots and Seahawks. The ticket suggested touc
 
 - The logos are trademarks of their teams and the NFL, committed as the hockey ones are.
 - A new logo needs its PNG and a rerun.
-- The weak logos stay weak until the maintainer asks for something else.
+- The other weak logos stay weak until the maintainer asks for something else.

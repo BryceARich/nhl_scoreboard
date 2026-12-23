@@ -13,12 +13,19 @@ RSpec.describe Scoreboard::NFL::TeamLogos do
     expect(images.values.map { |logo| [logo.width, logo.height] }.uniq).to eq([[20, 20]])
   end
 
-  it "keeps each logo's background transparent and draws something on it" do
-    images.each do |code, logo|
+  it "keeps each logo's background transparent and draws something on it, except the Panthers'" do
+    images.except("CAR").each do |code, logo|
       pixels = (0...20).to_a.product((0...20).to_a).map { |x, y| logo.pixel(x, y) }
       lit = pixels - [Scoreboard::PpmImage::TRANSPARENT]
       expect(lit.size).to be_between(40, 360), "#{code} has #{lit.size} drawn pixels"
     end
+  end
+
+  it "fills the cells behind the Panthers with their blue, so the black head shows" do
+    pixels = (0...20).to_a.product((0...20).to_a).map { |x, y| images.fetch("CAR").pixel(x, y) }
+
+    expect(pixels).not_to include(Scoreboard::PpmImage::TRANSPARENT)
+    expect(images.fetch("CAR").pixel(0, 0)).to eq([0, 133, 202])
   end
 
   it "shares no logo name with an NHL team" do
