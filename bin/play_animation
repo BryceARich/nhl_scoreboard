@@ -26,7 +26,7 @@ panel_settings = {}
 options = {pause: Scoreboard::AnimationTour::DEFAULT_PAUSE, font: DEFAULT_FONT}
 parser = OptionParser.new do |opts|
   opts.banner = "usage: bin/play_animation TEAM [EVENT] [options] | bin/play_animation --all [EVENT] [options]\n" \
-    "events: #{Scoreboard::AnimationLibrary::EVENTS.join(", ")}"
+    "events: #{Scoreboard::NHL::SPORT.events.join(", ")}"
   opts.on("--all", "every team in turn") { options[:all] = true }
   opts.on("--loop", "go round again until Ctrl-C") { options[:repeat] = true }
   opts.on("--pause SECONDS", Float, "scoreboard between animations (default #{Scoreboard::AnimationTour::DEFAULT_PAUSE})") { |s| options[:pause] = s }
@@ -54,7 +54,7 @@ rescue Scoreboard::Error => e
 end
 abort "nothing to play" if entries.empty?
 
-state = Scoreboard::GameState.load(DEMO_STATE)
+state = Scoreboard::NHL::GameState.load(DEMO_STATE)
 logos = Scoreboard::LogoLibrary.load
 settings = begin
   Scoreboard::MatrixSettings.new(**panel_settings)

@@ -12,7 +12,7 @@ RSpec.describe Scoreboard::NightReplay do
 
   def game(start, home_code)
     game_payload = payload.merge("homeTeam" => payload["homeTeam"].merge("abbrev" => home_code))
-    Scoreboard::PlayByPlay.snapshots(game_payload, start: start)
+    Scoreboard::NHL::PlayByPlay.snapshots(game_payload, start: start)
   end
 
   let(:night) { described_class.new([game(base, "COL"), game(base + 600, "VGK"), game(base + 1800, "NJD")]) }
@@ -86,8 +86,8 @@ RSpec.describe Scoreboard::NightReplay do
       draws << [now, boards]
       nil
     end
-    loop = Scoreboard::MainLoop.new(source: -> { night.states_at(now) }, display: display, picker: picker,
-      poll_interval: ->(_game) { 1 }, clock: -> { now }, logger: StringIO.new,
+    loop = Scoreboard::MainLoop.new(feeds: [Scoreboard::Feed.new(name: "replay", source: -> { night.states_at(now) }, poll_interval: ->(_game) { 1 })],
+      display: display, picker: picker, clock: -> { now }, logger: StringIO.new,
       spawner: ->(&work) { Thread.new(&work).tap(&:join) }) # waits for each read, so the draws don't depend on timing
     # The loop wakes every SCROLL_SECONDS; time comes from a tick count, so the clock never drifts.
     (0..(seconds / Scoreboard::MainLoop::SCROLL_SECONDS).round).each do |i|
@@ -132,8 +132,8 @@ RSpec.describe Scoreboard::NightReplay do
       font = Scoreboard::BdfFont.load(File.expand_path("../fixtures/tiny.bdf", __dir__))
       settings = Scoreboard::MatrixSettings.new(rows: grid.height, cols: grid.width, chain_length: 1)
       matrix = Scoreboard::FakeMatrix.new(settings)
-      display = Scoreboard::GameDisplay.new(matrix, Scoreboard::ScoreboardLayout.new(font),
-        Scoreboard::LogoLibrary.load, ticker: Scoreboard::GoalTicker.new(font), grid: grid)
+      display = Scoreboard::GameDisplay.new(matrix, Scoreboard::NHL::ScoreboardLayout.new(font),
+        Scoreboard::LogoLibrary.load, ticker: Scoreboard::Ticker.new(font), grid: grid)
       boards = night.states_at(2000).first(grid.boards)
 
       expect { display.show(boards) }.not_to raise_error

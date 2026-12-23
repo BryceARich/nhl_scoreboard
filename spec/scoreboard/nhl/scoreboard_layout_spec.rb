@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require_relative "../../lib/scoreboard"
+require_relative "../../../lib/scoreboard"
 
 # Fixtures for the layout specs, kept out of the describe block so they are plain constants.
 module ScoreboardLayoutSpec
@@ -44,7 +44,7 @@ module ScoreboardLayoutSpec
   end
 end
 
-RSpec.describe Scoreboard::ScoreboardLayout do
+RSpec.describe Scoreboard::NHL::ScoreboardLayout do
   let(:font) { ScoreboardLayoutSpec::MeasuredFont.new }
   let(:layout) { described_class.new(font) }
 
@@ -144,7 +144,7 @@ RSpec.describe Scoreboard::ScoreboardLayout do
 
   it "draws onto a real fake canvas, with the placeholder in the logo slot" do
     fake = Scoreboard::FakeCanvas.new(width: 128, height: 32)
-    font = Scoreboard::BdfFont.load(File.expand_path("../../spec/fixtures/tiny.bdf", __dir__))
+    font = Scoreboard::BdfFont.load(File.expand_path("../../../spec/fixtures/tiny.bdf", __dir__))
     described_class.new(font).draw(fake, ScoreboardLayoutSpec.game)
     expect(fake.pixel(0, 2)).to eq([90, 90, 90])
   end

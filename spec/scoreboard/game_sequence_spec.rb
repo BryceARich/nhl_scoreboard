@@ -4,10 +4,10 @@ require_relative "../../lib/scoreboard"
 
 RSpec.describe Scoreboard::GameSequence do
   let(:state) do
-    Scoreboard::GameState.new(
+    Scoreboard::NHL::GameState.new(
       phase: :regulation, period: 1, period_type: :regulation, clock: "00:02",
-      home_team: Scoreboard::GameState::Team.new(tri_code: "COL", score: 3),
-      away_team: Scoreboard::GameState::Team.new(tri_code: "CHI", score: 2),
+      home_team: Scoreboard::NHL::GameState::Team.new(tri_code: "COL", score: 3),
+      away_team: Scoreboard::NHL::GameState::Team.new(tri_code: "CHI", score: 2),
       goals: []
     )
   end
@@ -39,7 +39,7 @@ RSpec.describe Scoreboard::GameSequence do
 
   describe ".replay" do
     let(:fixture) { File.expand_path("../fixtures/replay_game.jsonl", __dir__) }
-    let(:snapshots) { Scoreboard::GameRecording.read(fixture) }
+    let(:snapshots) { Scoreboard::GameRecording.read(fixture, sport: Scoreboard::NHL::SPORT) }
 
     def snap(at, clock)
       Scoreboard::GameRecording::Snapshot.new(at, state.with(clock: clock))
@@ -86,7 +86,7 @@ RSpec.describe Scoreboard::GameSequence do
   describe ".cycle_home_logos" do
     it "puts every current team in the home slot in turn, then starts again" do
       codes = described_class.cycle_home_logos(state).take(33).map { |frame| frame.home_team.tri_code }
-      expect(codes.first(32)).to eq(Scoreboard::TeamLogos::FILES.keys)
+      expect(codes.first(32)).to eq(Scoreboard::NHL::TeamLogos::FILES.keys)
       expect(codes.last).to eq(codes.first)
     end
 

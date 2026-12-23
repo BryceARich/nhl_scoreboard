@@ -2,7 +2,7 @@
 
 module Scoreboard
   # The favorite team in each sport (C1-75, ADR 0158), at most one a sport. A favorite is a sport and
-  # a code, so following the NHL's DAL doesn't follow the NFL's.
+  # a code, so following one league's DAL doesn't follow another's.
   #
   # @example
   #   favorites = Scoreboard::Favorites.new(nhl: "COL")
@@ -29,7 +29,7 @@ module Scoreboard
     # @param sport [Sport] a sport.
     # @return [String, nil] its favorite's code, upcased, or nil for none.
     # @example
-    #   favorites.code_for(Scoreboard::NHL::SPORT) # => "COL"
+    #   favorites.code_for(game.sport) # => "COL"
     def code_for(sport)
       @codes[sport.key]
     end
@@ -38,7 +38,7 @@ module Scoreboard
     # @param tri_code [String] the team's code, any case.
     # @return [Boolean] true when it is that sport's favorite.
     # @example
-    #   favorites.team?(goal.sport, goal.tri_code)
+    #   favorites.team?(item.sport, item.tri_code)
     def team?(sport, tri_code)
       code = code_for(sport)
       !code.nil? && tri_code.to_s.upcase == code

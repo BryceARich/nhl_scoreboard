@@ -17,7 +17,6 @@
 # docs/PI_SERVICE.md. Without it, nothing listens.
 
 require "optparse"
-require "sports_ingest/nhl"
 require_relative "../lib/scoreboard"
 
 panel_settings = {}
@@ -61,6 +60,8 @@ font = Scoreboard::Font.load(font_path)
 # Load the logos before the matrix opens: the library drops root's privileges once the GPIO is set up,
 # and a user who can't enter the checkout's parent folder then can't read them (docs/RESUME.md, gotchas).
 logos = Scoreboard::LogoLibrary.load
+# Load the feeds' code before then too, for the same reason.
+feeds = [Scoreboard::NHL.feed]
 begin
   Scoreboard::Matrix.open(settings) do |matrix|
     if options[:preview]
@@ -68,13 +69,10 @@ begin
         host: options[:preview_bind] || Scoreboard::LivePreview::DEFAULT_BIND, fps: options[:preview_fps] || Scoreboard::LivePreview::DEFAULT_FPS)
     end
     display = Scoreboard::GameDisplay.for_font(matrix, font, logos, favorites: favorites, grid: grid, stat_seconds: options[:stat_seconds])
-    live_games = Scoreboard::LiveGames.new(goals: ->(id) { SportsIngest::NHL.goals(id) }, player: ->(id) { SportsIngest::NHL.player(id) },
-      team_stats: ->(id) { SportsIngest::NHL.team_stats(id) })
     loop_ = Scoreboard::MainLoop.new(
-      source: Scoreboard::DayScores.new(scores: ->(date) { live_games.call(SportsIngest::NHL.scores(date: date)) }),
+      feeds: feeds,
       display: display,
       picker: Scoreboard::GamePicker.new(favorites: favorites, dwell: options[:dwell], board_count: grid.boards),
-      poll_interval: ->(game) { SportsIngest::NHL::PollInterval.for_phase(game.phase) },
       delay: options[:delay],
       animations: Scoreboard::TeamAnimations.new(display: display, board_count: grid.boards, favorites: favorites)
     )

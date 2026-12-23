@@ -12,7 +12,7 @@ module Scoreboard
   # Unpainted pixels are black, which is an unlit LED.
   #
   # @example
-  #   gif = Scoreboard::GifImage.load("assets/animations/avalanche/goal.gif")
+  #   gif = Scoreboard::GifImage.load("assets/animations/avalanche/win.gif")
   #   gif.frame_at(0.5)&.draw(canvas, 0, 0)
   class GifImage
     # One frame of the animation.
@@ -51,7 +51,7 @@ module Scoreboard
     # @return [GifImage] the decoded animation.
     # @raise [Error] if the file doesn't exist or can't be read, or isn't a whole, valid GIF.
     # @example
-    #   Scoreboard::GifImage.load("assets/animations/avalanche/goal.gif")
+    #   Scoreboard::GifImage.load("assets/animations/avalanche/win.gif")
     def self.load(path)
       raise Error, "image file not found: #{path}" unless File.file?(path)
 
@@ -67,7 +67,7 @@ module Scoreboard
     # @return [GifImage] the decoded animation.
     # @raise [Error] if the bytes aren't a whole, valid GIF with at least one frame.
     # @example
-    #   Scoreboard::GifImage.parse(File.binread("goal.gif"), "goal.gif")
+    #   Scoreboard::GifImage.parse(File.binread("win.gif"), "win.gif")
     def self.parse(bytes, source = "GIF")
       new(bytes.b, source)
     end

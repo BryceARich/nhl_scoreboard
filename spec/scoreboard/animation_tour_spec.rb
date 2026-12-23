@@ -11,7 +11,7 @@ RSpec.describe Scoreboard::AnimationTour do
   let(:now) { [100.0] }
   let(:clock) { -> { now.first } }
   let(:display) { Scoreboard::GameDisplay.for_font(matrix, font, Scoreboard::LogoLibrary.load, clock: clock) }
-  let(:state) { Scoreboard::GameState.load(File.expand_path("../../assets/demo_game.json", __dir__)) }
+  let(:state) { Scoreboard::NHL::GameState.load(File.expand_path("../../assets/demo_game.json", __dir__)) }
   let(:out) { StringIO.new }
   let(:sleeper) { ->(seconds) { now[0] += seconds } }
   let(:tour) { described_class.new(display: display, library: library, state: state, pause: 0.5, out: out, clock: clock, sleeper: sleeper) }

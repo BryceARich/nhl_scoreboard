@@ -1,10 +1,10 @@
 # frozen_string_literal: true
 
-require_relative "../../lib/scoreboard"
+require_relative "../../../lib/scoreboard"
 
-RSpec.describe Scoreboard::SituationLine do
+RSpec.describe Scoreboard::NHL::SituationLine do
   # Synthetic font: every character is a 3×5 box that advances 4 columns.
-  let(:font) { Scoreboard::BdfFont.load(File.expand_path("../fixtures/blocks.bdf", __dir__)) }
+  let(:font) { Scoreboard::BdfFont.load(File.expand_path("../../fixtures/blocks.bdf", __dir__)) }
   let(:line) { described_class.new(font) }
   let(:canvas) { Scoreboard::FakeCanvas.new(width: 128, height: 32) }
   let(:drawn) { [] }
@@ -17,11 +17,11 @@ RSpec.describe Scoreboard::SituationLine do
   end
 
   def state(code, phase: :regulation, period_type: :regulation, home: "COL", away: "CHI", goals: [])
-    team = ->(tri_code, shots) { Scoreboard::GameState::Team.new(tri_code: tri_code, score: 1, shots: shots, hits: 3) }
-    Scoreboard::GameState.new(
+    team = ->(tri_code, shots) { Scoreboard::NHL::GameState::Team.new(tri_code: tri_code, score: 1, shots: shots, hits: 3) }
+    Scoreboard::NHL::GameState.new(
       phase: phase, period: 2, period_type: period_type, clock: "12:34",
       home_team: team.call(home, 18), away_team: team.call(away, 7), goals: goals,
-      situation: code && Scoreboard::GameState::Situation.from_code(code)
+      situation: code && Scoreboard::NHL::GameState::Situation.from_code(code)
     )
   end
 
@@ -68,7 +68,7 @@ RSpec.describe Scoreboard::SituationLine do
   it "shows nothing at five-on-five" do
     expect(line.shows?(state("1551"))).to be(false)
     expect(line.shows?(state(nil))).to be(false)
-    full = Scoreboard::GameState::Situation.new(away_skaters: 5, home_skaters: 5, away_goalie_in: true, home_goalie_in: true)
+    full = Scoreboard::NHL::GameState::Situation.new(away_skaters: 5, home_skaters: 5, away_goalie_in: true, home_goalie_in: true)
     expect(line.shows?(state(nil).with(situation: full))).to be(false)
   end
 
@@ -151,7 +151,7 @@ RSpec.describe Scoreboard::SituationLine do
     end
 
     it "gives the whole row's band to a goal, then brings the situation back if it's still on" do
-      goal = Scoreboard::GameState::Goal.new(tri_code: "CHI", period: 2, clock: "12:34", scorer: "0")
+      goal = Scoreboard::NHL::GameState::Goal.new(tri_code: "CHI", period: 2, clock: "12:34", scorer: "0")
       scored = state("1451", goals: [goal])
       bands(0.0, state("1451"))
       expect(bands(1.0, scored, step: 1)).to eq([[], []])
@@ -160,8 +160,8 @@ RSpec.describe Scoreboard::SituationLine do
     end
 
     describe "while a goal ticks" do
-      let(:goal) { Scoreboard::GameState::Goal.new(tri_code: "CHI", period: 2, clock: "12:34", scorer: "0") }
-      let(:neighbour) { other.with(situation: Scoreboard::GameState::Situation.from_code("1541")) }
+      let(:goal) { Scoreboard::NHL::GameState::Goal.new(tri_code: "CHI", period: 2, clock: "12:34", scorer: "0") }
+      let(:neighbour) { other.with(situation: Scoreboard::NHL::GameState::Situation.from_code("1541")) }
 
       # Shows the games at a step, and returns each board's band texts and the colors lit in the band.
       def frame(games, seconds, step)
@@ -194,7 +194,7 @@ RSpec.describe Scoreboard::SituationLine do
             frame(scored, 1.0, 1)
             texts, colors = frame(scored, 2.0, 60)
             expect(texts).to eq([[], []])
-            expect(colors).to eq([Scoreboard::TeamColors.rgb_for("CHI")])
+            expect(colors).to eq([Scoreboard::NHL::TeamColors.rgb_for("CHI")])
             texts, _ = frame(scored, 3.0, 1000)
             expect(texts.last).to eq(["PP", "5v4"])
             expect(texts.first).to eq((idle == ["SOG"]) ? ["HITS"] : idle)
@@ -224,8 +224,8 @@ RSpec.describe Scoreboard::SituationLine do
 
     it "shows a situation for a game with no stats" do
       bare = state("1451")
-      bare = bare.with(home_team: Scoreboard::GameState::Team.new(tri_code: "COL", score: 1),
-        away_team: Scoreboard::GameState::Team.new(tri_code: "CHI", score: 1))
+      bare = bare.with(home_team: Scoreboard::NHL::GameState::Team.new(tri_code: "COL", score: 1),
+        away_team: Scoreboard::NHL::GameState::Team.new(tri_code: "CHI", score: 1))
       expect(bands(0.0, bare).first).to eq(["4v5", "PP"])
     end
   end

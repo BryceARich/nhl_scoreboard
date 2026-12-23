@@ -7,7 +7,7 @@ RSpec.describe "the committed team animations" do
   events = %w[goal penalty_kill power_play win]
 
   it "has all four events for every team TeamLogos knows" do
-    expected = Scoreboard::TeamLogos::FILES.values.product(events).map { |name, event| "#{name}/#{event}.gif" }
+    expected = Scoreboard::NHL::TeamLogos::FILES.values.product(events).map { |name, event| "#{name}/#{event}.gif" }
 
     expect(expected - Dir.glob("*/*.gif", base: root)).to be_empty
   end
@@ -15,7 +15,7 @@ RSpec.describe "the committed team animations" do
   it "keeps each file under a team's logo name, named after an event" do
     paths = Dir.glob("*/*", base: root)
 
-    expect(paths.map { |path| File.dirname(path) } - Scoreboard::TeamLogos::FILES.values).to be_empty
+    expect(paths.map { |path| File.dirname(path) } - Scoreboard::NHL::TeamLogos::FILES.values).to be_empty
     expect(paths.map { |path| File.basename(path) } - events.map { |event| "#{event}.gif" }).to be_empty
   end
 

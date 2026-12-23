@@ -46,8 +46,8 @@ RSpec.describe "team animations on a replayed night" do
 
   def run_night(seconds, delay: 0)
     loop_ = Scoreboard::MainLoop.new(
-      source: -> { night.states_at(now.first) }, display: display,
-      picker: Scoreboard::GamePicker.new(board_count: 1), poll_interval: ->(_game) { 1 },
+      feeds: [Scoreboard::Feed.new(name: "replay", source: -> { night.states_at(now.first) }, poll_interval: ->(_game) { 1 })],
+      display: display, picker: Scoreboard::GamePicker.new(board_count: 1),
       clock: -> { now.first }, logger: StringIO.new, delay: delay, spawner: ->(&work) { Thread.new(&work).tap(&:join) },
       animations: Scoreboard::TeamAnimations.new(display: display, board_count: 1, library: library)
     )

@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
 require "tmpdir"
-require_relative "../../lib/scoreboard"
+require_relative "../../../lib/scoreboard"
 
-RSpec.describe Scoreboard::GameState do
+RSpec.describe Scoreboard::NHL::GameState do
   let(:data) do
     {
       "phase" => "regulation", "period" => 2, "period_type" => "regulation", "clock" => "05:00",
@@ -18,7 +18,7 @@ RSpec.describe Scoreboard::GameState do
     expect(state.phase).to eq(:regulation)
     expect(state.period_type).to eq(:regulation)
     expect(state.clock).to eq("05:00")
-    expect(state.home_team).to eq(Scoreboard::GameState::Team.new(tri_code: "COL", score: 3))
+    expect(state.home_team).to eq(Scoreboard::NHL::GameState::Team.new(tri_code: "COL", score: 3))
     expect(state.goals.first.scorer).to eq("Someone")
   end
 
@@ -71,7 +71,7 @@ RSpec.describe Scoreboard::GameState do
     state = described_class.from_h(data)
     expect(state.situation).to be_nil
     expect(state.as_hash).to include("situation" => nil)
-    recorded = Scoreboard::GameRecording.read(File.expand_path("../fixtures/replay_game.jsonl", __dir__))
+    recorded = Scoreboard::GameRecording.read(File.expand_path("../../fixtures/replay_game.jsonl", __dir__), sport: Scoreboard::NHL::SPORT)
     expect(recorded.map { |snapshot| snapshot.state.situation }).to all(be_nil)
   end
 
@@ -93,7 +93,7 @@ RSpec.describe Scoreboard::GameState do
   end
 
   it "reads the demo file that ships with the repo" do
-    state = described_class.load(File.expand_path("../../assets/demo_game.json", __dir__))
+    state = described_class.load(File.expand_path("../../../assets/demo_game.json", __dir__))
     expect(state.home_team.tri_code).to eq("COL")
   end
 

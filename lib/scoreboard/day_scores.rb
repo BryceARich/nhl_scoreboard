@@ -3,14 +3,14 @@
 require "date"
 
 module Scoreboard
-  # Today's games for the main loop (ADR 0029). Each read asks the NHL for the games of the local
+  # Today's games for the main loop (ADR 0029). Each read asks for the games of the local
   # calendar day, the day the app's clock is on, so the loop follows today's games and rolls over at
-  # midnight local time. The NHL read itself is passed in, so this class keeps no game data and
-  # calls no endpoint: `bin/scoreboard` gives it `SportsIngest::NHL.scores`.
+  # midnight local time. The read itself is passed in, so this class keeps no game data and
+  # calls no endpoint: each sport's {Feed} gives it its own.
   #
   # @example
-  #   source = Scoreboard::DayScores.new(scores: ->(date) { SportsIngest::NHL.scores(date: date) })
-  #   source.call # => the games for today, as SportsIngest::NHL.scores returns them
+  #   source = Scoreboard::DayScores.new(scores: ->(date) { games_on(date) })
+  #   source.call # => the games for today, as games_on returns them
   class DayScores
     # @return [#call] reads one day's games; given a Date, returns the games for that day.
     attr_reader :scores

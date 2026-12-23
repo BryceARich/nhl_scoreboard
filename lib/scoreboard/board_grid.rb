@@ -1,14 +1,13 @@
 # frozen_string_literal: true
 
-require_relative "goal_ticker"
-require_relative "scoreboard_layout"
+require_relative "board_shape"
 
 module Scoreboard
   # Where each board sits on the canvas (ADR 0007). Boards fill the grid row by row, +columns+ to a
-  # row, so a short last row leaves its right-hand cells empty. Each row of boards has its own goal
+  # row, so a short last row leaves its right-hand cells empty. Each row of boards has its own
   # ticker band underneath, sized to the boards in that row.
   #
-  # A board is 64 columns by {ScoreboardLayout::BOARD_HEIGHT} rows. A row is a board's height plus
+  # A board is 64 columns by {BoardShape::HEIGHT} rows. A row is a board's height plus
   # the ticker band, {ROW_HEIGHT} rows in all, which is one panel's height. The grid knows nothing
   # about panels or the chain: {.for_canvas} reads a canvas's size and makes a full grid of it.
   #
@@ -18,18 +17,18 @@ module Scoreboard
   #   grid.ticker_band(1).width # => 192
   class BoardGrid
     # @return [Integer] a board's width in columns.
-    BOARD_WIDTH = ScoreboardLayout::BOARD_WIDTH
+    BOARD_WIDTH = BoardShape::WIDTH
 
     # @return [Integer] a board's height in rows, above its ticker band.
-    BOARD_HEIGHT = ScoreboardLayout::BOARD_HEIGHT
+    BOARD_HEIGHT = BoardShape::HEIGHT
 
     # @return [Integer] the ticker band's height in rows.
-    TICKER_HEIGHT = GoalTicker::DEFAULT_HEIGHT
+    TICKER_HEIGHT = BoardShape::BAND_HEIGHT
 
     # @return [Integer] one row of boards with its ticker band underneath.
     ROW_HEIGHT = BOARD_HEIGHT + TICKER_HEIGHT
 
-    # A row's goal ticker band on the canvas.
+    # A row's ticker band on the canvas.
     #
     # @!attribute [r] x
     #   @return [Integer] the band's left column, 0.

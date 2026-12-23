@@ -38,7 +38,7 @@ module Scoreboard
     # Draws the boards and publishes the frame.
     #
     # @param boards [Array<Object>] the games to show, first board first; may be empty to blank the boards.
-    # @param step [Integer] the goal ticker's scroll step, passed on to the display.
+    # @param step [Integer] the ticker's scroll step, passed on to the display.
     # @return [void]
     # @example
     #   served.show([], step: 0) # blanks the boards

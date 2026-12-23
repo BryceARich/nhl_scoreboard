@@ -91,7 +91,7 @@ RSpec.describe Scoreboard::MirroredMatrix do
     big = Scoreboard::FakeMatrix.new(Scoreboard::MatrixSettings.new(rows: grid.height, cols: grid.width, chain_length: 1))
     mirror = described_class.new(big, shadow_font: font, watched: -> { true }, fps: 4, sink: ->(frame) { frames << frame })
     display = Scoreboard::GameDisplay.for_font(mirror, font, Scoreboard::LogoLibrary.load, grid: grid)
-    state = Scoreboard::GameState.load(File.expand_path("../../assets/demo_game.json", __dir__))
+    state = Scoreboard::NHL::GameState.load(File.expand_path("../../assets/demo_game.json", __dir__))
 
     display.show([state])
 

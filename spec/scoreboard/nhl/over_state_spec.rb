@@ -3,7 +3,7 @@
 require "json"
 require "sports_ingest"
 require "sports_ingest/nhl"
-require_relative "../../lib/scoreboard"
+require_relative "../../../lib/scoreboard"
 
 # Records the text the layout draws, as the scoreboard spec does.
 module OverStateSpec
@@ -33,10 +33,10 @@ end
 
 # A finished game whose NHL state code is "OVER" (C1-13). The fixture is synthetic: no real game data.
 RSpec.describe "a game in state OVER" do
-  let(:payload) { JSON.parse(File.read(File.expand_path("../fixtures/over_game.json", __dir__))) }
+  let(:payload) { JSON.parse(File.read(File.expand_path("../../fixtures/over_game.json", __dir__))) }
   let(:score) { SportsIngest::NHL::GameScore.parse(payload) }
   let(:state) do
-    Scoreboard::LiveGames.new(goals: ->(_id) { [] }, player: ->(_id) {}).call([score]).first
+    Scoreboard::NHL::LiveGames.new(goals: ->(_id) { [] }, player: ->(_id) {}).call([score]).first
   end
 
   it "reads as final in the gem, with its raw code kept" do
@@ -53,7 +53,7 @@ RSpec.describe "a game in state OVER" do
 
   it "is drawn as FINAL on the boards" do
     canvas = OverStateSpec::RecordingCanvas.new
-    Scoreboard::ScoreboardLayout.new(OverStateSpec::MeasuredFont.new).draw(canvas, state)
+    Scoreboard::NHL::ScoreboardLayout.new(OverStateSpec::MeasuredFont.new).draw(canvas, state)
     expect(canvas.texts).to include("FINAL")
   end
 end

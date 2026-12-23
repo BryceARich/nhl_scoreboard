@@ -80,8 +80,12 @@ RSpec.describe Scoreboard::MainLoop do
     end
   end
 
+  def feed(source, poll: LoopFakes::POLL, name: "nhl")
+    Scoreboard::Feed.new(name: name, source: source, poll_interval: poll)
+  end
+
   def build(source: self.source)
-    described_class.new(source: source, display: display, picker: picker, poll_interval: LoopFakes::POLL, logger: logger,
+    described_class.new(feeds: [feed(source)], display: display, picker: picker, logger: logger,
       spawner: LoopFakes::INLINE)
   end
 
@@ -284,21 +288,21 @@ RSpec.describe Scoreboard::MainLoop do
 
   it "moves a goal across its band on a real display, once it has scrolled in" do
     font = Scoreboard::BdfFont.load(File.expand_path("../fixtures/tiny.bdf", __dir__))
-    goal = Scoreboard::GameState::Goal.new(tri_code: "CHI", period: 1, clock: "12:34", scorer: "ILL")
-    live = Scoreboard::GameState.new(
+    goal = Scoreboard::NHL::GameState::Goal.new(tri_code: "CHI", period: 1, clock: "12:34", scorer: "ILL")
+    live = Scoreboard::NHL::GameState.new(
       phase: :regulation, period: 1, period_type: :regulation, clock: "12:34",
-      home_team: Scoreboard::GameState::Team.new(tri_code: "COL", score: 1),
-      away_team: Scoreboard::GameState::Team.new(tri_code: "CHI", score: 0),
+      home_team: Scoreboard::NHL::GameState::Team.new(tri_code: "COL", score: 1),
+      away_team: Scoreboard::NHL::GameState::Team.new(tri_code: "CHI", score: 0),
       goals: [goal]
     )
     matrix = Scoreboard::FakeMatrix.new(Scoreboard::MatrixSettings.new(rows: 32, cols: 64, chain_length: 1))
     layout = Object.new.tap { |nothing| nothing.define_singleton_method(:draw) { |*, **| nil } }
-    real = Scoreboard::GameDisplay.new(matrix, layout, {}, ticker: Scoreboard::GoalTicker.new(font),
+    real = Scoreboard::GameDisplay.new(matrix, layout, {}, ticker: Scoreboard::Ticker.new(font),
       grid: Scoreboard::BoardGrid.new(boards: 1, columns: 1))
     # The goal is scored after the game first shows, so it scrolls; goals there at the first read are history.
     current = live.with(goals: [])
-    loop_ = described_class.new(source: -> { [current] }, display: real, picker: Scoreboard::GamePicker.new(dwell: 10),
-      poll_interval: ->(_game) { 1 }, logger: logger, spawner: LoopFakes::INLINE)
+    loop_ = described_class.new(feeds: [feed(-> { [current] }, poll: ->(_game) { 1 })], display: real, picker: Scoreboard::GamePicker.new(dwell: 10),
+      logger: logger, spawner: LoopFakes::INLINE)
     band_lit = -> {
       canvas = matrix.canvas
       (24...32).any? { |y| (0...64).any? { |x| canvas.pixel(x, y).any?(&:positive?) } }
@@ -327,7 +331,7 @@ RSpec.describe Scoreboard::MainLoop do
 
   describe "with a delay (C1-12)" do
     def build_delayed(delay:, source: self.source, poll: LoopFakes::POLL)
-      described_class.new(source: source, display: display, picker: picker, poll_interval: poll, logger: logger, delay: delay,
+      described_class.new(feeds: [feed(source, poll: poll)], display: display, picker: picker, logger: logger, delay: delay,
         spawner: LoopFakes::INLINE)
     end
 
@@ -411,7 +415,7 @@ RSpec.describe Scoreboard::MainLoop do
 
     def build_blocking(display: self.display, picker: self.picker, poll: LoopFakes::POLL, delay: 0)
       spawner = ->(&work) { Thread.new(&work).tap { |thread| threads << thread } }
-      described_class.new(source: blocking, display: display, picker: picker, poll_interval: poll, logger: logger,
+      described_class.new(feeds: [feed(blocking, poll: poll)], display: display, picker: picker, logger: logger,
         delay: delay, clock: -> { now.first }, spawner: spawner)
     end
 
@@ -455,19 +459,22 @@ RSpec.describe Scoreboard::MainLoop do
 
     it "keeps rotating the stats and scrolling a goal on a real display" do
       font = Scoreboard::BdfFont.load(File.expand_path("../fixtures/tiny.bdf", __dir__))
-      goal = Scoreboard::GameState::Goal.new(tri_code: "CHI", period: 1, clock: "12:34", scorer: "ILL")
-      state = Scoreboard::GameState.new(
+      goal = Scoreboard::NHL::GameState::Goal.new(tri_code: "CHI", period: 1, clock: "12:34", scorer: "ILL")
+      state = Scoreboard::NHL::GameState.new(
         phase: :regulation, period: 1, period_type: :regulation, clock: "12:34",
-        home_team: Scoreboard::GameState::Team.new(tri_code: "COL", score: 1),
-        away_team: Scoreboard::GameState::Team.new(tri_code: "CHI", score: 0),
+        home_team: Scoreboard::NHL::GameState::Team.new(tri_code: "COL", score: 1),
+        away_team: Scoreboard::NHL::GameState::Team.new(tri_code: "CHI", score: 0),
         goals: []
       )
       matrix = Scoreboard::FakeMatrix.new(Scoreboard::MatrixSettings.new(rows: 32, cols: 64, chain_length: 1))
       layout = Object.new.tap { |nothing| nothing.define_singleton_method(:draw) { |*, **| nil } }
       ticks = []
-      stats = Object.new.tap { |line| line.define_singleton_method(:draw) { |_canvas, _state, tick:, **| ticks << tick } }
-      real = Scoreboard::GameDisplay.new(matrix, layout, {}, ticker: Scoreboard::GoalTicker.new(font),
-        grid: Scoreboard::BoardGrid.new(boards: 1, columns: 1), stats_line: stats,
+      stats = Object.new.tap do |line|
+        line.define_singleton_method(:rotates?) { |_state| true }
+        line.define_singleton_method(:draw) { |_canvas, _state, tick:, **| ticks << tick }
+      end
+      real = Scoreboard::GameDisplay.new(matrix, layout, {}, ticker: Scoreboard::Ticker.new(font),
+        grid: Scoreboard::BoardGrid.new(boards: 1, columns: 1), bottom_line: stats,
         stat_rotation: Scoreboard::StatRotation.new(seconds: 5, clock: -> { now.first }))
       loop_ = build_blocking(display: real, poll: ->(_game) { 10 })
       band = -> { (24...32).map { |y| (0...64).map { |x| matrix.canvas.pixel(x, y) } } }
@@ -509,8 +516,8 @@ RSpec.describe Scoreboard::MainLoop do
       # Starts a read at 0 that returns +games+ after +took+ seconds, then ticks every second and
       # says when the next read starts.
       def next_read_at(games, took: 0)
-        started = described_class.new(source: blocking, display: display, picker: picker,
-          poll_interval: ->(game) { SportsIngest::NHL::PollInterval.for_phase(game.phase) }, logger: logger,
+        started = described_class.new(feeds: [feed(blocking, poll: ->(game) { SportsIngest::NHL::PollInterval.for_phase(game.phase) })],
+          display: display, picker: picker, logger: logger,
           clock: -> { now.first }, spawner: ->(&work) { Thread.new(&work).tap { |thread| threads << thread } })
         started.tick(0)
         answer(games, after: took)

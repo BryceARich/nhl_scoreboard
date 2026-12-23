@@ -17,7 +17,7 @@ module Scoreboard
   #   first and then the rest.
   #
   # Games are duck-typed: anything that answers +sport+, +live?+, and +home_team+ and +away_team+ (each
-  # with +tri_code+), such as {GameState}. The picker keeps no game data, only the
+  # with +tri_code+), as every {Sport}'s state does. The picker keeps no game data, only the
   # time the rotation started, so a game list that changes between calls still rotates.
   #
   # @example
@@ -39,7 +39,7 @@ module Scoreboard
     # @return [Integer] how many games the panels show at once.
     attr_reader :board_count
 
-    # @param favorites [Favorites, Hash{Symbol => String}] the favorite teams, by sport, such as `{nhl: "COL"}`.
+    # @param favorites [Favorites, Hash{Symbol => String}] the favorite teams, by {Sport#key}.
     # @param dwell [Numeric] seconds each game holds its board in the rotation; must be positive.
     # @param board_count [Integer] how many games the panels show at once; must be a positive Integer.
     # @raise [ArgumentError] if +dwell+ isn't positive, or +board_count+ isn't a positive Integer.

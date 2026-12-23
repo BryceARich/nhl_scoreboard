@@ -106,12 +106,14 @@ abort "no layout fits: each column count must be at most its panel count" if lay
 paths = Dir.glob(File.join(directory, "*.{jsonl,json}")).sort
 abort "no recordings (.jsonl) or play-by-play (.json) in #{directory}" if paths.empty?
 
+# Every recording is a hockey game for now.
+sport = Scoreboard::NHL::SPORT
 games = begin
   paths.map do |path|
     if path.end_with?(".jsonl")
-      Scoreboard::GameRecording.read(path)
+      Scoreboard::GameRecording.read(path, sport: sport)
     else
-      Scoreboard::PlayByPlay.snapshots(JSON.parse(File.read(path)), pace: pace, step: step)
+      sport.snapshots(JSON.parse(File.read(path)), pace: pace, step: step)
     end
   end
 rescue Scoreboard::Error, JSON::ParserError, Errno::ENOENT => e
@@ -130,7 +132,7 @@ logos = Scoreboard::LogoLibrary.load
 offset = 0.0
 if options[:from_period]
   abort "--from-period needs --serve and a favorite (--favorite or $NHL_FAVORITE_TEAM)" unless options[:serve] && options[:favorite]
-  offset = night.seconds_into_period(Scoreboard::NHL::SPORT, options[:favorite].upcase, options[:from_period]) ||
+  offset = night.seconds_into_period(sport, options[:favorite].upcase, options[:from_period]) ||
     abort("#{options[:favorite].upcase} never reaches period #{options[:from_period]} in these games")
 end
 
@@ -138,6 +140,11 @@ end
 stopwatch = lambda do
   started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
   -> { Process.clock_gettime(Process::CLOCK_MONOTONIC) - started }
+end
+
+# Returns the night as a feed for the loop, read every second at the time +clock+ gives.
+replay_feed = lambda do |clock|
+  Scoreboard::Feed.new(name: "replay", source: -> { night.states_at(clock.call) }, poll_interval: ->(_game) { 1 })
 end
 
 if options[:hardware]
@@ -161,10 +168,9 @@ if options[:hardware]
       display = Scoreboard::GameDisplay.for_font(matrix, font, logos, favorites: favorites, grid: grid, stat_seconds: options[:stat_seconds])
       elapsed = stopwatch.call
       Scoreboard::MainLoop.new(
-        source: -> { night.states_at(elapsed.call) },
+        feeds: [replay_feed.call(elapsed)],
         display: display,
         picker: Scoreboard::GamePicker.new(favorites: favorites, dwell: options[:dwell], board_count: grid.boards),
-        poll_interval: ->(_game) { 1 },
         clock: elapsed,
         delay: options[:delay],
         animations: Scoreboard::TeamAnimations.new(display: display, board_count: grid.boards, favorites: favorites)
@@ -223,10 +229,9 @@ else
         night_time = -> { offset + real.call }
         served = Scoreboard::ServedDisplay.new(display: display, server: server, scale: scale)
         loop_ = Scoreboard::MainLoop.new(
-          source: -> { night.states_at(night_time.call) },
+          feeds: [replay_feed.call(night_time)],
           display: served,
           picker: picker,
-          poll_interval: ->(_game) { 1 },
           clock: night_time,
           delay: options[:delay],
           animations: Scoreboard::TeamAnimations.new(display: served, board_count: picker.board_count, favorites: favorites)

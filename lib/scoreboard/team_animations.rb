@@ -8,9 +8,9 @@ module Scoreboard
   # Plays team animations for the events in the games on the boards (C1-40, ADR 0085). The main loop
   # asks it, before each draw, which game goes on which board.
   #
-  # An event plays on its game's block. A game's events play one after another, so an overtime goal
+  # An event plays on its game's block. A game's events play one after another, so a late score
   # plays before the win. A game off the boards is left alone: what changed while it was away plays
-  # the first time it is back on one (see {GameEvents}), just before its new goals scroll on the
+  # the first time it is back on one (see {GameEvents}), just before its new items scroll on the
   # ticker. While a game has an animation playing or waiting it keeps its board, though the rotation
   # or a final game's dwell would move it off. An event with no animation file changes nothing. With
   # a favorite team, nothing plays for the team playing against it.
@@ -41,9 +41,9 @@ module Scoreboard
     # Takes in a read, starts any animation due, and says what to put on the boards. Call it once
     # before each {GameDisplay#show}.
     #
-    # @param games [Array<GameState>] every game of the read the boards show.
-    # @param picked [Array<GameState>] the games the picker chose, board order.
-    # @return [Array<GameState, nil>] the boards to show: +picked+, with each animating game on its
+    # @param games [Array<#sport>] every game of the read the boards show.
+    # @param picked [Array<#sport>] the games the picker chose, board order.
+    # @return [Array<#sport, nil>] the boards to show: +picked+, with each animating game on its
     #   board. A nil is a blank board, left so that an animating game doesn't move.
     # @example
     #   animations.boards(games, picked) # => picked, when nothing is animating

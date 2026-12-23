@@ -1,10 +1,10 @@
 # frozen_string_literal: true
 
 require "json"
-require_relative "../../lib/scoreboard"
+require_relative "../../../lib/scoreboard"
 
-RSpec.describe Scoreboard::PlayByPlay do
-  let(:payload) { JSON.parse(File.read(File.expand_path("../fixtures/play_by_play_game.json", __dir__))) }
+RSpec.describe Scoreboard::NHL::PlayByPlay do
+  let(:payload) { JSON.parse(File.read(File.expand_path("../../fixtures/play_by_play_game.json", __dir__))) }
   let(:snapshots) { described_class.snapshots(payload) }
   let(:states) { snapshots.map(&:state) }
 

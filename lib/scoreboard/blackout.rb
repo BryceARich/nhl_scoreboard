@@ -3,7 +3,7 @@
 module Scoreboard
   # Blacks out rectangles of a canvas. A canvas can't clear part of itself, so each pixel is set to
   # black one at a time. Used for a board's area ({ScoreboardLayout}) and a ticker band's sides
-  # ({GoalTicker}). Works on {Canvas} and {FakeCanvas}, which both have `set_pixel`.
+  # ({Ticker}). Works on {Canvas} and {FakeCanvas}, which both have `set_pixel`.
   #
   # @example
   #   Scoreboard::Blackout.rect(canvas, 0, 24, 64, 8) # blacks out a 64x8 band at row 24

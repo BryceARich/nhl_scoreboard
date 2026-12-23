@@ -7,12 +7,12 @@ module SyntheticGame
   # +goals+ are [tri_code, period, clock] and +code+ an NHL situationCode such as "1451"
   # (away goalie, away skaters, home skaters, home goalie).
   def state(home: 0, away: 0, goals: [], code: nil, phase: :regulation, teams: %w[AAA BBB])
-    Scoreboard::GameState.new(
+    Scoreboard::NHL::GameState.new(
       phase: phase, period: 1, period_type: :regulation, clock: "10:00",
-      home_team: Scoreboard::GameState::Team.new(tri_code: teams[0], score: home),
-      away_team: Scoreboard::GameState::Team.new(tri_code: teams[1], score: away),
-      goals: goals.map { |tri, period, clock| Scoreboard::GameState::Goal.new(tri_code: tri, period: period, clock: clock, scorer: "A Skater") },
-      situation: code && Scoreboard::GameState::Situation.from_code(code)
+      home_team: Scoreboard::NHL::GameState::Team.new(tri_code: teams[0], score: home),
+      away_team: Scoreboard::NHL::GameState::Team.new(tri_code: teams[1], score: away),
+      goals: goals.map { |tri, period, clock| Scoreboard::NHL::GameState::Goal.new(tri_code: tri, period: period, clock: clock, scorer: "A Skater") },
+      situation: code && Scoreboard::NHL::GameState::Situation.from_code(code)
     )
   end
 end

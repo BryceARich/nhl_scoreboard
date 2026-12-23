@@ -3,7 +3,7 @@
 module Scoreboard
   # The games the boards show, held back by a delay (C1-12). Each read of the games is kept with the
   # time it was collected. The boards show the newest read that is at least +delay+ seconds old, so
-  # the score, the clock and the goal ticker all move together, from one read.
+  # the score, the clock and the ticker all move together, from one read.
   #
   # A read is shown at its collection time plus +delay+. Until a read is that old, nothing is shown,
   # so the boards stay blank for the first +delay+ seconds. With a delay of 0 the newest read is

@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
-require_relative "scoreboard_layout"
+require_relative "board_shape"
 
 module Scoreboard
-  # How a line in the band under a board is laid out, shared by {StatsLine} and {SituationLine}: the
+  # How a line in the band under a board is laid out, for a sport's bottom line: the
   # away team's text under the away logo on the left, a middle text, and the home team's under the
   # home logo on the right. A side's text too wide for its logo's columns lines up with the board's
   # outer edge instead. The including class gives the font with a +font+ reader. The canvas isn't
@@ -16,7 +16,7 @@ module Scoreboard
   #   end
   module BandLine
     # @return [Integer] the band's height, in rows; the text is centred in it.
-    HEIGHT = 8
+    HEIGHT = BoardShape::BAND_HEIGHT
 
     private
 
@@ -29,10 +29,10 @@ module Scoreboard
     # @return [void]
     def draw_band(canvas, away, middle, home, x:, top:)
       row = top + ((HEIGHT - font.height) / 2) + font.baseline
-      draw_at(canvas, x + [centred(ScoreboardLayout::AWAY_LOGO_X, ScoreboardLayout::LOGO_SIZE, away), 0].max, row, away)
-      draw_at(canvas, x + centred(0, ScoreboardLayout::BOARD_WIDTH, middle), row, middle)
-      right = ScoreboardLayout::BOARD_WIDTH - width_of(home)
-      draw_at(canvas, x + [centred(ScoreboardLayout::HOME_LOGO_X, ScoreboardLayout::LOGO_SIZE, home), right].min, row, home)
+      draw_at(canvas, x + [centred(BoardShape::AWAY_LOGO_X, BoardShape::LOGO_SIZE, away), 0].max, row, away)
+      draw_at(canvas, x + centred(0, BoardShape::WIDTH, middle), row, middle)
+      right = BoardShape::WIDTH - width_of(home)
+      draw_at(canvas, x + [centred(BoardShape::HOME_LOGO_X, BoardShape::LOGO_SIZE, home), right].min, row, home)
     end
 
     # @param left [Integer] a span's left column.
@@ -55,7 +55,7 @@ module Scoreboard
     # @param text [String] the text; nothing is drawn when it is empty.
     # @return [void]
     def draw_at(canvas, left, row, text)
-      canvas.draw_text(font, left, row, *ScoreboardLayout::TEXT_COLOR, text) unless text.empty?
+      canvas.draw_text(font, left, row, *BoardShape::TEXT_COLOR, text) unless text.empty?
     end
   end
 end

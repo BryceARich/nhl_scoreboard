@@ -34,7 +34,7 @@ RSpec.describe Scoreboard::AnimationLibrary do
   it "has the committed Avalanche animations by default" do
     library = described_class.new(logger: logger)
 
-    expect(described_class::EVENTS.map { |event| library.find(Scoreboard::NHL::SPORT, "COL", event) }).to all(be_a(Scoreboard::GifImage))
+    expect(Scoreboard::NHL::SPORT.events.map { |event| library.find(Scoreboard::NHL::SPORT, "COL", event) }).to all(be_a(Scoreboard::GifImage))
   end
 
   it "logs a missing file once and gives nil" do

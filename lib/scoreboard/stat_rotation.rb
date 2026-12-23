@@ -3,7 +3,7 @@
 module Scoreboard
   # When each game's idle band moves to the next team stat (C1-25, ADR 0060). Every game has its own
   # position, which goes up by one each {#seconds} while the game's band is idle on the boards. A game
-  # that stops being shown, because a goal took its row's band or another game took its board, keeps
+  # that stops being shown, because the ticker took its row's band or another game took its board, keeps
   # its place: when it's shown again it resumes at the next stat, with a full interval. So the rotation
   # of games on a board can't lock a game to the same few stats.
   #
@@ -34,7 +34,7 @@ module Scoreboard
     # other game stops its rotation until it is passed again. A game's first call starts it at 0.
     #
     # @param keys [Array<Object>] a key for each game showing a stat this frame, equal from frame to frame.
-    # @return [Hash{Object => Integer}] by key, how many stats the game has moved past; {StatsLine}
+    # @return [Hash{Object => Integer}] by key, how many stats the game has moved past; the line
     #   wraps it around the game's stats.
     # @example
     #   key = Scoreboard::GameKey.for(game)
