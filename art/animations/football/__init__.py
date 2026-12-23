@@ -20,5 +20,7 @@ WIN_SCENES = wins.all_scenes()
 def build(name, colors, event):
     """The finished frames for one team (nickname and (main, accent) colors) and one event."""
     team = scenes.Kit(*colors)
-    before = WIN_SCENES[name](team) if event == "win" and name in WIN_SCENES else []
-    return [kit.cap(frame) for frame in before + EVENTS[event](team)]
+    frames = [kit.cap(frame) for frame in EVENTS[event](team)]
+    if event == "win" and name in WIN_SCENES:
+        frames = [kit.cap(frame) for frame in WIN_SCENES[name](team, frames)]
+    return frames

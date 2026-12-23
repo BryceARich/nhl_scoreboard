@@ -12,10 +12,12 @@ import render
 import tables
 
 RED = (200, 0, 0)
+CARD = 48  # the frames of the WIN card, which every team's win ends on
 
 
-def fake_scene(team):
-    return [kit.canvas(team.main), kit.canvas(RED)]
+def fake_scene(team, lift):
+    """Two frames of its own, the second standing over the lift's first ten."""
+    return [kit.canvas(team.main), kit.canvas(RED)] + lift[10:]
 
 
 def pixels(frames):
@@ -30,12 +32,12 @@ class WinSceneTest(unittest.TestCase):
         with mock.patch.dict(football.WIN_SCENES, scenes, clear=True):
             return pixels(football.build(name, self.colors, event))
 
-    def test_the_scene_comes_before_the_trophy_lift(self):
+    def test_the_scene_takes_over_where_it_leaves_the_lift(self):
         lift = self.build("bills", "win", {})
         joined = self.build("bills", "win", {"bills": fake_scene})
 
-        scene = fake_scene(football.scenes.Kit(*self.colors))
-        self.assertEqual(joined, pixels(map(kit.cap, scene)) + lift)
+        own = fake_scene(football.scenes.Kit(*self.colors), [])
+        self.assertEqual(joined, pixels(map(kit.cap, own)) + lift[10:])
 
     def test_no_other_event_or_team_changes(self):
         for name, event in [("bills", "touchdown"), ("jets", "win")]:
@@ -50,13 +52,17 @@ class WinSceneTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "bils"):
                 list(render.jobs())
 
-    def test_every_team_scene_is_a_short_run_of_panel_frames(self):
+    def test_every_team_win_is_panel_frames_that_end_on_the_card(self):
         for name, scene in football.WIN_SCENES.items():
             with self.subTest(name=name):
-                frames = scene(football.scenes.Kit(*tables.football_teams()[f"nfl/{name}"]))
+                team = football.scenes.Kit(*tables.football_teams()[f"nfl/{name}"])
+                lift = [kit.cap(frame) for frame in football.EVENTS["win"](team)]
+                frames = scene(team, list(lift))
 
-                self.assertTrue(2.5 <= len(frames) * kit.FRAME_MS / 1000 <= 4.5)
+                added = (len(frames) - len(lift)) * kit.FRAME_MS / 1000
+                self.assertTrue(1.5 <= added <= 5.5, f"adds {added:.1f} s")
                 self.assertEqual({(f.mode, f.size) for f in frames}, {("RGB", (kit.W, kit.H))})
+                self.assertEqual(pixels(map(kit.cap, frames[-CARD:])), pixels(lift[-CARD:]))
 
 
 if __name__ == "__main__":

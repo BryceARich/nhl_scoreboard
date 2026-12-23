@@ -51,9 +51,19 @@ mascot or league trophy. A team's own scene may show our own drawing of its anim
 ## A team's own win scene
 
 Add `art/animations/football/wins/<nickname>.py` (such as `bills.py` or `49ers.py`) with a
-`scene(team)` that returns about 3 to 4 seconds of 64×32 frames; `team` holds the two colors, as in
-`scenes.py`. Draw again, and that team's `win.gif` is the scene followed by the trophy lift and card
-([ADR 0186](adr/0186-join-a-teams-win-scene-to-the-lift-when-drawing.md)). To check the join:
+`scene(team, lift)`. `team` holds the two colors, as in `scenes.py`, and `lift` is the 64×32 frames of
+the shared trophy lift and card, 80 ms apiece. Return the whole win: your own frames, then the lift from
+wherever your reveal left off, so it doesn't start twice:
+
+```python
+def scene(team, lift):
+    return charge(team) + reveal(lift[:6]) + lift[6:]
+```
+
+The scene adds about 2 to 5 seconds and ends on the unchanged `WIN` card. Put helpers that scenes share
+in a file whose name starts with `_`. Draw again, and commit that team's `win.gif`
+([ADR 0186](adr/0186-join-a-teams-win-scene-to-the-lift-when-drawing.md)).
+To check it:
 
 ```bash
 art/animations/.venv/bin/python -m unittest discover -s art/animations/tests -t art/animations
