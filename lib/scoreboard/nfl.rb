@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require_relative "nfl/field_position_bar"
 require_relative "nfl/team_colors"
 require_relative "nfl/team_logos"
 

@@ -2,9 +2,13 @@
 
 Start here after time away. Update this file when status or setup changes.
 
-_Last updated: 2026-12-23 (C1-80)._
+_Last updated: 2026-12-23 (C1-79)._
 
 ## Current status
+
+**C1-79** (#162) adds `NFL::FieldPositionBar`, the yards to go in a football board's top row, pulsing inside the 20
+([ADR 0162](adr/0162-pulse-the-red-zone-one-color-at-a-time.md)). No board draws it until live NFL games (#161) do.
+Checking it on the panels is for the maintainer.
 
 **C1-80** (#163) gives all 32 NFL teams default animations for seven events
 ([ANIMATIONS](ANIMATIONS_FOOTBALL.md)). `bin/play_animation --sport nfl` plays them; live games don't until #164.

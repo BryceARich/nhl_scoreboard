@@ -50,5 +50,6 @@ didn't, and what follows.
 | [0158](0158-a-team-code-belongs-to-a-sport.md) | A team code belongs to a sport, and every game says which sport it is | Proposed |
 | [0159](0159-each-sport-supplies-its-own-parts.md) | Each sport supplies its own parts and feed, and the shared classes ask for them | Proposed |
 | [0160](0160-scale-the-nfl-logos-from-their-images.md) | Scale the NFL logos from their own images, with no redrawing | Proposed |
+| [0162](0162-pulse-the-red-zone-one-color-at-a-time.md) | Pulse the red zone one color at a time, with no mixing | Proposed |
 | [0163](0163-one-set-of-football-scenes-in-two-colors.md) | Draw one set of football scenes in each team's two colors, from a color table of the app's own | Proposed |
 | [0172](0172-tell-a-correction-by-the-items-id.md) | Tell a corrected ticker item by its id, and mark it | Proposed |

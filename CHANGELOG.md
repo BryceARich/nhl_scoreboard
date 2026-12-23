@@ -12,6 +12,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- A field position bar for a football board's top row: as long as the yards to the end zone, in the color of the team
+  with the ball, pulsing inside the 20. Nothing shows it until live NFL games do. Decision in ADR 0162. Build order:
+  C1-79.
 - Every NFL team has default animations for a touchdown, field goal, two-point try, safety, interception, fumble
   recovery and win, in its own colors, under `assets/animations/nfl/`. `bin/play_animation --sport nfl` plays them.
   Live games don't yet. Decision in ADR 0163. Build order: C1-80.
