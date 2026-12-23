@@ -31,6 +31,22 @@ RSpec.describe Scoreboard::AnimationLibrary do
     expect(logger.string).to be_empty
   end
 
+  it "says whether a file is there without reading it" do
+    write("avalanche/goal.gif", "not a gif")
+
+    expect(library.exist?(Scoreboard::NHL::SPORT, "COL", :goal)).to be(true)
+    expect(library.exist?(Scoreboard::NHL::SPORT, "COL", :win)).to be(false)
+    expect(library.exist?(Scoreboard::NHL::SPORT, "XYZ", :goal)).to be(false)
+    expect(logger.string).to be_empty
+  end
+
+  it "reads a file again each time with keep: false" do
+    write("avalanche/goal.gif")
+    library = described_class.new(@dir, logger: logger, keep: false)
+
+    expect(library.find(Scoreboard::NHL::SPORT, "COL", :goal)).not_to equal(library.find(Scoreboard::NHL::SPORT, "COL", :goal))
+  end
+
   it "has the committed Avalanche animations by default" do
     library = described_class.new(logger: logger)
 

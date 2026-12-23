@@ -32,6 +32,7 @@ know any sport. Each game answers `sport`, and they ask that `Sport` for its tea
 ticker text, event rules and play-by-play conversion. Each sport's games come from its own `Feed`, read on its own
 schedule, so one going down leaves the others live. What a game must answer is listed on `Sport`, and
 `spec/support/a_sport.rb` checks it for every sport. Hockey, in `lib/scoreboard/nhl/`, is the only one so far
+(`lib/scoreboard/nfl/` holds only football's teams, colors and [animations](ANIMATIONS_FOOTBALL.md))
 ([ADR 0159](adr/0159-each-sport-supplies-its-own-parts.md)).
 
 ## Display

@@ -5,7 +5,8 @@ module Scoreboard
     # Which logo in {LogoLibrary} belongs to each NFL team, by its tri-code (ESPN's abbreviation, as on
     # `SportsIngest::NFL`'s teams). The logos are in `assets/logos/nfl/`, made by `art/logos/nfl.py`,
     # so an NFL team never shares a name with an NHL one. Look a logo up with
-    # `LogoLibrary.load.fetch(TeamLogos.name_for(code))`.
+    # `LogoLibrary.load.fetch(TeamLogos.name_for(code))`. The name is also the team's animation folder
+    # under `assets/animations/`.
     #
     # @example
     #   Scoreboard::NFL::TeamLogos.name_for("NYJ") # => "nfl/jets"

@@ -13,7 +13,7 @@ RSpec.describe "the committed team animations" do
   end
 
   it "keeps each file under a team's logo name, named after an event" do
-    paths = Dir.glob("*/*", base: root)
+    paths = Dir.glob("*/*", base: root) - Dir.glob("nfl/*", base: root) # football: spec/scoreboard/nfl_animations_spec.rb
 
     expect(paths.map { |path| File.dirname(path) } - Scoreboard::NHL::TeamLogos::FILES.values).to be_empty
     expect(paths.map { |path| File.basename(path) } - events.map { |event| "#{event}.gif" }).to be_empty

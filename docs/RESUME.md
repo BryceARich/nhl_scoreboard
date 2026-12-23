@@ -2,9 +2,13 @@
 
 Start here after time away. Update this file when status or setup changes.
 
-_Last updated: 2026-12-23 (C1-77)._
+_Last updated: 2026-12-23 (C1-80)._
 
 ## Current status
+
+**C1-80** (#163) gives all 32 NFL teams default animations for seven events
+([ANIMATIONS](ANIMATIONS_FOOTBALL.md)). `bin/play_animation --sport nfl` plays them; live games don't until #164.
+Approving the previews and watching them on the panels are for the maintainer.
 
 **C1-77** (#160) adds 20×20 logos for the 32 NFL teams in `assets/logos/nfl/` ([ADR 0160](adr/0160-scale-the-nfl-logos-from-their-images.md)).
 Each is the team's own image scaled down by `art/logos/nfl.py`, from PNGs kept outside the repo. The Panthers
