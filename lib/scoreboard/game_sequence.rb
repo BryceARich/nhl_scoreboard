@@ -1,10 +1,9 @@
 # frozen_string_literal: true
 
 require_relative "error"
-require_relative "game_state"
 
 module Scoreboard
-  # Demos that play a {GameState} out over time. Each returns an Enumerator of states, one per
+  # Demos that play a game's state out over time. Each returns an Enumerator of states, one per
   # second. Show each with {GameDisplay#show}. The demo is the only thing that changes; the
   # display and the options don't know about it.
   #
@@ -14,8 +13,8 @@ module Scoreboard
     # Counts the clock down from the state's clock to 00:00, one second per state. The first state
     # is the one given, so the clock shows the starting time first.
     #
-    # @param state [GameState] a state with a clock as `MM:SS`.
-    # @return [Enumerator<GameState>] the states, from the starting clock down to `00:00`.
+    # @param state [Object] a state with a clock as `MM:SS`.
+    # @return [Enumerator<Object>] the states, from the starting clock down to `00:00`.
     # @raise [Error] if the state has no clock, or the clock isn't `MM:SS`.
     # @example
     #   Scoreboard::GameSequence.countdown(state.with(clock: "00:02")).map(&:clock)
@@ -32,8 +31,8 @@ module Scoreboard
     # Puts each current team's logo, from the state's sport, in the home slot in turn, forever. Scores, stats and the away
     # team stay as they are.
     #
-    # @param state [GameState] the state to start from.
-    # @return [Enumerator<GameState>] an endless sequence; take as many as you need.
+    # @param state [Object] the state to start from.
+    # @return [Enumerator<Object>] an endless sequence; take as many as you need.
     # @example
     #   Scoreboard::GameSequence.cycle_home_logos(state).first(2).map { |s| s.home_team.tri_code }
     def self.cycle_home_logos(state)
@@ -51,11 +50,11 @@ module Scoreboard
     # drew at the time (ADR 0006). A gap between reads holds the last state until the next read.
     #
     # @param snapshots [Array<GameRecording::Snapshot>] the reads, in any order; they're sorted by time.
-    # @return [Enumerator<GameState>] one state per second, from the first read to the last. The
+    # @return [Enumerator<Object>] one state per second, from the first read to the last. The
     #   first frame is the first read's state.
     # @raise [Error] if there are no snapshots.
     # @example
-    #   Scoreboard::GameSequence.replay(Scoreboard::GameRecording.read("game.jsonl")).first(2)
+    #   Scoreboard::GameSequence.replay(Scoreboard::GameRecording.read("game.jsonl", sport: sport)).first(2)
     def self.replay(snapshots)
       raise Error, "a replay needs at least one snapshot in the recording" if snapshots.empty?
 

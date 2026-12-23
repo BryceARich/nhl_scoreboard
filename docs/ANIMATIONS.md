@@ -43,7 +43,7 @@ color, long for `goal` and `win`, quick for the others, then the same cards.
 
 `AnimationLibrary#find(sport, tri_code, event)` reads a file, and `GameDisplay#play(animation, board:)`
 plays it once over that board's scoreboard and the band under it. The other boards and the goals
-already on the ticker carry on. In the main loop, `GameEvents` finds the events and `TeamAnimations`
+already on the ticker carry on. In the main loop, `GameEvents` finds the events, by hockey's `EventRules`, and `TeamAnimations`
 plays them. A missing or broken file is logged once and skipped. The GIFs are read in pure Ruby
 ([ADR 0084](adr/0084-read-gif-animations-in-pure-ruby.md)).
 

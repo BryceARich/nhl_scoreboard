@@ -162,6 +162,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Hockey's rules are separate from the shared scoreboard, to make room for a second sport; the boards are unchanged. Hockey's
+  state, board, bottom line, ticker text, event rules, reads and play-by-play are in `Scoreboard::NHL`
+  (`lib/scoreboard/nhl/`), and the shared classes ask each game's `Sport` for them. `MainLoop` takes `feeds:`, and each
+  feed is read on its own schedule and fails on its own; read lines in the log now end with its name, such as `(nhl)`.
+  `GoalTicker` is now `Ticker`. Each layout is given the time, for a board with something that moves, and shared specs
+  check what a sport must answer. A favorite's tied final, which hockey doesn't have, stays up as a win does.
+  Decision in ADR 0159. Build order: C1-76.
 - Every game, goal, team lookup and favorite now carries its sport, so a second sport can share team codes with the
   NHL: DAL at CHI in hockey and football are two games, with their own logos, colors, names, events and animations.
   Hockey is still the only sport, and its boards are unchanged. New: `Sport`, `NHL::SPORT`, `GameKey` and `Favorites`;

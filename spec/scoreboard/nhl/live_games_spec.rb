@@ -2,7 +2,7 @@
 
 require "sports_ingest/nhl"
 require "stringio"
-require_relative "../../lib/scoreboard"
+require_relative "../../../lib/scoreboard"
 
 # Fakes shaped like the sports_ingest objects LiveGames reads: a game score, its goals and a player.
 module LiveFakes
@@ -19,8 +19,8 @@ module LiveFakes
     :penalty_minutes, :power_play)
 end
 
-RSpec.describe Scoreboard::LiveGames do
-  let(:font) { Scoreboard::BdfFont.load(File.expand_path("../fixtures/tiny.bdf", __dir__)) }
+RSpec.describe Scoreboard::NHL::LiveGames do
+  let(:font) { Scoreboard::BdfFont.load(File.expand_path("../../fixtures/tiny.bdf", __dir__)) }
   let(:goal_reads) { [] }
   let(:player_reads) { [] }
   let(:goals_by_game) { {} }
@@ -46,7 +46,7 @@ RSpec.describe Scoreboard::LiveGames do
   it "turns each score into a state the display draws, with the teams, phase, period and clock" do
     states = live.call([score(1, phase: :regulation, home_score: 2, away_score: 1)])
     state = states.first
-    expect(state).to be_a(Scoreboard::GameState)
+    expect(state).to be_a(Scoreboard::NHL::GameState)
     expect(state.phase).to eq(:regulation)
     expect(state.period).to eq(2)
     expect(state.clock).to eq("12:34")
@@ -169,8 +169,8 @@ RSpec.describe Scoreboard::LiveGames do
     goals_by_game[6] = [LiveFakes::Goal.new(:home, 1, "15:01", 8478402)]
     states = live.call([score(6, phase: :regulation, home_score: 1)])
     matrix = Scoreboard::FakeMatrix.new(Scoreboard::MatrixSettings.new(rows: 32, cols: 64, chain_length: 1))
-    display = Scoreboard::GameDisplay.new(matrix, Scoreboard::ScoreboardLayout.new(font), Scoreboard::LogoLibrary.load,
-      ticker: Scoreboard::GoalTicker.new(font))
+    display = Scoreboard::GameDisplay.new(matrix, Scoreboard::NHL::ScoreboardLayout.new(font), Scoreboard::LogoLibrary.load,
+      ticker: Scoreboard::Ticker.new(font))
     expect { display.show(states, step: 0) }.not_to raise_error
   end
 end

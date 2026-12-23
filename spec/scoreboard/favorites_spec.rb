@@ -19,7 +19,7 @@ RSpec.describe Scoreboard::Favorites do
 
   it "is playing when either side is the favorite" do
     expect(%w[DAL CHI COL].map { |code| described_class.new(nhl: code).playing?(game) }).to eq([true, true, false])
-    expect(described_class.new(nhl: "DAL").playing?(Football.from(game))).to be(false)
+    expect(described_class.new(nhl: "DAL").playing?(Football.state(teams: %w[DAL CHI]))).to be(false)
   end
 
   it "matches nothing with no favorite" do

@@ -3,7 +3,7 @@
 require_relative "error"
 
 module Scoreboard
-  # Runs one read at a time on its own thread, so {MainLoop} keeps drawing while the NHL answers
+  # Runs one read at a time on its own thread, so {MainLoop} keeps drawing while a feed answers
   # (C1-26, ADR 0062). The read's outcome is handed back whole, as one {Result}, once its thread has
   # ended: the caller never sees a half-built one. Whatever the read uses is only touched from read
   # threads, and never from two at once.
@@ -20,7 +20,7 @@ module Scoreboard
   # Time comes from the caller (+now+), so the limits are on the caller's clock.
   #
   # @example
-  #   reader = Scoreboard::BackgroundReader.new(read: -> { SportsIngest::NHL.scores })
+  #   reader = Scoreboard::BackgroundReader.new(read: -> { feed.source.call })
   #   reader.start(now)
   #   reader.finished(now) # => nil while it runs, then once a Result with the games or the error
   class BackgroundReader
@@ -33,7 +33,7 @@ module Scoreboard
     SLOW_SECONDS = 30
 
     # @return [Integer] seconds a read runs before it is stopped. Far past a normal read, since a
-    #   read of a busy night through a struggling NHL can take minutes and still succeed.
+    #   read of a busy night from a struggling feed can take minutes and still succeed.
     HUNG_SECONDS = 300
 
     # @return [Integer] seconds a stopped read's thread has to end before {#finished} raises.

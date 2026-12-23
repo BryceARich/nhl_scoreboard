@@ -11,7 +11,7 @@ RSpec.describe "playing an animation on a board" do
   let(:display) do
     Scoreboard::GameDisplay.for_font(matrix, font, Scoreboard::LogoLibrary.load, grid: grid, clock: -> { now.first })
   end
-  let(:states) { Array.new(4) { Scoreboard::GameState.load(File.expand_path("../../assets/demo_game.json", __dir__)) } }
+  let(:states) { Array.new(4) { Scoreboard::NHL::GameState.load(File.expand_path("../../assets/demo_game.json", __dir__)) } }
   # Red for 80 ms, then green for 80 ms.
   let(:animation) do
     Scoreboard::GifImage.parse(GifBuilder.build(width: 64, height: 32,

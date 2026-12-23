@@ -106,8 +106,6 @@ settings = Scoreboard::MatrixSettings.new(rows: options[:rows], cols: options[:c
 matrix = Scoreboard::FakeMatrix.new(settings)
 
 if options[:live]
-  require "sports_ingest/nhl"
-
   blank = matrix.offscreen_canvas
   grid = begin
     Scoreboard::BoardGrid.from_options(canvas_width: blank.width, canvas_height: blank.height, boards: options[:panels], columns: options[:columns])
@@ -117,13 +115,10 @@ if options[:live]
   server = Scoreboard::PreviewServer.new(port: options[:serve])
   display = Scoreboard::GameDisplay.for_font(matrix, font, Scoreboard::LogoLibrary.load, favorites: favorites, grid: grid, stat_seconds: options[:stat_seconds])
   served = Scoreboard::ServedDisplay.new(display: display, server: server, scale: options[:scale] || 7)
-  live_games = Scoreboard::LiveGames.new(goals: ->(id) { SportsIngest::NHL.goals(id) }, player: ->(id) { SportsIngest::NHL.player(id) },
-    team_stats: ->(id) { SportsIngest::NHL.team_stats(id) })
   loop_ = Scoreboard::MainLoop.new(
-    source: Scoreboard::DayScores.new(scores: ->(date) { live_games.call(SportsIngest::NHL.scores(date: date)) }),
+    feeds: [Scoreboard::NHL.feed],
     display: served,
     picker: Scoreboard::GamePicker.new(favorites: favorites, dwell: options[:dwell], board_count: grid.boards),
-    poll_interval: ->(game) { SportsIngest::NHL::PollInterval.for_phase(game.phase) },
     delay: options[:delay],
     animations: Scoreboard::TeamAnimations.new(display: served, board_count: grid.boards, favorites: favorites)
   )
@@ -138,10 +133,10 @@ if options[:frame] == "scoreboard"
   begin
     if options[:demo] == REPLAY
       # The first read is the first frame; the thread below plays the rest.
-      replay = Scoreboard::GameSequence.replay(Scoreboard::GameRecording.read(options[:state]))
+      replay = Scoreboard::GameSequence.replay(Scoreboard::GameRecording.read(options[:state], sport: Scoreboard::NHL::SPORT))
       state = replay.first
     else
-      state = Scoreboard::GameState.load(options[:state] || DEFAULT_STATE)
+      state = Scoreboard::NHL::GameState.load(options[:state] || DEFAULT_STATE)
     end
   rescue Scoreboard::Error, Errno::ENOENT => e
     abort e.message
@@ -155,9 +150,9 @@ if options[:frame] == "scoreboard"
   display = Scoreboard::GameDisplay.for_font(matrix, font, Scoreboard::LogoLibrary.load, scroll_history: options[:demo] == "ticker" || !animation.nil?,
     stat_seconds: options[:stat_seconds])
   # The boards come from the canvas, so a wider canvas shows more games, one per board.
-  second = state.with(home_team: Scoreboard::GameState::Team.new(tri_code: "VGK", score: 2, shots: 21, hits: 14, power_play: "1/2"),
-    away_team: Scoreboard::GameState::Team.new(tri_code: "CHI", score: 1, shots: 9, hits: 22, power_play: "0/3"), clock: "07:45", goals: [])
-  boards = (matrix.offscreen_canvas.width >= 2 * Scoreboard::ScoreboardLayout::BOARD_WIDTH) ? [state, second] : [state]
+  second = state.with(home_team: Scoreboard::NHL::GameState::Team.new(tri_code: "VGK", score: 2, shots: 21, hits: 14, power_play: "1/2"),
+    away_team: Scoreboard::NHL::GameState::Team.new(tri_code: "CHI", score: 1, shots: 9, hits: 22, power_play: "0/3"), clock: "07:45", goals: [])
+  boards = (matrix.offscreen_canvas.width >= 2 * Scoreboard::BoardShape::WIDTH) ? [state, second] : [state]
   others = boards.drop(1)
   canvas = display.show(boards)
 else

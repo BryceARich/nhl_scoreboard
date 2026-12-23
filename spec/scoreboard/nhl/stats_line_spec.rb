@@ -1,10 +1,10 @@
 # frozen_string_literal: true
 
-require_relative "../../lib/scoreboard"
+require_relative "../../../lib/scoreboard"
 
-RSpec.describe Scoreboard::StatsLine do
+RSpec.describe Scoreboard::NHL::StatsLine do
   # Synthetic font: every character is a 3×5 box that advances 4 columns.
-  let(:font) { Scoreboard::BdfFont.load(File.expand_path("../fixtures/blocks.bdf", __dir__)) }
+  let(:font) { Scoreboard::BdfFont.load(File.expand_path("../../fixtures/blocks.bdf", __dir__)) }
   let(:line) { described_class.new(font) }
   let(:canvas) { Scoreboard::FakeCanvas.new(width: 128, height: 32) }
   let(:drawn) { [] }
@@ -17,10 +17,10 @@ RSpec.describe Scoreboard::StatsLine do
   end
 
   def state(phase: :regulation, home: 18, away: 7, home_stats: {}, away_stats: {})
-    Scoreboard::GameState.new(
+    Scoreboard::NHL::GameState.new(
       phase: phase, period: 1, period_type: :regulation, clock: "12:34",
-      home_team: Scoreboard::GameState::Team.new(tri_code: "COL", score: 1, shots: home, **home_stats),
-      away_team: Scoreboard::GameState::Team.new(tri_code: "CHI", score: 0, shots: away, **away_stats),
+      home_team: Scoreboard::NHL::GameState::Team.new(tri_code: "COL", score: 1, shots: home, **home_stats),
+      away_team: Scoreboard::NHL::GameState::Team.new(tri_code: "CHI", score: 0, shots: away, **away_stats),
       goals: []
     )
   end
@@ -107,7 +107,7 @@ RSpec.describe Scoreboard::StatsLine do
     let(:display) do
       Scoreboard::GameDisplay.for_font(matrix, font, Scoreboard::LogoLibrary.load, grid: grid, stat_seconds: 5, clock: -> { time.first })
     end
-    let(:goal) { Scoreboard::GameState::Goal.new(tri_code: "CHI", period: 1, clock: "12:34", scorer: "0") }
+    let(:goal) { Scoreboard::NHL::GameState::Goal.new(tri_code: "CHI", period: 1, clock: "12:34", scorer: "0") }
     let(:white) { [255, 255, 255] }
 
     def band(shown, columns = 0...128)
@@ -125,13 +125,13 @@ RSpec.describe Scoreboard::StatsLine do
       scored = [state(away: 8).with(goals: [goal]), state]
       display.show(scored, step: 1)
       during = display.show(scored, step: 41)
-      expect(band(during)).to eq([Scoreboard::TeamColors.rgb_for("CHI")])
+      expect(band(during)).to eq([Scoreboard::NHL::TeamColors.rgb_for("CHI")])
 
-      allow(display.stats_line).to receive(:draw).and_call_original
+      allow(display.bottom_line).to receive(:draw).and_call_original
       after = display.show(scored, step: 1000)
       expect(band(after)).to eq([white])
-      expect(display.stats_line).to have_received(:draw).with(anything, scored.first, tick: 1, x: 0, top: 24)
-      expect(display.stats_line).to have_received(:draw).with(anything, scored.last, tick: 1, x: 64, top: 24)
+      expect(display.bottom_line).to have_received(:draw).with(anything, scored.first, tick: 1, x: 0, top: 24)
+      expect(display.bottom_line).to have_received(:draw).with(anything, scored.last, tick: 1, x: 64, top: 24)
     end
 
     # The stat labels drawn at a time on the fake clock.
@@ -139,7 +139,7 @@ RSpec.describe Scoreboard::StatsLine do
       time[0] = seconds
       drawn.clear
       display.show(games, step: step)
-      drawn.map(&:first) & Scoreboard::TeamStat::ALL.map(&:label)
+      drawn.map(&:first) & Scoreboard::NHL::TeamStat::ALL.map(&:label)
     end
 
     describe "rotation" do
@@ -172,12 +172,12 @@ RSpec.describe Scoreboard::StatsLine do
 
       it "shows every game every stat when the games also take turns on a board" do
         games = %w[COL TOR BOS NYR DAL].map do |code|
-          full_state.with(home_team: Scoreboard::GameState::Team.new(tri_code: code, score: 1, shots: 18, **full(21)))
+          full_state.with(home_team: Scoreboard::NHL::GameState::Team.new(tri_code: code, score: 1, shots: 18, **full(21)))
         end
         picker = Scoreboard::GamePicker.new(favorites: {nhl: "COL"}, dwell: 10, board_count: 2)
         seen = Hash.new { |hash, code| hash[code] = [] }
-        allow(display.stats_line).to receive(:draw) do |_canvas, game, tick:, **|
-          seen[game.home_team.tri_code] |= [tick % Scoreboard::TeamStat::ALL.size]
+        allow(display.bottom_line).to receive(:draw) do |_canvas, game, tick:, **|
+          seen[game.home_team.tri_code] |= [tick % Scoreboard::NHL::TeamStat::ALL.size]
         end
 
         # Four games share the second board, 10 s each: a rotation per board would show each only two.
@@ -187,11 +187,11 @@ RSpec.describe Scoreboard::StatsLine do
         end
 
         expect(seen.keys).to match_array(%w[COL TOR BOS NYR DAL])
-        expect(seen.values.map(&:size)).to all(eq(Scoreboard::TeamStat::ALL.size))
+        expect(seen.values.map(&:size)).to all(eq(Scoreboard::NHL::TeamStat::ALL.size))
       end
 
       it "starts a game's next turn on a board at the stat after the last it showed" do
-        other = full_state.with(home_team: Scoreboard::GameState::Team.new(tri_code: "TOR", score: 1, shots: 18, **full(21)))
+        other = full_state.with(home_team: Scoreboard::NHL::GameState::Team.new(tri_code: "TOR", score: 1, shots: 18, **full(21)))
         expect(label_at(0.0)).to eq(["SOG"])
         expect(label_at(5.0)).to eq(["HITS"])
         expect(label_at(10.0, [other])).to eq(["SOG"])

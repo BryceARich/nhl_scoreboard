@@ -2,13 +2,13 @@
 
 require_relative "../../lib/scoreboard"
 
-RSpec.describe Scoreboard::GoalTicker do
+RSpec.describe Scoreboard::Ticker do
   let(:font) { Scoreboard::BdfFont.load(File.expand_path("../fixtures/tiny.bdf", __dir__)) }
   let(:ticker) { described_class.new(font) }
   let(:canvas) { Scoreboard::FakeCanvas.new(width: 128, height: 32) }
 
   def goal(tri_code: "COL", scorer: "ILL", clock: "12:34", period: 1)
-    Scoreboard::GameState::Goal.new(tri_code: tri_code, period: period, clock: clock, scorer: scorer)
+    Scoreboard::NHL::GameState::Goal.new(tri_code: tri_code, period: period, clock: clock, scorer: scorer)
   end
 
   # Every lit pixel on the canvas, as [x, y, rgb].
@@ -29,14 +29,14 @@ RSpec.describe Scoreboard::GoalTicker do
   it "keeps the text inside the band below the boards" do
     ticker.draw(canvas, goal, step: 10)
     rows = lit_pixels(canvas).map { |_, y, _| y }
-    expect(rows.min).to be >= Scoreboard::GoalTicker::DEFAULT_TOP
-    expect(rows.max).to be < Scoreboard::GoalTicker::DEFAULT_TOP + Scoreboard::GoalTicker::DEFAULT_HEIGHT
+    expect(rows.min).to be >= Scoreboard::Ticker::DEFAULT_TOP
+    expect(rows.max).to be < Scoreboard::Ticker::DEFAULT_TOP + Scoreboard::Ticker::DEFAULT_HEIGHT
   end
 
   it "draws the goal in the scoring team's color" do
     ticker.draw(canvas, goal(tri_code: "CHI"), step: 10)
     colors = lit_pixels(canvas).map(&:last).uniq
-    expect(colors).to eq([Scoreboard::TeamColors.rgb_for("CHI")])
+    expect(colors).to eq([Scoreboard::NHL::TeamColors.rgb_for("CHI")])
   end
 
   it "enters from the right edge, so nothing shows before the first step" do
@@ -78,7 +78,7 @@ RSpec.describe Scoreboard::GoalTicker do
   end
 
   it "names a team by its nickname, with the full name for a two-word team" do
-    expect(Scoreboard::TeamNames.name_for("VGK")).to eq("Golden Knights")
-    expect(Scoreboard::TeamNames.name_for("XYZ")).to eq("XYZ")
+    expect(Scoreboard::NHL::TeamNames.name_for("VGK")).to eq("Golden Knights")
+    expect(Scoreboard::NHL::TeamNames.name_for("XYZ")).to eq("XYZ")
   end
 end

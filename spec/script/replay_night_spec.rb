@@ -1,11 +1,13 @@
 # frozen_string_literal: true
 
 require "fileutils"
+require "net/http"
 require "open3"
 require "rbconfig"
+require "timeout"
 require "tmpdir"
 
-RSpec.describe "bin/replay_night --png" do
+RSpec.describe "bin/replay_night" do
   root = File.expand_path("../..", __dir__)
 
   # Runs the script on a copy of the synthetic recording, in a folder outside the repo, and yields
@@ -53,6 +55,24 @@ RSpec.describe "bin/replay_night --png" do
       expect(status).not_to be_success
       expect(err).to include("--scale must be at least 1")
       expect(File.exist?(png)).to be(false)
+    end
+  end
+
+  # The night plays in a thread, whose errors only go to standard error, so nothing but its reads may be there.
+  it "plays the night in a browser with --serve" do
+    Dir.mktmpdir do |dir|
+      FileUtils.cp(File.join(root, "spec/fixtures/replay_game.jsonl"), dir)
+      command = [RbConfig.ruby, "-e", "$stdout.sync = true; load ARGV.shift", File.join(root, "bin/replay_night"),
+        File.join(root, "spec/fixtures/tiny.bdf"), dir, "--panels", "1,2", "--serve", "0", "--hold", "0.2"]
+      Open3.popen3(*command) do |_in, out, err, process|
+        port = Timeout.timeout(20) { out.gets.to_s[/127\.0\.0\.1:(\d+)/, 1] }
+        frame = Net::HTTP.get_response(URI("http://127.0.0.1:#{port}/frame.png")) if port
+        log = Timeout.timeout(20) { Array.new(3) { err.gets } } # both layouts have played by the third read
+        Process.kill(:KILL, process.pid) if process.alive?
+
+        expect(log).to all(match(/read took .* \(replay\)$/))
+        expect(frame.body).to start_with("\x89PNG".b)
+      end
     end
   end
 end

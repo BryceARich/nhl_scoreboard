@@ -2,9 +2,13 @@
 
 Start here after time away. Update this file when status or setup changes.
 
-_Last updated: 2026-12-23 (C1-75)._
+_Last updated: 2026-12-23 (C1-76)._
 
 ## Current status
+
+**C1-76** (#159) moves everything that is hockey's own into `lib/scoreboard/nhl/` and has the shared classes ask each
+game's `Sport` for it; the loop reads one feed per sport (ADR 0159). Hockey draws the same pixels, so there is nothing
+new to check on the panels. The log's read lines now end with `(nhl)`.
 
 **C1-75** (#158) makes every game, goal, team lookup and favorite carry its sport, ready for football teams that share a
 code with an NHL team (ADR 0158). Hockey is still the only sport and draws the same pixels, so there is nothing to

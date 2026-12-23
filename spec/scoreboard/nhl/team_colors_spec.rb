@@ -1,10 +1,10 @@
 # frozen_string_literal: true
 
-require_relative "../../lib/scoreboard"
+require_relative "../../../lib/scoreboard"
 
-RSpec.describe Scoreboard::TeamColors do
+RSpec.describe Scoreboard::NHL::TeamColors do
   it "has a color for every team that has a logo" do
-    expect(Scoreboard::TeamLogos::FILES.keys - described_class::RGB.keys).to be_empty
+    expect(Scoreboard::NHL::TeamLogos::FILES.keys - described_class::RGB.keys).to be_empty
   end
 
   it "gives each color as three channels in 0..255" do

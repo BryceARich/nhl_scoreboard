@@ -92,7 +92,7 @@ module Scoreboard
     # @return [Integer] the width the text advanced, as the real canvas reports it.
     # @raise [Error] if a color channel is outside 0..255.
     # @example
-    #   canvas.draw_text(font, 0, 20, 255, 255, 255, "NHL")
+    #   canvas.draw_text(font, 0, 20, 255, 255, 255, "HELLO")
     def draw_text(font, x, y, r, g, b, text, kerning_offset: 0)
       advance = real.draw_text(font, x, y, r, g, b, text, kerning_offset: kerning_offset)
       if @mirror.recording?

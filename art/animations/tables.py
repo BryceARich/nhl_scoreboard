@@ -3,7 +3,7 @@
 import re
 from pathlib import Path
 
-LIB = Path(__file__).resolve().parents[2] / "lib" / "scoreboard"
+LIB = Path(__file__).resolve().parents[2] / "lib" / "scoreboard" / "nhl"
 
 
 def _table(file, constant, value):

@@ -6,8 +6,8 @@ require_relative "ppm_image"
 module Scoreboard
   # The team logos, already pre-sized to 20×20 and stored under `assets/logos/`. Each logo is
   # named after its file, without `.ppm`, so `avalanche` is `assets/logos/avalanche.ppm`. A logo in a folder
-  # has the folder in its name, such as `nfl/jets`, which keeps it apart from the NHL's `jets`. Made by
-  # `script/import_logos` from the pixelated logos in NHL_Apps.
+  # has the folder in its name, such as `nfl/jets`, which keeps it apart from another league's `jets`. Made by
+  # `script/import_logos`.
   #
   # @example
   #   logos = Scoreboard::LogoLibrary.load

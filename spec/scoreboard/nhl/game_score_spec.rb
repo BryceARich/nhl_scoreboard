@@ -2,7 +2,7 @@
 
 require "delegate"
 require "stringio"
-require_relative "../../lib/scoreboard"
+require_relative "../../../lib/scoreboard"
 
 begin
   require "sports_ingest/nhl"
@@ -19,9 +19,9 @@ end
 # follow-up). Offline: each game is built in place. Skipped when the gem isn't installed.
 RSpec.describe "a real SportsIngest::NHL::GameScore", if: defined?(SportsIngest::NHL::GameScore) do
   let(:matrix) { Scoreboard::FakeMatrix.new(Scoreboard::MatrixSettings.new(rows: 32, cols: 64, chain_length: 1)) }
-  let(:font) { Scoreboard::BdfFont.load(File.expand_path("../fixtures/tiny.bdf", __dir__)) }
+  let(:font) { Scoreboard::BdfFont.load(File.expand_path("../../fixtures/tiny.bdf", __dir__)) }
   let(:logos) { Scoreboard::LogoLibrary.load }
-  let(:display) { Scoreboard::GameDisplay.new(matrix, Scoreboard::ScoreboardLayout.new(font), logos) }
+  let(:display) { Scoreboard::GameDisplay.new(matrix, Scoreboard::NHL::ScoreboardLayout.new(font), logos) }
 
   # Builds a GameScore for one state of play, as the gem's own specs do.
   def score(home: "COL", away: "CHI", state: :live, ended_in: nil, **fields)
@@ -52,10 +52,9 @@ RSpec.describe "a real SportsIngest::NHL::GameScore", if: defined?(SportsIngest:
     shown_display = Object.new
     shown_display.define_singleton_method(:show) { |game, step: 0| shown << game }
     loop_ = Scoreboard::MainLoop.new(
-      source: -> { [live] },
+      feeds: [Scoreboard::Feed.new(name: "nhl", source: -> { [live] }, poll_interval: ->(game) { SportsIngest::NHL::PollInterval.for(game.__getobj__) })],
       display: shown_display,
       picker: Scoreboard::GamePicker.new(favorites: {nhl: "COL"}, dwell: 10),
-      poll_interval: ->(game) { SportsIngest::NHL::PollInterval.for(game.__getobj__) },
       logger: StringIO.new,
       spawner: ->(&work) { Thread.new(&work).tap(&:join) } # waits for the read, so one tick shows it
     )

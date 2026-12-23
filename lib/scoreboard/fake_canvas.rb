@@ -106,7 +106,7 @@ module Scoreboard
     # @return [Integer] the width the text advanced, in pixels.
     # @raise [Error] if a color channel is outside 0..255.
     # @example
-    #   canvas.draw_text(font, 0, 20, 255, 255, 255, "NHL")
+    #   canvas.draw_text(font, 0, 20, 255, 255, 255, "HELLO")
     def draw_text(font, x, y, r, g, b, text, kerning_offset: 0)
       ColorCheck.check!(r, g, b)
       color = pack(r, g, b)

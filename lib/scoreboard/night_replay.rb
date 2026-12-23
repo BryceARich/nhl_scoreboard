@@ -8,13 +8,13 @@ module Scoreboard
   # at a given moment. Each game starts when its first snapshot does and holds its last state after
   # its last one, so a finished game stays on the boards as final, the way a live day does.
   #
-  # The games come from recordings (see {GameRecording} and {PlayByPlay}), so the snapshots' `at`
+  # The games come from recordings (see {GameRecording} and {Sport#snapshots}), so the snapshots' `at`
   # values are on one clock: seconds since the epoch. The night starts at the earliest game's first
   # snapshot.
   #
   # @example
   #   night = Scoreboard::NightReplay.new([snapshots_for_game_a, snapshots_for_game_b])
-  #   night.states_at(0)   # => the games that have started, as GameState
+  #   night.states_at(0)   # => the games that have started, as game states
   class NightReplay
     # @return [Float] the night's start, in seconds since the epoch: the earliest first snapshot.
     attr_reader :origin
@@ -23,7 +23,7 @@ module Scoreboard
     #   no snapshots are left out.
     # @raise [Error] if no game has a snapshot.
     # @example
-    #   Scoreboard::NightReplay.new([GameRecording.read("a.jsonl")])
+    #   Scoreboard::NightReplay.new([GameRecording.read("a.jsonl", sport: sport)])
     def initialize(games)
       @games = games.reject(&:empty?).map { |snapshots| snapshots.sort_by(&:at) }
       raise Error, "a night needs at least one game with a snapshot" if @games.empty?
@@ -40,7 +40,7 @@ module Scoreboard
     # in the order given, in its state at that moment.
     #
     # @param seconds [Numeric] seconds since {#origin}.
-    # @return [Array<GameState>] one state for each started game; empty before the first one starts.
+    # @return [Array<#sport>] one state for each started game; empty before the first one starts.
     # @example
     #   night.states_at(0).size # => 1 when only one game has started
     def states_at(seconds)
@@ -62,7 +62,7 @@ module Scoreboard
     # @return [Float, nil] seconds from {#origin} to that game's first snapshot in the period or later,
     #   or nil if no game with that team reaches it.
     # @example
-    #   night.seconds_into_period(Scoreboard::NHL::SPORT, "COL", 2) # => 5400.0
+    #   night.seconds_into_period(sport, "COL", 2) # => 5400.0
     def seconds_into_period(sport, tri_code, period)
       starts = @games.filter_map do |snapshots|
         snapshots.find { |snapshot| team_in?(snapshot.state, sport, tri_code) && snapshot.state.period.to_i >= period }&.at
@@ -77,7 +77,7 @@ module Scoreboard
 
     private
 
-    # @param state [GameState] a game's state.
+    # @param state [#sport] a game's state.
     # @param sport [Sport] the team's sport.
     # @param tri_code [String] a team's code.
     # @return [Boolean] true when the team plays in the game.

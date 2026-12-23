@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
-require_relative "../../lib/scoreboard"
+require_relative "../../../lib/scoreboard"
 
-RSpec.describe Scoreboard::TeamLogos do
+RSpec.describe Scoreboard::NHL::TeamLogos do
   it "names a logo for each of the 32 current teams, and each names a loaded logo" do
     logos = Scoreboard::LogoLibrary.load
     expect(described_class::FILES.size).to eq(32)

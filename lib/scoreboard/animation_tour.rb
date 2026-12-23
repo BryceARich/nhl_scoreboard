@@ -28,20 +28,20 @@ module Scoreboard
     # @param library [AnimationLibrary] the animations to look in.
     # @param sport [Sport] the teams' sport.
     # @param team [String, nil] a team's code, any case; nil with +all+.
-    # @param event [String, nil] one of {AnimationLibrary::EVENTS}; nil for all four.
+    # @param event [String, nil] one of {Sport#events}; nil for all of them.
     # @param all [Boolean] true for every team.
     # @return [Array<Entry>] in play order. With +all+, a team without a file is skipped (the
     #   library logs it).
     # @raise [Error] for an unknown team or event, a file that's missing, or a bad mix of arguments;
     #   the message lists what's valid.
     # @example
-    #   Scoreboard::AnimationTour.plan(library, Scoreboard::NHL::SPORT, team: "COL", event: "goal")
+    #   Scoreboard::AnimationTour.plan(library, state.sport, team: "COL", event: "win")
     def self.plan(library, sport, team: nil, event: nil, all: false)
       raise Error, "give a team, or --all, not both" if all && team
       raise Error, "give a team, such as COL, or --all" if !all && team.nil?
-      raise Error, "no event #{event.inspect}; the events are #{AnimationLibrary::EVENTS.join(", ")}" if event && !AnimationLibrary::EVENTS.include?(event)
+      raise Error, "no event #{event.inspect}; the events are #{sport.events.join(", ")}" if event && !sport.events.include?(event)
 
-      events = event ? [event] : AnimationLibrary::EVENTS
+      events = event ? [event] : sport.events
       if all
         return sport.team_codes.product(events).map { |tri, ev| Entry.new(tri, ev) }
             .select { |entry| library.find(sport, entry.tri_code, entry.event) }
@@ -59,7 +59,7 @@ module Scoreboard
 
     # @param display [GameDisplay] draws the boards; animations play through its +play+.
     # @param library [AnimationLibrary] where the animations come from.
-    # @param state [GameState] the scoreboard shown between animations; its home team becomes the
+    # @param state [#sport, #home_team, #with] the scoreboard shown between animations; its home team becomes the
     #   team being checked, and its sport is the one the entries were planned for.
     # @param pause [Numeric] seconds of scoreboard between animations.
     # @param out [IO, #puts] where each animation's label is printed.
