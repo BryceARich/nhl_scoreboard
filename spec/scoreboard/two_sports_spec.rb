@@ -218,13 +218,12 @@ RSpec.describe "two sports whose teams share codes" do
       expect(tick.call(30.0)).to eq([blackhawks, bears])
     end
 
-    it "holds the favorite's tied game for one dwell, as any other final" do
+    it "keeps the favorite's tied game up, as it does a win" do
       tie = football(home: 20, away: 20, status: :final)
       tick = ticker_for([feed(nfl) { [tie] }], picker: Scoreboard::GamePicker.new(favorites: {nfl: "DAL"}, dwell: 5))
 
       expect(tick.call(0.0)).to eq([bears, black])
-      expect(tick.call(4.0)).to eq([bears, black])
-      expect(tick.call(5.0)).to eq([black, black])
+      expect(tick.call(600.0)).to eq([bears, black])
     end
 
     it "reads each feed on its own schedule" do

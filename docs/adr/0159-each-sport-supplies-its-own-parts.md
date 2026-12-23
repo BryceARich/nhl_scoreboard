@@ -22,8 +22,8 @@ the loop had one source of games, so a second one could only be read with the fi
   examples in `spec/support/a_sport.rb`, which check that list and the parts.
 - **A layout is given the time.** `GameDisplay` reads its clock once a frame and passes `now:` to every board's
   layout, so a board can have something that moves, such as football's red zone bar (#162). Hockey's ignores it.
-- **A favorite's tie is an ordinary final.** [0039](0039-keep-the-favorites-final-board.md) keeps a win and drops a loss at once,
-  and hockey has no ties. A tie is neither, so its board holds for one dwell and then leaves.
+- **A favorite's tie stays up, as a win does.** [0039](0039-keep-the-favorites-final-board.md) keeps a win and drops a loss at
+  once, and hockey has no ties. The maintainer chose this for the sports that do.
 - **A `Feed` is one sport's games and how often to read them.** The loop gives each feed its own
   `FeedReader`, with its own thread, poll time, backoff and delay buffer, and shows all their games
   together. The log line ends with the feed's name.
