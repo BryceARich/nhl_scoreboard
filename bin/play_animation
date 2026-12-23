@@ -48,7 +48,7 @@ abort "--preview is for the real panels; --serve already shows the fake ones" if
 
 library = Scoreboard::AnimationLibrary.new
 entries = begin
-  Scoreboard::AnimationTour.plan(library, team: team, event: event, all: options[:all])
+  Scoreboard::AnimationTour.plan(library, Scoreboard::NHL::SPORT, team: team, event: event, all: options[:all])
 rescue Scoreboard::Error => e
   abort e.message
 end

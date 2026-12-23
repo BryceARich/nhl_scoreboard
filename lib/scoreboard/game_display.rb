@@ -2,12 +2,12 @@
 
 require_relative "animation_overlay"
 require_relative "board_grid"
+require_relative "game_key"
 require_relative "goal_ticker"
 require_relative "scoreboard_layout"
 require_relative "situation_line"
 require_relative "stat_rotation"
 require_relative "stats_line"
-require_relative "team_logos"
 
 module Scoreboard
   # Shows games on a matrix (ADR 0007): each game on its board in a {BoardGrid}, with each row of
@@ -101,14 +101,14 @@ module Scoreboard
     end
 
     # A display built the way every command builds one: the boards laid out with +font+, and a goal
-    # ticker in the same font, in +favorite+'s colors for its goals, with team stats and
+    # ticker in the same font that shouts a favorite's goals, with team stats and
     # situations in an idle band. Use it rather than wiring the layout, ticker, band lines and
     # display by hand, so they can't drift apart.
     #
     # @param matrix [Matrix, FakeMatrix] the matrix to draw on.
     # @param font [Font, BdfFont] the font for the boards and the ticker; either kind works.
     # @param logos [Hash{String => PpmImage}] the logos by name, from {LogoLibrary.load}.
-    # @param favorite [String, nil] the favorite team's code, whose goals read as a shout; nil for none.
+    # @param favorites [Favorites, Hash{Symbol => String}] the favorite teams, by sport, whose goals read as a shout.
     # @param grid [BoardGrid, nil] the board grid; nil lays the games out side by side.
     # @param scroll_history [Boolean] as for {#initialize}.
     # @param stat_seconds [Numeric] seconds each team stat holds an idle band.
@@ -117,11 +117,11 @@ module Scoreboard
     # @return [GameDisplay] the display, ready to {#show} games.
     # @raise [ArgumentError] if +stat_seconds+ isn't positive.
     # @example
-    #   display = Scoreboard::GameDisplay.for_font(matrix, font, logos, favorite: "COL", grid: grid)
-    def self.for_font(matrix, font, logos, favorite: nil, grid: nil, scroll_history: false,
+    #   display = Scoreboard::GameDisplay.for_font(matrix, font, logos, favorites: {nhl: "COL"}, grid: grid)
+    def self.for_font(matrix, font, logos, favorites: {}, grid: nil, scroll_history: false,
       stat_seconds: StatRotation::DEFAULT_SECONDS, clock: nil)
       rotation = StatRotation.new(seconds: stat_seconds, **(clock ? {clock: clock} : {}))
-      new(matrix, ScoreboardLayout.new(font), logos, ticker: GoalTicker.new(font, favorite: favorite),
+      new(matrix, ScoreboardLayout.new(font), logos, ticker: GoalTicker.new(font, favorites: favorites),
         grid: grid, scroll_history: scroll_history, stats_line: StatsLine.new(font), stat_rotation: rotation,
         situation_line: SituationLine.new(font), animations: AnimationOverlay.new(**(clock ? {clock: clock} : {})))
     end
@@ -134,7 +134,7 @@ module Scoreboard
     # @return [void]
     # @raise [ArgumentError] if +board+ is negative or not an Integer, or isn't in the grid.
     # @example
-    #   display.play(Scoreboard::AnimationLibrary.new.find("COL", "goal"), board: 0)
+    #   display.play(Scoreboard::AnimationLibrary.new.find(Scoreboard::NHL::SPORT, "COL", "goal"), board: 0)
     def play(animation, board: 0)
       on_grid = board.is_a?(Integer) && board >= 0 && (grid.nil? || board < grid.boards)
       raise ArgumentError, "no board #{board.inspect}" unless on_grid
@@ -182,7 +182,7 @@ module Scoreboard
         next unless state
 
         x, y = layout_grid.origin(index)
-        layout.draw(canvas, state, home_logo: logo_for(state.home_team), away_logo: logo_for(state.away_team), x: x, y: y)
+        layout.draw(canvas, state, home_logo: logo_for(state.sport, state.home_team), away_logo: logo_for(state.sport, state.away_team), x: x, y: y)
       end
       draw_tickers(canvas, states, layout_grid, step) if ticker
       animations.draw(canvas) { |board| layout_grid.origin(board) if board < layout_grid.boards }
@@ -243,16 +243,10 @@ module Scoreboard
     #   column and its band's top row.
     # @return [void]
     def draw_stats(canvas, boards)
-      positions = stat_rotation.positions(boards.map { |state, _x, _top| key(state) })
+      positions = stat_rotation.positions(boards.map { |state, _x, _top| GameKey.for(state) })
       boards.each do |state, x, top|
-        stats_line.draw(canvas, state, tick: positions.fetch(key(state)), x: x, top: top)
+        stats_line.draw(canvas, state, tick: positions.fetch(GameKey.for(state)), x: x, top: top)
       end
-    end
-
-    # @param state [GameState] a game.
-    # @return [Array<String>] its identity across frames: the two teams' codes.
-    def key(state)
-      [state.home_team.tri_code, state.away_team.tri_code]
     end
 
     # Queues a game's goals that aren't queued yet. The first time a game appears its goals are
@@ -265,7 +259,7 @@ module Scoreboard
     # @param step [Integer] the scroll step the goal is queued at.
     # @return [void]
     def queue_new_goals(canvas, row, band, state, step)
-      game = key(state)
+      game = GameKey.for(state)
       new_game = @known_games.add?(game)
       state.goals.each do |goal|
         next unless @queued_goals.add?([game, goal.tri_code, goal.period, goal.clock, goal.scorer])
@@ -305,10 +299,11 @@ module Scoreboard
 
     # The logo for a team, or nil for a team with no logo, which the layout draws as a placeholder.
     #
+    # @param sport [Sport] the team's sport.
     # @param team [GameState::Team] the team.
     # @return [PpmImage, nil]
-    def logo_for(team)
-      name = TeamLogos.name_for(team.tri_code)
+    def logo_for(sport, team)
+      name = sport.logo_name(team.tri_code)
       name && logos[name]
     end
   end

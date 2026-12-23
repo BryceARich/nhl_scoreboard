@@ -2,7 +2,6 @@
 
 require_relative "error"
 require_relative "game_state"
-require_relative "team_logos"
 
 module Scoreboard
   # Demos that play a {GameState} out over time. Each returns an Enumerator of states, one per
@@ -30,7 +29,7 @@ module Scoreboard
       end
     end
 
-    # Puts each current team's logo in the home slot in turn, forever. Scores, stats and the away
+    # Puts each current team's logo, from the state's sport, in the home slot in turn, forever. Scores, stats and the away
     # team stay as they are.
     #
     # @param state [GameState] the state to start from.
@@ -39,7 +38,7 @@ module Scoreboard
     #   Scoreboard::GameSequence.cycle_home_logos(state).first(2).map { |s| s.home_team.tri_code }
     def self.cycle_home_logos(state)
       Enumerator.new do |yielder|
-        TeamLogos::FILES.keys.cycle do |tri_code|
+        state.sport.team_codes.cycle do |tri_code|
           home = state.home_team.dup
           home.tri_code = tri_code
           yielder << state.with(home_team: home)

@@ -3,7 +3,6 @@
 require_relative "animation_library"
 require_relative "animation_overlay"
 require_relative "error"
-require_relative "team_logos"
 
 module Scoreboard
   # Plays team animations one after another on the first board, with no game and no live event, so
@@ -12,7 +11,7 @@ module Scoreboard
   # animations. It stops cleanly on Ctrl-C and leaves the boards blank.
   #
   # @example
-  #   entries = Scoreboard::AnimationTour.plan(library, team: "col")
+  #   entries = Scoreboard::AnimationTour.plan(library, state.sport, team: "col")
   #   Scoreboard::AnimationTour.new(display: display, library: library, state: state).run(entries)
   class AnimationTour
     # @return [Float] seconds of scoreboard between two animations unless told otherwise.
@@ -27,6 +26,7 @@ module Scoreboard
     # What to play, checked before anything draws.
     #
     # @param library [AnimationLibrary] the animations to look in.
+    # @param sport [Sport] the teams' sport.
     # @param team [String, nil] a team's code, any case; nil with +all+.
     # @param event [String, nil] one of {AnimationLibrary::EVENTS}; nil for all four.
     # @param all [Boolean] true for every team.
@@ -35,23 +35,23 @@ module Scoreboard
     # @raise [Error] for an unknown team or event, a file that's missing, or a bad mix of arguments;
     #   the message lists what's valid.
     # @example
-    #   Scoreboard::AnimationTour.plan(library, team: "COL", event: "goal")
-    def self.plan(library, team: nil, event: nil, all: false)
+    #   Scoreboard::AnimationTour.plan(library, Scoreboard::NHL::SPORT, team: "COL", event: "goal")
+    def self.plan(library, sport, team: nil, event: nil, all: false)
       raise Error, "give a team, or --all, not both" if all && team
       raise Error, "give a team, such as COL, or --all" if !all && team.nil?
       raise Error, "no event #{event.inspect}; the events are #{AnimationLibrary::EVENTS.join(", ")}" if event && !AnimationLibrary::EVENTS.include?(event)
 
       events = event ? [event] : AnimationLibrary::EVENTS
       if all
-        return TeamLogos::FILES.keys.product(events).map { |tri, ev| Entry.new(tri, ev) }
-            .select { |entry| library.find(entry.tri_code, entry.event) }
+        return sport.team_codes.product(events).map { |tri, ev| Entry.new(tri, ev) }
+            .select { |entry| library.find(sport, entry.tri_code, entry.event) }
       end
 
       tri = team.upcase
-      raise Error, "no team #{team.inspect}; the teams are #{TeamLogos::FILES.keys.join(", ")}" unless TeamLogos.name_for(tri)
+      raise Error, "no team #{team.inspect}; the teams are #{sport.team_codes.join(", ")}" unless sport.logo_name(tri)
 
       events.map do |ev|
-        raise Error, "no #{ev} animation file for #{tri}" unless library.find(tri, ev)
+        raise Error, "no #{ev} animation file for #{tri}" unless library.find(sport, tri, ev)
 
         Entry.new(tri, ev)
       end
@@ -60,7 +60,7 @@ module Scoreboard
     # @param display [GameDisplay] draws the boards; animations play through its +play+.
     # @param library [AnimationLibrary] where the animations come from.
     # @param state [GameState] the scoreboard shown between animations; its home team becomes the
-    #   team being checked.
+    #   team being checked, and its sport is the one the entries were planned for.
     # @param pause [Numeric] seconds of scoreboard between animations.
     # @param out [IO, #puts] where each animation's label is printed.
     # @param clock [#call] seconds, monotonic; the same clock the display was built with.
@@ -118,7 +118,7 @@ module Scoreboard
     # @return [void]
     def play(entry, position)
       @out.puts "#{entry.tri_code} #{entry.event} (#{position})"
-      @display.play(@library.find(entry.tri_code, entry.event), board: 0)
+      @display.play(@library.find(@state.sport, entry.tri_code, entry.event), board: 0)
       draw(entry)
       while @display.animations.playing?(0)
         @sleeper.call((@display.frame_due_in || TICK).clamp(0.01, TICK))

@@ -30,7 +30,7 @@ module Scoreboard
     # @param board [Integer] the board's index, 0 for the first.
     # @return [void]
     # @example
-    #   overlay.play(library.find("COL", "goal"), board: 0)
+    #   overlay.play(library.find(Scoreboard::NHL::SPORT, "COL", "goal"), board: 0)
     def play(animation, board:)
       @playing[board] = Playing.new(animation, nil) if animation
     end

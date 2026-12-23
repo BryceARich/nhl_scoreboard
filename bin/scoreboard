@@ -45,6 +45,7 @@ abort "--stat-seconds must be positive" unless options[:stat_seconds].positive?
 abort "--refresh-limit can't be negative" if options[:refresh_limit].negative?
 abort "--preview-bind and --preview-fps need --preview PORT" if !options[:preview] && (options[:preview_bind] || options[:preview_fps])
 abort "--preview-fps must be above 0" if options[:preview_fps] && !options[:preview_fps].positive?
+favorites = Scoreboard::Favorites.new(nhl: options[:favorite])
 settings, grid = begin
   settings = Scoreboard::MatrixSettings.new(limit_refresh_rate_hz: options[:refresh_limit], **panel_settings)
   [settings, Scoreboard::BoardGrid.from_options(canvas_width: settings.width, canvas_height: settings.height, boards: options[:boards], columns: options[:columns])]
@@ -66,16 +67,16 @@ begin
       matrix = Scoreboard::LivePreview.start(matrix, shadow_font: Scoreboard::BdfFont.load(font_path), port: options[:preview],
         host: options[:preview_bind] || Scoreboard::LivePreview::DEFAULT_BIND, fps: options[:preview_fps] || Scoreboard::LivePreview::DEFAULT_FPS)
     end
-    display = Scoreboard::GameDisplay.for_font(matrix, font, logos, favorite: options[:favorite], grid: grid, stat_seconds: options[:stat_seconds])
+    display = Scoreboard::GameDisplay.for_font(matrix, font, logos, favorites: favorites, grid: grid, stat_seconds: options[:stat_seconds])
     live_games = Scoreboard::LiveGames.new(goals: ->(id) { SportsIngest::NHL.goals(id) }, player: ->(id) { SportsIngest::NHL.player(id) },
       team_stats: ->(id) { SportsIngest::NHL.team_stats(id) })
     loop_ = Scoreboard::MainLoop.new(
       source: Scoreboard::DayScores.new(scores: ->(date) { live_games.call(SportsIngest::NHL.scores(date: date)) }),
       display: display,
-      picker: Scoreboard::GamePicker.new(favorite: options[:favorite], dwell: options[:dwell], board_count: grid.boards),
+      picker: Scoreboard::GamePicker.new(favorites: favorites, dwell: options[:dwell], board_count: grid.boards),
       poll_interval: ->(game) { SportsIngest::NHL::PollInterval.for_phase(game.phase) },
       delay: options[:delay],
-      animations: Scoreboard::TeamAnimations.new(display: display, board_count: grid.boards, favorite: options[:favorite])
+      animations: Scoreboard::TeamAnimations.new(display: display, board_count: grid.boards, favorites: favorites)
     )
     loop_.run
   end

@@ -3,17 +3,16 @@
 require_relative "error"
 require_relative "gif_image"
 require_relative "scoreboard_layout"
-require_relative "team_logos"
 
 module Scoreboard
   # The team animations under `assets/animations/<logo name>/<event>.gif`, such as
-  # `avalanche/goal.gif`. Each file is read the first time it's asked for and kept. A file that's
-  # missing or broken is logged once and gives nil from then on, so the scoreboard carries on
-  # without it.
+  # `avalanche/goal.gif`. The sport gives the logo name, so two sports' teams with one code have their
+  # own files. Each file is read the first time it's asked for and kept. A file that's missing or
+  # broken is logged once and gives nil from then on, so the scoreboard carries on without it.
   #
   # @example
   #   library = Scoreboard::AnimationLibrary.new
-  #   display.play(library.find("COL", "goal"), board: 0)
+  #   display.play(library.find(Scoreboard::NHL::SPORT, "COL", "goal"), board: 0)
   class AnimationLibrary
     # @return [String] the committed animation directory, absolute.
     DIRECTORY = File.expand_path("../../assets/animations", __dir__)
@@ -40,22 +39,23 @@ module Scoreboard
 
     # A team's animation for an event.
     #
+    # @param sport [Sport] the team's sport.
     # @param tri_code [String] the team's code, such as "COL".
     # @param event [String, Symbol] one of {EVENTS}.
     # @return [GifImage, nil] the animation, or nil when there's none to play: an unknown team or
     #   event, no file, or a file that isn't a 64×32 GIF.
     # @example
-    #   library.find("COL", :win)
-    def find(tri_code, event)
-      key = [tri_code.to_s, event.to_s]
-      @found.fetch(key) { @found[key] = read(*key) }
+    #   library.find(Scoreboard::NHL::SPORT, "COL", :win)
+    def find(sport, tri_code, event)
+      key = [sport.key, tri_code.to_s, event.to_s]
+      @found.fetch(key) { @found[key] = read(sport, tri_code.to_s, event.to_s) }
     end
 
     private
 
     # @return [GifImage, nil] as {#find}, logging why when nil.
-    def read(tri_code, event)
-      name = TeamLogos.name_for(tri_code)
+    def read(sport, tri_code, event)
+      name = sport.logo_name(tri_code)
       return skip("no team #{tri_code.inspect}") unless name
       return skip("no event #{event.inspect}") unless EVENTS.include?(event)
 

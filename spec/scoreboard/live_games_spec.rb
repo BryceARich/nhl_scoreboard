@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "sports_ingest"
+require "sports_ingest/nhl"
 require "stringio"
 require_relative "../../lib/scoreboard"
 

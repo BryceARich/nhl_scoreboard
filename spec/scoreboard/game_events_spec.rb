@@ -123,7 +123,7 @@ RSpec.describe Scoreboard::GameEvents do
   describe "games that leave the boards" do
     def over(*steps)
       events = Scoreboard::GameEvents.new
-      steps.map { |(read, shown)| events.call([read], on_boards: shown ? [Scoreboard::GameEvents.key(read)] : []).map { |e| [e.name, e.tri_code] } }
+      steps.map { |(read, shown)| events.call([read], on_boards: shown ? [Scoreboard::GameKey.for(read)] : []).map { |e| [e.name, e.tri_code] } }
     end
 
     it "holds what changed while away until the game is back, once" do
@@ -159,7 +159,7 @@ RSpec.describe Scoreboard::GameEvents do
   end
 
   describe "the favorite's opponent" do
-    let(:events) { Scoreboard::GameEvents.new(favorite: "bbb") }
+    let(:events) { Scoreboard::GameEvents.new(favorites: {nhl: "bbb"}) }
 
     def names(read)
       events.call([read]).map { |e| [e.name, e.tri_code] }
@@ -178,7 +178,7 @@ RSpec.describe Scoreboard::GameEvents do
     end
 
     it "plays both teams' events in a game without the favorite" do
-      other = Scoreboard::GameEvents.new(favorite: "ZZZ")
+      other = Scoreboard::GameEvents.new(favorites: {nhl: "ZZZ"})
       other.call([game])
       expect(other.call([game(home: 1, goals: [["AAA", 1, "09:00"]])]).map(&:name)).to eq(["goal"])
     end
@@ -209,6 +209,6 @@ RSpec.describe Scoreboard::GameEvents do
     other = ->(**fields) { game(teams: %w[CCC DDD], **fields) }
     events.call([game, other.call])
     found = events.call([game, other.call(home: 1, goals: [["CCC", 1, "05:00"]])])
-    expect(found.map { |event| [event.game, event.name] }).to eq([[%w[CCC DDD], "goal"]])
+    expect(found.map { |event| [event.game.home, event.game.away, event.name] }).to eq([%w[CCC DDD goal]])
   end
 end

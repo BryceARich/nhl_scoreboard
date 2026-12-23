@@ -2,6 +2,7 @@
 
 require_relative "animation_library"
 require_relative "game_events"
+require_relative "game_key"
 
 module Scoreboard
   # Plays team animations for the events in the games on the boards (C1-40, ADR 0085). The main loop
@@ -23,11 +24,11 @@ module Scoreboard
     # @param display [GameDisplay, #play, #playing?] plays an animation on a board.
     # @param board_count [Integer] how many boards there are.
     # @param library [AnimationLibrary, #find] the teams' animations.
-    # @param favorite [String, nil] the favorite team's tri-code; ignored when +events+ is given.
+    # @param favorites [Favorites, Hash{Symbol => String}] the favorite teams, by sport; ignored when +events+ is given.
     # @param events [GameEvents, #call] finds the events in each read.
     # @example
-    #   Scoreboard::TeamAnimations.new(display: display, board_count: 4, favorite: "COL")
-    def initialize(display:, board_count:, favorite: nil, library: AnimationLibrary.new, events: GameEvents.new(favorite: favorite))
+    #   Scoreboard::TeamAnimations.new(display: display, board_count: 4, favorites: {nhl: "COL"})
+    def initialize(display:, board_count:, favorites: {}, library: AnimationLibrary.new, events: GameEvents.new(favorites: favorites))
       @display = display
       @board_count = board_count
       @library = library
@@ -47,16 +48,16 @@ module Scoreboard
     # @example
     #   animations.boards(games, picked) # => picked, when nothing is animating
     def boards(games, picked)
-      on_boards = @shown.compact + picked.map { |game| GameEvents.key(game) }
+      on_boards = @shown.compact + picked.map { |game| GameKey.for(game) }
       queue(@events.call(games, on_boards: on_boards))
       @playing.delete_if { |board, _| !@display.playing?(board) }
-      by_key = games.to_h { |game| [GameEvents.key(game), game] }
+      by_key = games.to_h { |game| [GameKey.for(game), game] }
       @waiting.delete_if { |key, waiting| waiting.empty? || !by_key.key?(key) }
 
       held = held_boards(picked)
       arranged = arrange(picked, held, by_key)
       start(held)
-      @shown = arranged.map { |game| game && GameEvents.key(game) }
+      @shown = arranged.map { |game| game && GameKey.for(game) }
       arranged
     end
 
@@ -65,7 +66,7 @@ module Scoreboard
     # Keeps each event's animation, if there is one. Its game is on a board, or about to be.
     def queue(events)
       events.each do |event|
-        animation = @library.find(event.tri_code, event.name)
+        animation = @library.find(event.sport, event.tri_code, event.name)
         (@waiting[event.game] ||= []) << animation if animation
       end
     end
@@ -73,13 +74,13 @@ module Scoreboard
     # The board each animating game keeps: the one it's playing on, else the one it had on the last
     # frame, else the one the picker gave it. A game with no board left loses its animations.
     #
-    # @return [Hash{Array<String> => Integer}] board by game.
+    # @return [Hash{GameKey => Integer}] board by game.
     def held_boards(picked)
       held = @playing.invert
       @waiting.keys.each do |key|
         next if held.key?(key)
 
-        board = @shown.index(key) || picked.index { |game| GameEvents.key(game) == key }
+        board = @shown.index(key) || picked.index { |game| GameKey.for(game) == key }
         if board && board < @board_count && !held.value?(board)
           held[key] = board
         else
@@ -95,7 +96,7 @@ module Scoreboard
         game = by_key[key]
         next unless game
 
-        current = arranged.index { |other| other && GameEvents.key(other) == key }
+        current = arranged.index { |other| other && GameKey.for(other) == key }
         arranged[current] = arranged[board] if current
         arranged[board] = game
       end

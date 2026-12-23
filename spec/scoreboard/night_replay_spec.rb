@@ -19,14 +19,14 @@ RSpec.describe Scoreboard::NightReplay do
 
   describe "#seconds_into_period" do
     it "gives the moment a team's game reaches the period, as seconds into the night" do
-      seconds = night.seconds_into_period("COL", 2)
+      seconds = night.seconds_into_period(Scoreboard::NHL::SPORT, "COL", 2)
       expect(seconds).to be_a(Float)
       expect(night.states_at(seconds).find { |state| state.home_team.tri_code == "COL" }.period).to be >= 2
     end
 
     it "is nil for a team not playing tonight, or a period no game reaches" do
-      expect(night.seconds_into_period("TOR", 1)).to be_nil
-      expect(night.seconds_into_period("COL", 9)).to be_nil
+      expect(night.seconds_into_period(Scoreboard::NHL::SPORT, "TOR", 1)).to be_nil
+      expect(night.seconds_into_period(Scoreboard::NHL::SPORT, "COL", 9)).to be_nil
     end
   end
 

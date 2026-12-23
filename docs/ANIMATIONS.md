@@ -31,7 +31,8 @@ To watch a recorded night, use `bin/replay_night --serve` ([RESUME](RESUME.md#fa
 
 ## Files
 
-`assets/animations/<logo name>/<event>.gif`, with the logo name from `TeamLogos`. Events are `goal`,
+`assets/animations/<logo name>/<event>.gif`, with the logo name from the team's `Sport`
+(`TeamLogos` for the NHL; another sport's names start with its folder, such as `nfl/`). Events are `goal`,
 `win`, `power_play` and `penalty_kill`. Frames are 80 ms, and identical neighbours are stored as one
 longer frame. Later frames hold only what changed, so read them in order.
 
@@ -40,7 +41,7 @@ color, long for `goal` and `win`, quick for the others, then the same cards.
 
 ## Playing them
 
-`AnimationLibrary#find(tri_code, event)` reads a file, and `GameDisplay#play(animation, board:)`
+`AnimationLibrary#find(sport, tri_code, event)` reads a file, and `GameDisplay#play(animation, board:)`
 plays it once over that board's scoreboard and the band under it. The other boards and the goals
 already on the ticker carry on. In the main loop, `GameEvents` finds the events and `TeamAnimations`
 plays them. A missing or broken file is logged once and skipped. The GIFs are read in pure Ruby

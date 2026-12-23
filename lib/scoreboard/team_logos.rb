@@ -23,6 +23,13 @@ module Scoreboard
       "VAN" => "canucks", "VGK" => "goldenknights", "WPG" => "jets", "WSH" => "capitals"
     }.freeze
 
+    # @return [Array<String>] every current team's tri-code.
+    # @example
+    #   Scoreboard::TeamLogos.codes.first # => "ANA"
+    def self.codes
+      FILES.keys
+    end
+
     # The logo name for a team.
     #
     # @param tri_code [String] the NHL's three-letter team code, such as "COL".

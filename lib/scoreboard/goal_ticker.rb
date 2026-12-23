@@ -1,8 +1,7 @@
 # frozen_string_literal: true
 
-require_relative "team_colors"
 require_relative "blackout"
-require_relative "team_names"
+require_relative "favorites"
 
 module Scoreboard
   # The goal ticker: one goal's text scrolling from right to left across a band of rows, in the
@@ -30,29 +29,29 @@ module Scoreboard
     # @return [Integer] the default band's height, in rows.
     attr_reader :height
 
-    # @return [String, nil] the favorite team's tri-code, upcased, or nil for none.
-    attr_reader :favorite
+    # @return [Favorites] the favorite teams.
+    attr_reader :favorites
 
     # @param font [BdfFont, Font] the font for the goal text.
     # @param top [Integer] the default band's first row.
     # @param height [Integer] the default band's height, in rows; the text is centred in it.
-    # @param favorite [String, nil] the favorite team's tri-code. A goal by that team reads
-    #   "{Team name} GOAL!!! scorer clock Pn"; nil or another team's goal reads "Goal (TRI) scorer clock Pn".
+    # @param favorites [Favorites, Hash{Symbol => String}] the favorite teams, by sport. A goal by one reads
+    #   "{Team name} GOAL!!! scorer clock Pn"; another team's goal reads "Goal (TRI) scorer clock Pn".
     # @return [GoalTicker]
     # @example
-    #   Scoreboard::GoalTicker.new(Scoreboard::BdfFont.load("fonts/5x7.bdf"), favorite: "COL")
-    def initialize(font, top: DEFAULT_TOP, height: DEFAULT_HEIGHT, favorite: nil)
+    #   Scoreboard::GoalTicker.new(Scoreboard::BdfFont.load("fonts/5x7.bdf"), favorites: {nhl: "COL"})
+    def initialize(font, top: DEFAULT_TOP, height: DEFAULT_HEIGHT, favorites: {})
       @font = font
       @top = top
       @height = height
-      @favorite = favorite&.upcase
+      @favorites = Favorites.from(favorites)
     end
 
     # Draws a goal's text in a band, scrolled by `step` columns, in the scoring team's color. Draws
     # nothing for a nil goal. The canvas isn't cleared, so the caller clears it first.
     #
     # @param canvas [Canvas, FakeCanvas] the canvas to draw on.
-    # @param goal [#tri_code, #scorer, #clock, #period, nil] the goal to show, or nil for none.
+    # @param goal [#sport, #tri_code, #scorer, #clock, #period, nil] the goal to show, or nil for none.
     # @param step [Integer] how many columns the text has scrolled; any integer, the cycle repeats.
     # @param x [Integer] the band's left column.
     # @param top [Integer] the band's first row.
@@ -108,7 +107,7 @@ module Scoreboard
     # {#draw}, the canvas isn't cleared.
     #
     # @param canvas [Canvas, FakeCanvas] the canvas to draw on.
-    # @param goal [#tri_code, #scorer, #clock, #period, nil] the goal, or nil for none.
+    # @param goal [#sport, #tri_code, #scorer, #clock, #period, nil] the goal, or nil for none.
     # @param step [Integer] how many columns the text has scrolled since it entered.
     # @param x [Integer] the band's left column.
     # @param top [Integer] the band's first row.
@@ -125,13 +124,13 @@ module Scoreboard
     # The text the ticker scrolls for one goal: the team and scorer, when, and in which period. A goal
     # by the favorite team reads as a shout instead.
     #
-    # @param goal [#tri_code, #scorer, #clock, #period] the goal.
+    # @param goal [#sport, #tri_code, #scorer, #clock, #period] the goal.
     # @return [String] for example "Goal (CHI) MacKinnon 03:21 P2", or "AVALANCHE GOAL!!! MacKinnon 03:21 P2" for the
     #   favorite.
     # @example
     #   ticker.text_for(goal) # => "Goal (COL) MacKinnon 03:21 P2"
     def text_for(goal)
-      return "#{TeamNames.name_for(goal.tri_code).upcase} GOAL!!! #{goal.scorer} #{goal.clock} P#{goal.period}" if favorite_goal?(goal)
+      return "#{goal.sport.team_name(goal.tri_code).upcase} GOAL!!! #{goal.scorer} #{goal.clock} P#{goal.period}" if favorite_goal?(goal)
 
       "Goal (#{goal.tri_code}) #{goal.scorer} #{goal.clock} P#{goal.period}"
     end
@@ -151,13 +150,13 @@ module Scoreboard
     # @param width [Integer] the band's width in columns.
     # @return [nil]
     def paint(canvas, goal, column, x:, top:, width:)
-      canvas.draw_text(font, column, baseline(top), *TeamColors.rgb_for(goal.tri_code), text_for(goal))
+      canvas.draw_text(font, column, baseline(top), *goal.sport.color(goal.tri_code), text_for(goal))
       clear_outside(canvas, x, width, top)
       nil
     end
 
     def favorite_goal?(goal)
-      !favorite.nil? && goal.tri_code.to_s.upcase == favorite
+      favorites.team?(goal.sport, goal.tri_code)
     end
 
     # The baseline that centres the font's glyphs vertically in a band.

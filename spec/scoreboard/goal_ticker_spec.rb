@@ -68,12 +68,12 @@ RSpec.describe Scoreboard::GoalTicker do
   end
 
   it "shouts the favorite team's goal by its team name" do
-    favorite = described_class.new(font, favorite: "col")
+    favorite = described_class.new(font, favorites: {nhl: "col"})
     expect(favorite.text_for(goal(tri_code: "COL", scorer: "MacKinnon"))).to eq("AVALANCHE GOAL!!! MacKinnon 12:34 P1")
   end
 
   it "describes another team's goal normally when a favorite is set" do
-    favorite = described_class.new(font, favorite: "COL")
+    favorite = described_class.new(font, favorites: {nhl: "COL"})
     expect(favorite.text_for(goal(tri_code: "CHI", scorer: "Kane", clock: "01:02", period: 3))).to eq("Goal (CHI) Kane 01:02 P3")
   end
 

@@ -37,7 +37,8 @@ module Scoreboard
     # @return [Hash{Object => Integer}] by key, how many stats the game has moved past; {StatsLine}
     #   wraps it around the game's stats.
     # @example
-    #   rotation.positions([["COL", "CHI"]]) # => {["COL", "CHI"] => 0}
+    #   key = Scoreboard::GameKey.for(game)
+    #   rotation.positions([key]) # => {key => 0}
     def positions(keys)
       now = @clock.call
       @games.each { |key, game| game[:since] = nil unless keys.include?(key) }

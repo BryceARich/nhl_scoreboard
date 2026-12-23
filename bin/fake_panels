@@ -100,6 +100,7 @@ if options[:columns] && !options[:panels]
   abort "--columns needs --panels"
 end
 
+favorites = Scoreboard::Favorites.new(nhl: options[:favorite])
 font = Scoreboard::BdfFont.load(font_path)
 settings = Scoreboard::MatrixSettings.new(rows: options[:rows], cols: options[:cols], chain_length: options[:chain])
 matrix = Scoreboard::FakeMatrix.new(settings)
@@ -114,17 +115,17 @@ if options[:live]
     abort e.message
   end
   server = Scoreboard::PreviewServer.new(port: options[:serve])
-  display = Scoreboard::GameDisplay.for_font(matrix, font, Scoreboard::LogoLibrary.load, favorite: options[:favorite], grid: grid, stat_seconds: options[:stat_seconds])
+  display = Scoreboard::GameDisplay.for_font(matrix, font, Scoreboard::LogoLibrary.load, favorites: favorites, grid: grid, stat_seconds: options[:stat_seconds])
   served = Scoreboard::ServedDisplay.new(display: display, server: server, scale: options[:scale] || 7)
   live_games = Scoreboard::LiveGames.new(goals: ->(id) { SportsIngest::NHL.goals(id) }, player: ->(id) { SportsIngest::NHL.player(id) },
     team_stats: ->(id) { SportsIngest::NHL.team_stats(id) })
   loop_ = Scoreboard::MainLoop.new(
     source: Scoreboard::DayScores.new(scores: ->(date) { live_games.call(SportsIngest::NHL.scores(date: date)) }),
     display: served,
-    picker: Scoreboard::GamePicker.new(favorite: options[:favorite], dwell: options[:dwell], board_count: grid.boards),
+    picker: Scoreboard::GamePicker.new(favorites: favorites, dwell: options[:dwell], board_count: grid.boards),
     poll_interval: ->(game) { SportsIngest::NHL::PollInterval.for_phase(game.phase) },
     delay: options[:delay],
-    animations: Scoreboard::TeamAnimations.new(display: served, board_count: grid.boards, favorite: options[:favorite])
+    animations: Scoreboard::TeamAnimations.new(display: served, board_count: grid.boards, favorites: favorites)
   )
   # The page reads the newest frame from the server; the loop publishes one every tick (0.1 s).
   listener = server.listen
@@ -147,7 +148,7 @@ if options[:frame] == "scoreboard"
   end
   if options[:animation]
     team, event = options[:animation].split(":", 2)
-    animation = Scoreboard::AnimationLibrary.new.find(team.to_s.upcase, event.to_s)
+    animation = Scoreboard::AnimationLibrary.new.find(state.sport, team.to_s.upcase, event.to_s)
     abort "no animation to play: --animation takes TEAM:EVENT, such as COL:goal" unless animation
   end
   # The ticker scrolls under the animation demo too, to show the other boards keep moving.

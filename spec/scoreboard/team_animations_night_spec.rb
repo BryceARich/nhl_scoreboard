@@ -20,9 +20,9 @@ RSpec.describe "team animations on a replayed night" do
     real = Scoreboard::AnimationLibrary.new(logger: StringIO.new)
     log, clock = played, now
     Class.new do
-      define_method(:find) do |tri_code, event|
+      define_method(:find) do |sport, tri_code, event|
         log << [clock.first.round, tri_code, event]
-        real.find(tri_code, event)
+        real.find(sport, tri_code, event)
       end
     end.new
   end

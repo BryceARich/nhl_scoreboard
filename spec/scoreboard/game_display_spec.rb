@@ -165,20 +165,20 @@ RSpec.describe Scoreboard::GameDisplay do
   describe ".for_font" do
     it "lays the boards out with the font and draws the ticker in it, in the favorite's colors" do
       grid = Scoreboard::BoardGrid.new(boards: 1, columns: 1)
-      built = described_class.for_font(matrix, font, logos, favorite: "COL", grid: grid)
+      built = described_class.for_font(matrix, font, logos, favorites: {nhl: "COL"}, grid: grid)
 
       expect(built.layout).to be_a(Scoreboard::ScoreboardLayout)
       expect(built.layout.font).to equal(font)
       expect(built.ticker.font).to equal(font)
-      expect(built.ticker.favorite).to eq("COL")
+      expect(built.ticker.favorites.code_for(Scoreboard::NHL::SPORT)).to eq("COL")
       expect(built.grid).to equal(grid)
     end
 
     it "draws the same frame as a display wired by hand" do
       grid = Scoreboard::BoardGrid.new(boards: 1, columns: 1)
       by_hand = described_class.new(matrix, Scoreboard::ScoreboardLayout.new(font), logos,
-        ticker: Scoreboard::GoalTicker.new(font, favorite: "COL"), grid: grid)
-      built = described_class.for_font(matrix, font, logos, favorite: "COL", grid: grid)
+        ticker: Scoreboard::GoalTicker.new(font, favorites: {nhl: "COL"}), grid: grid)
+      built = described_class.for_font(matrix, font, logos, favorites: {nhl: "COL"}, grid: grid)
 
       expect(built.show(state(home: "COL", away: "CHI")).pixel(0, 2)).to eq(by_hand.show(state(home: "COL", away: "CHI")).pixel(0, 2))
     end

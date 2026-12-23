@@ -3,6 +3,7 @@
 require "json"
 
 require_relative "error"
+require_relative "nhl"
 
 module Scoreboard
   # One game's state as the scoreboard shows it: the period, the clock, both teams with their
@@ -61,7 +62,14 @@ module Scoreboard
     #   @return [String] the time left in the period, as `MM:SS`.
     # @!attribute [rw] scorer
     #   @return [String] who scored, as the ticker will show it.
-    Goal = Struct.new(:tri_code, :period, :clock, :scorer)
+    Goal = Struct.new(:tri_code, :period, :clock, :scorer) do
+      # @return [Sport] the scoring team's sport.
+      # @example
+      #   goal.sport.color(goal.tri_code)
+      def sport
+        NHL::SPORT
+      end
+    end
 
     # Who is on the ice while a game isn't at five-on-five with both goalies in: a power play,
     # short-handed play or an empty net (C1-27). It has the same readers as the gem's
@@ -141,6 +149,13 @@ module Scoreboard
       from_h(JSON.parse(File.read(path)))
     rescue JSON::ParserError => e
       raise Error, "#{path} is not valid JSON: #{e.message}"
+    end
+
+    # @return [Sport] the game's sport, which its team codes belong to.
+    # @example
+    #   state.sport.key # => :nhl
+    def sport
+      NHL::SPORT
     end
 
     # A copy of this state with some fields changed. The original is unchanged.
