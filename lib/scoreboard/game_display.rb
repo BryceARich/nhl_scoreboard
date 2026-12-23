@@ -72,12 +72,15 @@ module Scoreboard
     #   which is what gives the boards their bands. nil leaves an idle band empty.
     # @param stat_rotation [StatRotation] times the move from one turn of a line to the next.
     # @param animations [AnimationOverlay] plays the animations {#play} is given.
+    # @param clock [#call] returns the current time in seconds, monotonic; read once a frame and given to
+    #   every board's layout, for one that moves.
     # @return [GameDisplay]
     # @example
     #   Scoreboard::GameDisplay.new(matrix, layout, logos, ticker: ticker, grid: grid)
     def initialize(matrix, layout, logos, ticker: nil, grid: nil, scroll_history: false, bottom_line: nil,
-      stat_rotation: StatRotation.new, animations: AnimationOverlay.new)
+      stat_rotation: StatRotation.new, animations: AnimationOverlay.new, clock: AnimationOverlay::CLOCK)
       @animations = animations
+      @clock = clock
       @matrix = matrix
       @layout = layout
       @logos = logos
@@ -103,18 +106,17 @@ module Scoreboard
     # @param grid [BoardGrid, nil] the board grid; nil lays the games out side by side.
     # @param scroll_history [Boolean] as for {#initialize}.
     # @param stat_seconds [Numeric] seconds each turn of a bottom line holds an idle band.
-    # @param clock [#call, nil] the stat rotation's and the animations' clock, in seconds; nil uses
-    #   the monotonic clock.
+    # @param clock [#call] the layouts', the stat rotation's and the animations' clock, in seconds, monotonic.
     # @return [GameDisplay] the display, ready to {#show} games.
     # @raise [ArgumentError] if +stat_seconds+ isn't positive.
     # @example
     #   display = Scoreboard::GameDisplay.for_font(matrix, font, logos, favorites: {nhl: "COL"}, grid: grid)
     def self.for_font(matrix, font, logos, favorites: {}, grid: nil, scroll_history: false,
-      stat_seconds: StatRotation::DEFAULT_SECONDS, clock: nil)
-      rotation = StatRotation.new(seconds: stat_seconds, **(clock ? {clock: clock} : {}))
+      stat_seconds: StatRotation::DEFAULT_SECONDS, clock: AnimationOverlay::CLOCK)
+      rotation = StatRotation.new(seconds: stat_seconds, clock: clock)
       new(matrix, BoardLayout.new(font), logos, ticker: Ticker.new(font, favorites: favorites),
         grid: grid, scroll_history: scroll_history, bottom_line: BottomLine.new(font), stat_rotation: rotation,
-        animations: AnimationOverlay.new(**(clock ? {clock: clock} : {})))
+        animations: AnimationOverlay.new(clock: clock), clock: clock)
     end
 
     # Plays an animation once over a board's block, from the next {#show}. It takes the place of one
@@ -169,11 +171,12 @@ module Scoreboard
       canvas = @back ||= matrix.offscreen_canvas
       check_fit!(layout_grid, states, canvas)
       canvas.fill(0, 0, 0)
+      now = @clock.call
       states.each_with_index do |state, index|
         next unless state
 
         x, y = layout_grid.origin(index)
-        layout.draw(canvas, state, home_logo: logo_for(state.sport, state.home_team), away_logo: logo_for(state.sport, state.away_team), x: x, y: y)
+        layout.draw(canvas, state, home_logo: logo_for(state.sport, state.home_team), away_logo: logo_for(state.sport, state.away_team), x: x, y: y, now: now)
       end
       draw_tickers(canvas, states, layout_grid, step) if ticker
       animations.draw(canvas) { |board| layout_grid.origin(board) if board < layout_grid.boards }

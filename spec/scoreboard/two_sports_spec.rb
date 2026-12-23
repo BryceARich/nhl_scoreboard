@@ -4,6 +4,7 @@ require "stringio"
 require "tmpdir"
 
 require_relative "../../lib/scoreboard"
+require_relative "../support/a_sport"
 require_relative "../support/football"
 require_relative "../support/gif_builder"
 require_relative "../support/synthetic_game"
@@ -40,8 +41,8 @@ RSpec.describe "two sports whose teams share codes" do
   let(:dal_touchdown) { {away: 6, plays: [[1, "DAL", "touchdown"]]} }
 
   # The main loop on +feeds+, and what a tick at a time shows on both boards' home logo corners.
-  def ticker_for(feeds, **options)
-    loop_ = Scoreboard::MainLoop.new(feeds: feeds, display: display, picker: Scoreboard::GamePicker.new(dwell: 5), clock: clock,
+  def ticker_for(feeds, picker: Scoreboard::GamePicker.new(dwell: 5), **options)
+    loop_ = Scoreboard::MainLoop.new(feeds: feeds, display: display, picker: picker, clock: clock,
       logger: logger, spawner: ->(&work) { Thread.new(&work).tap(&:join) }, **options)
     lambda do |time|
       now[0] = time
@@ -58,6 +59,25 @@ RSpec.describe "two sports whose teams share codes" do
   let(:bears) { [40, 50, 60] }
   let(:blackhawks) { logos.fetch("blackhawks").pixel(0, 0) }
   let(:black) { [0, 0, 0] }
+
+  it_behaves_like "a sport" do
+    let(:sport) { nfl }
+    let(:live) { football(away: 6, plays: [[1, "DAL", "touchdown"]]) }
+    let(:final) { football(away: 6, status: :final, period: 4, clock: nil, plays: [[1, "DAL", "touchdown"]]) }
+    let(:payload) { [[0, football], [60, live]] }
+  end
+
+  it "gives every board the frame's time, so one can move while the other stands still" do
+    shown = display
+    frames = [0.0, 1.0, 2.0].map do |time|
+      now[0] = time
+      canvas = shown.show([hockey, football])
+      [colors(canvas, 0...64, 0...24), canvas.pixel(63, 32)]
+    end
+
+    expect(frames.map(&:last)).to eq([Football::Layout::TOP_ROW, Football::Layout::PULSE, Football::Layout::TOP_ROW])
+    expect(frames.map(&:first).uniq.size).to eq(1)
+  end
 
   it "gives the two games separate identities" do
     expect(Scoreboard::GameKey.for(hockey)).to eq(Scoreboard::GameKey.for(hockey(home: 3)))
@@ -196,6 +216,15 @@ RSpec.describe "two sports whose teams share codes" do
       down = true
 
       expect(tick.call(30.0)).to eq([blackhawks, bears])
+    end
+
+    it "holds the favorite's tied game for one dwell, as any other final" do
+      tie = football(home: 20, away: 20, status: :final)
+      tick = ticker_for([feed(nfl) { [tie] }], picker: Scoreboard::GamePicker.new(favorites: {nfl: "DAL"}, dwell: 5))
+
+      expect(tick.call(0.0)).to eq([bears, black])
+      expect(tick.call(4.0)).to eq([bears, black])
+      expect(tick.call(5.0)).to eq([black, black])
     end
 
     it "reads each feed on its own schedule" do

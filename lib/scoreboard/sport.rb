@@ -7,9 +7,16 @@ module Scoreboard
   #
   # Two leagues can use one code for different teams, so a code only names a team together with its sport.
   #
-  # A game's state is the sport's own class. The shared classes read +sport+, +home_team+ and +away_team+
-  # (each with +tri_code+ and +score+), +live?+, +final?+ and +ticker_items+ from it; the rest is between
-  # it and the parts below.
+  # A game's state is the sport's own class, and what it holds is between it and the parts below, except
+  # for what the shared classes ask of it. `spec/support/a_sport.rb` checks this list for every sport.
+  #
+  # - **To show a live game:** +sport+; +home_team+ and +away_team+, each with +tri_code+ and +score+;
+  #   +live?+ and +final?+; and +ticker_items+. An item has a +sport+ and a +tri_code+, and equals the same
+  #   item in a later read, or it would scroll twice.
+  # - **To record and replay one:** +as_hash+, with string keys, which {#state_from} turns back into an
+  #   equal state; and +period+, a number that goes up through the game, or nil before it starts.
+  # - **For the demos and the animation player:** +with(home_team:)+ and +with(clock:)+, a copy with that
+  #   changed; +clock+, as `MM:SS` or nil; and a team that can be copied and given another +tri_code+.
   #
   # @example
   #   game.sport.logo_name("DAL") # => "stars"
@@ -28,8 +35,9 @@ module Scoreboard
     # @param names [#name_for] each team's name.
     # @param events [Array<String>] as {#events}.
     # @param state [#from_h] builds a game's state from the Hash a recording holds.
-    # @param layout [#new] given a font, draws a board: +draw(canvas, game, home_logo:, away_logo:, x:, y:)+,
-    #   inside {BoardShape}.
+    # @param layout [#new] given a font, draws a board: +draw(canvas, game, home_logo:, away_logo:, x:, y:, now:)+,
+    #   inside {BoardShape}. +now+ is the time in seconds, monotonic and the same for every board of a frame,
+    #   for anything on it that moves.
     # @param bottom_line [#new] given a font, draws the line under a board: +rotates?(game)+ and
     #   +draw(canvas, game, tick:, x:, top:)+ (see {BottomLine}).
     # @param ticker_text [#call] given one of a game's +ticker_items+ and +favorite:+, returns the text to scroll.
@@ -95,7 +103,7 @@ module Scoreboard
     # @param font [BdfFont, Font] the font for the boards.
     # @return [#draw] draws this sport's boards; {BoardLayout} keeps one.
     # @example
-    #   sport.new_layout(font).draw(canvas, game, x: 64)
+    #   sport.new_layout(font).draw(canvas, game, x: 64, now: 12.5)
     def new_layout(font)
       @layout.new(font)
     end

@@ -7,7 +7,7 @@ module Scoreboard
   #
   # @example
   #   layout = Scoreboard::BoardLayout.new(font)
-  #   layout.draw(canvas, game, home_logo: home, away_logo: away, x: 64)
+  #   layout.draw(canvas, game, home_logo: home, away_logo: away, x: 64, now: 12.5)
   class BoardLayout
     # @return [BdfFont, Font] the font every layout is built with.
     attr_reader :font
@@ -32,10 +32,10 @@ module Scoreboard
     #
     # @param canvas [Canvas, FakeCanvas] the canvas to draw on.
     # @param game [#sport] the game's state, in the shape its sport's layout reads.
-    # @param placement [Hash] +home_logo:+, +away_logo:+, +x:+ and +y:+, passed on to the layout.
+    # @param placement [Hash] +home_logo:+, +away_logo:+, +x:+, +y:+ and +now:+, passed on to the layout.
     # @return [void]
     # @example
-    #   layout.draw(canvas, game, home_logo: home, away_logo: nil, x: 64, y: 0)
+    #   layout.draw(canvas, game, home_logo: home, away_logo: nil, x: 64, y: 0, now: 12.5)
     def draw(canvas, game, **placement)
       for_sport(game.sport).draw(canvas, game, **placement)
     end

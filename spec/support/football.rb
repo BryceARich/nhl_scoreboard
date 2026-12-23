@@ -28,10 +28,19 @@ module Football
     def sport = SPORT
   end
 
-  State = Struct.new(:status, :period, :home_team, :away_team, :plays) do
+  State = Struct.new(:status, :period, :clock, :home_team, :away_team, :plays) do
     def self.from_h(data)
-      new(data.fetch("status").to_sym, data["period"], Team.new(*data.fetch("home")), Team.new(*data.fetch("away")), [])
+      new(data.fetch("status").to_sym, data["period"], data["clock"], Team.new(*data.fetch("home")), Team.new(*data.fetch("away")),
+        data.fetch("plays", []).map { |play| Play.new(*play) })
+    rescue KeyError => e
+      raise Scoreboard::Error, "football state is missing #{e.key.inspect}"
     end
+
+    def as_hash
+      {"status" => status.to_s, "period" => period, "clock" => clock, "home" => home_team.to_a, "away" => away_team.to_a, "plays" => plays.map(&:to_a)}
+    end
+
+    def with(**changes) = dup.tap { |copy| changes.each { |field, value| copy[field] = value } }
 
     def sport = SPORT
 
@@ -42,15 +51,17 @@ module Football
     def ticker_items = plays
   end
 
-  # Marks a board as football's: a full top row in one color, and the logos.
+  # Marks a board as football's: the logos, and a full top row that changes color every second.
   class Layout
     TOP_ROW = [9, 99, 9].freeze
+    PULSE = [99, 9, 9].freeze
 
     def initialize(_font)
     end
 
-    def draw(canvas, _game, home_logo:, away_logo:, x:, y:)
-      64.times { |dx| canvas.set_pixel(x + dx, y, *TOP_ROW) }
+    def draw(canvas, _game, home_logo:, away_logo:, x:, y:, now:)
+      color = now.floor.even? ? TOP_ROW : PULSE
+      64.times { |dx| canvas.set_pixel(x + dx, y, *color) }
       away_logo&.draw(canvas, x, y + 2)
       home_logo&.draw(canvas, x + 44, y + 2)
     end
@@ -89,7 +100,7 @@ module Football
     state: State, layout: Layout, bottom_line: Line, ticker_text: Text, event_rules: Rules, play_by_play: Plays)
 
   # A game with the teams and score given; +plays+ are [id, tri_code, name].
-  def self.state(teams: %w[CHI DAL], home: 0, away: 0, status: :live, period: 1, plays: [])
-    State.new(status, period, Team.new(teams[0], home), Team.new(teams[1], away), plays.map { |play| Play.new(*play) })
+  def self.state(teams: %w[CHI DAL], home: 0, away: 0, status: :live, period: 1, clock: "15:00", plays: [])
+    State.new(status, period, clock, Team.new(teams[0], home), Team.new(teams[1], away), plays.map { |play| Play.new(*play) })
   end
 end

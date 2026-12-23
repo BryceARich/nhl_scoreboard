@@ -2,15 +2,15 @@
 
 How the scoreboard is put together. Decisions are in [`adr/`](adr/README.md).
 
-> **Status:** written in C1-00. C1-01 added the matrix layer and its `lib/` paths, and C1-02 the
-> fake canvas for the Mac; the rest is still plan. When code lands and differs, update this file in the same PR.
+> When code lands and differs from this page, update it in the same PR.
 
 ## Data flow
 
 ```mermaid
 flowchart LR
-    ingest["sports_ingest/nhl<br/>scores, live state, goals,<br/>poll interval, cache"] --> loop["Main loop (C1-06)<br/>game picker, polling,<br/>offline tolerance"]
-    loop --> layout["Scoreboard layout (C1-04)<br/>Goal ticker (C1-05)"]
+    ingest["sports_ingest<br/>scores, live state, plays,<br/>poll interval, cache"] --> feeds["A feed for each sport (C1-76)"]
+    feeds --> loop["Main loop (C1-06)<br/>game picker, polling,<br/>offline tolerance"]
+    loop --> layout["Each sport's board layout (C1-04)<br/>Ticker (C1-05)"]
     logos["PPM logos (C1-03)"] --> layout
     layout --> canvas{{"Canvas interface"}}
     canvas --> real["Matrix canvas (C1-01)<br/>FFI to librgbmatrix, on the Pi"]
@@ -30,7 +30,8 @@ flowchart LR
 The loop, grid, rotation, delay, ticker, animation player, preview and replay clock are shared and don't
 know any sport. Each game answers `sport`, and they ask that `Sport` for its teams, board layout, bottom line,
 ticker text, event rules and play-by-play conversion. Each sport's games come from its own `Feed`, read on its own
-schedule, so one going down leaves the others live. Hockey, in `lib/scoreboard/nhl/`, is the only one so far
+schedule, so one going down leaves the others live. What a game must answer is listed on `Sport`, and
+`spec/support/a_sport.rb` checks it for every sport. Hockey, in `lib/scoreboard/nhl/`, is the only one so far
 ([ADR 0159](adr/0159-each-sport-supplies-its-own-parts.md)).
 
 ## Display

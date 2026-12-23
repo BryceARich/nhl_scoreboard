@@ -8,7 +8,7 @@ module Scoreboard
   # at a given moment. Each game starts when its first snapshot does and holds its last state after
   # its last one, so a finished game stays on the boards as final, the way a live day does.
   #
-  # The games come from recordings (see {GameRecording} and {PlayByPlay}), so the snapshots' `at`
+  # The games come from recordings (see {GameRecording} and {Sport#snapshots}), so the snapshots' `at`
   # values are on one clock: seconds since the epoch. The night starts at the earliest game's first
   # snapshot.
   #

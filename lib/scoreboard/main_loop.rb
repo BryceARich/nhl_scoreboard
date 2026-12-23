@@ -15,9 +15,9 @@ module Scoreboard
   # - **A day of games (ADR 0029):** each read is the day's games, so a game that starts mid-run joins
   #   the rotation and its score shows on the next read. A final game holds its board for one dwell
   #   after it is first seen final, then leaves the rotation, except a favorite's: a win stays on its
-  #   board, and a loss leaves at once (C1-15, ADR 0039). With no game left to show, the boards
-  #   go blank (the idle state) rather than keep the last frame. Until a first read finishes, the boards
-  #   are blank too.
+  #   board, a loss leaves at once (C1-15, ADR 0039), and a tie holds for one dwell like any
+  #   other final. With no game left to show, the boards go blank (the idle state) rather than keep the
+  #   last frame. Until a first read finishes, the boards are blank too.
   # - **Scroll clock (C1-10):** the loop wakes every {SCROLL_SECONDS} and redraws, and the ticker
   #   moves one column per wake, so the text scrolls ten columns a second. Reads and rotation
   #   still follow their own times, not the wake-ups (ADR 0025).
@@ -130,7 +130,7 @@ module Scoreboard
 
     # The games still in the rotation. A final game leaves once it has held its board for one dwell,
     # except the favorite's (C1-15): a favorite that wins stays on its board after the final, and one
-    # that loses leaves at once.
+    # that loses leaves at once. One that ties is neither, so it holds for one dwell too (ADR 0159).
     #
     # @param shown [Array<Object>] the games on the delayed reads.
     # @param now [Numeric] the current time.
@@ -141,21 +141,22 @@ module Scoreboard
 
     # @param game [#sport, #final?, #home_team, #away_team] a game on the delayed reads.
     # @param now [Numeric] the current time.
-    # @return [Boolean] true when a final game is off the boards: the favorite's after a loss, and any
-    #   other after one dwell from when it was first seen final.
+    # @return [Boolean] true when a final game is off the boards: the favorite's at once after a loss and
+    #   never after a win, and any other, a tie included, one dwell after it was first seen final.
     def leaves_boards?(game, now)
       return false unless game.final?
-      return !favorite_won?(game) if picker.favorites.playing?(game)
+      margin = picker.favorites.playing?(game) ? favorite_margin(game) : 0
+      return margin.negative? unless margin.zero?
 
       now - @finished_at.fetch(GameKey.for(game)) >= picker.dwell
     end
 
     # @param game [#sport, #home_team, #away_team] the favorite's game, final.
-    # @return [Boolean] true when the favorite outscored the other team.
-    def favorite_won?(game)
+    # @return [Integer] how much the favorite won by: negative for a loss, 0 for a tie.
+    def favorite_margin(game)
       home, away = game.home_team, game.away_team
       favorite_side, other_side = picker.favorites.team?(game.sport, home.tri_code) ? [home, away] : [away, home]
-      favorite_side.score > other_side.score
+      favorite_side.score - other_side.score
     end
   end
 end

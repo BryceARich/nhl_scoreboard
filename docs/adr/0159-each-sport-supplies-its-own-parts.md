@@ -17,8 +17,13 @@ the loop had one source of games, so a second one could only be read with the fi
   conversion. Every game answers `sport`, and the shared classes ask that object.
 - **Hockey's parts are in `NHL`** (`lib/scoreboard/nhl/`). The classes one level up don't mention
   hockey, and a spec checks that.
-- **A state is the sport's own class.** The shared classes read only its sport, teams, scores, `live?`,
-  `final?` and `ticker_items`.
+- **A state is the sport's own class.** What the shared classes ask of it is listed on `Sport`: a short list
+  to show a live game, and a little more to record, replay and demo one. Every sport's spec runs the shared
+  examples in `spec/support/a_sport.rb`, which check that list and the parts.
+- **A layout is given the time.** `GameDisplay` reads its clock once a frame and passes `now:` to every board's
+  layout, so a board can have something that moves, such as football's red zone bar (#162). Hockey's ignores it.
+- **A favorite's tie is an ordinary final.** [0039](0039-keep-the-favorites-final-board.md) keeps a win and drops a loss at once,
+  and hockey has no ties. A tie is neither, so its board holds for one dwell and then leaves.
 - **A `Feed` is one sport's games and how often to read them.** The loop gives each feed its own
   `FeedReader`, with its own thread, poll time, backoff and delay buffer, and shows all their games
   together. The log line ends with the feed's name.
@@ -37,7 +42,11 @@ the loop had one source of games, so a second one could only be read with the fi
 
 ## Consequences
 
-- A new sport is a folder, a `Sport` and a `Feed`. No shared class should need to change to show it.
+- A new sport is a folder, a `Sport` and a `Feed`. Showing its games shouldn't need a change to a shared class.
+  Commands still name hockey, so #161 changes them, and sharing the boards between two favorites (#166) changes
+  the picker.
+- The shared classes assume two teams, one of them at home, and that the higher score wins. A `GameKey` has no
+  game id, so they also assume that two teams meet once in a day's games: a baseball doubleheader would need one.
 - Two feeds can read at the same moment. [0062](0062-read-the-nhl-on-a-separate-thread.md) still holds inside one
   feed, but anything two feeds share, such as the `sports_ingest` cache, has to be safe from two threads.
 - A failed or hung read touches only its own feed. A hung read whose thread can't be stopped still ends

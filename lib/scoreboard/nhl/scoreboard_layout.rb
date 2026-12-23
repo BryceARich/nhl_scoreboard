@@ -68,10 +68,12 @@ module Scoreboard
       # @param away_logo [PpmImage, nil] the away team's logo, drawn in the left slot.
       # @param x [Integer] the board's left column on the canvas; 0 for the first board.
       # @param y [Integer] the board's top row on the canvas; 0 for the first row of boards.
+      # @param now [Numeric, nil] the time in seconds, which every layout is given. Nothing on this board
+      #   moves by itself, so it isn't used.
       # @return [nil]
       # @example
       #   layout.draw(canvas, game, home_logo: home, away_logo: nil, x: 64)
-      def draw(canvas, game, home_logo: nil, away_logo: nil, x: 0, y: 0)
+      def draw(canvas, game, home_logo: nil, away_logo: nil, x: 0, y: 0, now: nil)
         Blackout.rect(canvas, x, y, BOARD_WIDTH, BOARD_HEIGHT)
         draw_logo(canvas, x + HOME_LOGO_X, y, home_logo)
         draw_logo(canvas, x + AWAY_LOGO_X, y, away_logo)
