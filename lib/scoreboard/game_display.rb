@@ -18,7 +18,9 @@ module Scoreboard
   # right edge to the left, in its team's color, then is dropped (C1-10). Items follow one another: each
   # enters once the one before it has passed the right edge, with a space between. A game's items that are
   # already there when the game first appears are history: they aren't queued, unless +scroll_history+
-  # says to replay them.
+  # says to replay them. An item with the +id+ of one seen before but other details has been corrected:
+  # it scrolls again, marked as a {Ticker::Correction} (C1-93). One that leaves the game and comes back
+  # unchanged doesn't.
   #
   # While a row's band has nothing scrolling on it, each of the row's games shows its sport's
   # {BottomLine} under its board. A line that takes turns, such as one stat after another, moves on every
@@ -90,7 +92,7 @@ module Scoreboard
       @bottom_line = bottom_line
       @stat_rotation = stat_rotation
       @known_games = Set.new
-      @queued_items = Set.new
+      @seen_items = {}
       @queues = Hash.new { |hash, row| hash[row] = [] }
       @row_free_at = {}
     end
@@ -236,8 +238,8 @@ module Scoreboard
       end
     end
 
-    # Queues a game's ticker items that aren't queued yet. The first time a game appears they are
-    # history, unless {#initialize}'s +scroll_history+ is set.
+    # Queues a game's ticker items that are new or corrected since they were last seen. The first time
+    # a game appears they are history, unless {#initialize}'s +scroll_history+ is set.
     #
     # @param canvas [Canvas, FakeCanvas] the canvas, to measure the items' text on.
     # @param row [Integer] the row the game sits in.
@@ -248,11 +250,16 @@ module Scoreboard
     def queue_new_items(canvas, row, band, state, step)
       game = GameKey.for(state)
       new_game = @known_games.add?(game)
-      state.ticker_items.each do |item|
-        next unless @queued_items.add?([game, item])
+      state.ticker_items.group_by(&:id).each do |id, items|
+        seen = @seen_items.fetch([game, id], [])
+        fresh = items.uniq - seen
+        next if fresh.empty?
+
+        @seen_items[[game, id]] = items
         next if new_game && !@scroll_history
 
-        enqueue(canvas, row, band, item, step)
+        corrected = !(seen - items).empty?
+        fresh.each { |item| enqueue(canvas, row, band, corrected ? Ticker::Correction.new(item) : item, step) }
       end
     end
 

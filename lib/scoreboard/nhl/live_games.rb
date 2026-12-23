@@ -122,7 +122,8 @@ module Scoreboard
       def goals_for(score, home, away)
         goals.call(score.id).map do |goal|
           team = (goal.side == :home) ? home : away
-          GameState::Goal.new(tri_code: team.tri_code, period: goal.period, clock: goal.time_remaining, scorer: scorer_name(goal.scorer_id))
+          GameState::Goal.new(tri_code: team.tri_code, period: goal.period, clock: goal.time_remaining, scorer: scorer_name(goal.scorer_id),
+            feed_id: "#{goal.game_id}-#{goal.event_id}")
         end
       end
 

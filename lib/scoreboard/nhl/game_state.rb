@@ -62,7 +62,21 @@ module Scoreboard
       #   @return [String] the time left in the period, as `MM:SS`.
       # @!attribute [rw] scorer
       #   @return [String] who scored, as the ticker will show it.
-      Goal = Struct.new(:tri_code, :period, :clock, :scorer) do
+      # @!attribute [rw] feed_id
+      #   @return [String, nil] the NHL's name for this goal, its game's ID and the play's, or nil in a
+      #     recording or a made-up state without one.
+      Goal = Struct.new(:tri_code, :period, :clock, :scorer, :feed_id) do
+        # What tells this goal from another, and stays the same when the NHL corrects it, so the ticker
+        # can say it is a correction (C1-93). Without a {#feed_id} it is the team, period and clock, so
+        # only a changed scorer reads as one.
+        #
+        # @return [String, Array]
+        # @example
+        #   goal.id # => "2026020378-151"
+        def id
+          feed_id || [tri_code, period, clock]
+        end
+
         # @return [Sport] the scoring team's sport.
         # @example
         #   goal.sport.color(goal.tri_code)
@@ -237,7 +251,7 @@ module Scoreboard
       # @return [Goal]
       def self.goal_from(data)
         Goal.new(tri_code: data.fetch("tri_code"), period: data.fetch("period"),
-          clock: data.fetch("clock"), scorer: data.fetch("scorer"))
+          clock: data.fetch("clock"), scorer: data.fetch("scorer"), feed_id: data["feed_id"])
       end
 
       # @api private
@@ -258,7 +272,8 @@ module Scoreboard
       # @param goal [Goal] one goal.
       # @return [Hash{String => Object}]
       def goal_hash(goal)
-        {"tri_code" => goal.tri_code, "period" => goal.period, "clock" => goal.clock, "scorer" => goal.scorer}
+        {"tri_code" => goal.tri_code, "period" => goal.period, "clock" => goal.clock, "scorer" => goal.scorer,
+         "feed_id" => goal.feed_id}.compact
       end
 
       private :team_hash, :goal_hash

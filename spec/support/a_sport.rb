@@ -9,6 +9,7 @@ require "tmpdir"
 # - +sport+: the Scoreboard::Sport.
 # - +live+: a game being played, with a clock and at least one ticker item.
 # - +final+: a finished game.
+# - +corrected+: +live+ with a detail of each ticker item changed, as its feed corrects one.
 # - +payload+: a finished game's plays, as its feed gives them.
 RSpec.shared_examples "a sport" do
   let(:font) { Scoreboard::BdfFont.load(File.expand_path("../fixtures/blocks.bdf", __dir__)) }
@@ -50,6 +51,16 @@ RSpec.shared_examples "a sport" do
       expect(sport.team_codes).to include(item.tri_code)
       expect([true, false].map { |favorite| sport.ticker_text(item, favorite: favorite) }).to all(be_a(String).and(satisfy { |text| !text.empty? }))
     end
+  end
+
+  it "gives each ticker item an id that a correction leaves alone" do
+    ids = live.ticker_items.map(&:id)
+
+    expect(ids).to all(satisfy { |id| !id.nil? })
+    expect(ids.uniq).to eq(ids)
+    expect(sport.state_from(JSON.parse(JSON.generate(live.as_hash))).ticker_items.map(&:id)).to eq(ids)
+    expect(corrected.ticker_items.map(&:id)).to eq(ids)
+    expect(corrected.ticker_items.zip(live.ticker_items)).to all(satisfy { |now, before| now != before })
   end
 
   it "can be recorded and read back" do

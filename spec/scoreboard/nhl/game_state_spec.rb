@@ -128,4 +128,12 @@ RSpec.describe Scoreboard::NHL::GameState do
     expect(changed.home_team).to eq(state.home_team)
     expect(state.clock).to eq("05:00")
   end
+
+  it "keeps a goal's id from the feed through a recording, and leaves it out when there is none" do
+    with_id = data.merge("goals" => [data.fetch("goals").first.merge("feed_id" => "1-151")])
+
+    expect(described_class.from_h(with_id).as_hash.fetch("goals")).to eq(with_id.fetch("goals"))
+    expect(described_class.from_h(data).goals.first.id).to eq(["COL", 2, "05:10"])
+    expect(described_class.from_h(data).as_hash.fetch("goals")).to eq(data.fetch("goals"))
+  end
 end

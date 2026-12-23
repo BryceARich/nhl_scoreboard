@@ -12,7 +12,7 @@ module LiveFakes
 
     def final? = phase == :final
   end
-  Goal = Struct.new(:side, :period, :time_remaining, :scorer_id)
+  Goal = Struct.new(:side, :period, :time_remaining, :scorer_id, :event_id, :game_id)
   Player = Struct.new(:full_name)
   Stats = Struct.new(:home, :away)
   TeamStats = Struct.new(:hits, :blocked_shots, :faceoffs_taken, :faceoff_pct, :giveaways, :takeaways,
@@ -150,6 +150,17 @@ RSpec.describe Scoreboard::NHL::LiveGames do
       ["COL", 1, "15:01", "Connor McDavid"],
       ["CHI", 2, "04:59", "Connor McDavid"]
     ])
+  end
+
+  it "names each goal by its game and play, which a corrected scorer leaves alone" do
+    goals_by_game[3] = [LiveFakes::Goal.new(:home, 1, "15:01", 8478402, 151, 3)]
+    before = live.call([score(3, phase: :regulation)]).first.goals
+    goals_by_game[3] = [LiveFakes::Goal.new(:home, 1, "15:01", 9, 151, 3)]
+    players[9] = LiveFakes::Player.new("Someone Else")
+    after = live.call([score(3, phase: :regulation)]).first.goals
+
+    expect([before, after].map { |goals| goals.map(&:id) }).to eq([["3-151"], ["3-151"]])
+    expect(after).not_to eq(before)
   end
 
   it "looks each scorer up once" do

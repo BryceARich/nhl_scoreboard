@@ -49,3 +49,4 @@ didn't, and what follows.
 | [0157](0157-migrate-the-old-service-in-provision.md) | Migrate the old service inside the provision script | Proposed |
 | [0158](0158-a-team-code-belongs-to-a-sport.md) | A team code belongs to a sport, and every game says which sport it is | Proposed |
 | [0159](0159-each-sport-supplies-its-own-parts.md) | Each sport supplies its own parts and feed, and the shared classes ask for them | Proposed |
+| [0172](0172-tell-a-correction-by-the-items-id.md) | Tell a corrected ticker item by its id, and mark it | Proposed |
