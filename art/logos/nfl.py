@@ -1,7 +1,8 @@
 """Draws the NFL logos at 20×20 into assets/logos/nfl/ (C1-77, ADR 0160).
 
 Most are resized from one PNG per team, named by its code (ARI.png, ...), kept outside the repo. The teams in
-PIXELS don't survive that and are drawn here by hand.
+PIXELS don't survive that and are drawn here by hand. It needs the art tool's environment, set up as in
+docs/ANIMATIONS.md ("Drawing them").
 
     art/animations/.venv/bin/python art/logos/nfl.py SOURCE_DIR
     art/animations/.venv/bin/python art/logos/nfl.py --drawn-only   # just the hand-drawn ones, no source needed
@@ -79,6 +80,29 @@ PIXELS = {
         ..........wwbbbww...
         ............www.....
         ....................
+    """,
+    # The bull's head: a navy half with the white star and a red half, horns up, with a white rim.
+    "HOU": """
+        ....................
+        ..wwwwww............
+        .wnnnnnnww..........
+        wnnwwwwwww..........
+        wnnw................
+        wnnw............wwww
+        wnnnwww........wrrrw
+        wnnnnnnwww....wrrrrw
+        wnnnnnnnnnwwwwrrrrrw
+        .wnnnnnnnnnnwrrrrrw.
+        ..wnnnnwnnnnwrrrww..
+        ..wnnnwwwnnnwrrrw...
+        ..wnwwwwwwwnwrrw....
+        ..wnnnwwwnnnwrrw....
+        ..wnnwwnwwnnwrw.....
+        ...wnnnnnnnwrrw.....
+        ....wnnnnnnwrw......
+        .....wwnnnnwrw......
+        .......wwnnwww......
+        .........www........
     """,
     # A raven's head, facing right: purple, a gold crest, a red eye and a heavy pale beak.
     "BAL": """
@@ -159,6 +183,7 @@ def codes():
 
 
 def drawn(code):
+    """A team's hand-drawn logo from PIXELS. Exits if its grid isn't SIZE by SIZE."""
     rows = [row.strip() for row in PIXELS[code].strip().splitlines()]
     if len(rows) != SIZE or any(len(row) != SIZE for row in rows):
         raise SystemExit(f"{code}: hand-drawn logos are {SIZE}x{SIZE}")
@@ -168,6 +193,7 @@ def drawn(code):
 
 
 def resized(path):
+    """A team's PNG, cropped to its art, scaled to fit SIZE by SIZE and centered on a transparent background."""
     source = Image.open(path).convert("RGBA")
     source = source.crop(source.getchannel("A").getbbox())
     scale = SIZE / max(source.size)
@@ -186,6 +212,7 @@ def resized(path):
 
 
 def main():
+    """Writes the logos to assets/logos/nfl/. Checks that every PNG it needs is there before writing any."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("source", nargs="?", type=Path, help="folder with one PNG per team")
     parser.add_argument("--drawn-only", action="store_true", help="write only the hand-drawn logos")
