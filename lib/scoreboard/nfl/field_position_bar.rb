@@ -3,8 +3,8 @@
 module Scoreboard
   module NFL
     # The top row of a football board as a field position bar (C1-79): as long as the yards left to the
-    # end zone, in the color of the team with the ball. It sits against the far side from the logo of the
-    # team being scored on and shrinks toward that logo, so it also shows who has the ball: the away team
+    # end zone, in the color of the team with the ball. It sits against the side of the logo of the team
+    # being scored on and shrinks toward that logo, so it also shows who has the ball: the away team
     # (left logo) attacks the right, and the home team attacks the left.
     #
     # Inside the 20 the whole bar pulses, one color at a time: the team's, red, then white. A red team
