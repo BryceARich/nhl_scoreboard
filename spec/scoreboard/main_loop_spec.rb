@@ -11,6 +11,8 @@ module LoopFakes
     def live? = state == :live
 
     def final? = state == :final
+
+    def sport = Scoreboard::NHL::SPORT
   end
 
   # Records each game shown, in order, and the scroll step it was shown with.
@@ -221,7 +223,7 @@ RSpec.describe Scoreboard::MainLoop do
   end
 
   describe "the favorite's final game (C1-15)" do
-    let(:picker) { Scoreboard::GamePicker.new(favorite: "COL", dwell: 10, board_count: 2) }
+    let(:picker) { Scoreboard::GamePicker.new(favorites: {nhl: "COL"}, dwell: 10, board_count: 2) }
 
     # A game with both scores, for the favorite's side: COL at home or away, against BBB.
     def scored(name, state:, home: ["COL", 0], away: ["BBB", 0])
@@ -499,6 +501,8 @@ RSpec.describe Scoreboard::MainLoop do
           def live? = %i[regulation overtime shootout intermission].include?(phase)
 
           def final? = phase == :final
+
+          def sport = Scoreboard::NHL::SPORT
         end.new(phase, LoopFakes::Team.new(home, 0), LoopFakes::Team.new("ZZZ", 0))
       end
 

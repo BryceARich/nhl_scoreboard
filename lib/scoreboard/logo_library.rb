@@ -5,7 +5,8 @@ require_relative "ppm_image"
 
 module Scoreboard
   # The team logos, already pre-sized to 20×20 and stored under `assets/logos/`. Each logo is
-  # named after its file, without `.ppm`, so `avalanche` is `assets/logos/avalanche.ppm`. Made by
+  # named after its file, without `.ppm`, so `avalanche` is `assets/logos/avalanche.ppm`. A logo in a folder
+  # has the folder in its name, such as `nfl/jets`, which keeps it apart from the NHL's `jets`. Made by
   # `script/import_logos` from the pixelated logos in NHL_Apps.
   #
   # @example
@@ -15,7 +16,7 @@ module Scoreboard
     # @return [String] the committed logo directory, absolute.
     DIRECTORY = File.expand_path("../../assets/logos", __dir__)
 
-    # Reads every `.ppm` file in a directory.
+    # Reads every `.ppm` file in a directory and the folders in it.
     #
     # @param directory [String] the directory to read.
     # @return [Hash{String => PpmImage}] logo name to image, sorted by name.
@@ -25,8 +26,8 @@ module Scoreboard
     def self.load(directory = DIRECTORY)
       raise Error, "logo directory not found: #{directory}" unless File.directory?(directory)
 
-      Dir.glob(File.join(directory, "*.ppm")).sort.to_h do |path|
-        [File.basename(path, ".ppm"), PpmImage.load(path)]
+      Dir.glob(File.join(directory, "**", "*.ppm")).sort.to_h do |path|
+        [path.delete_prefix("#{directory}/").delete_suffix(".ppm"), PpmImage.load(path)]
       end
     end
   end

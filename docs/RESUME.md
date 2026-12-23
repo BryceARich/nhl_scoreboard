@@ -2,9 +2,13 @@
 
 Start here after time away. Update this file when status or setup changes.
 
-_Last updated: 2026-12-23 (C1-74)._
+_Last updated: 2026-12-23 (C1-75)._
 
 ## Current status
+
+**C1-75** (#158) makes every game, goal, team lookup and favorite carry its sport, ready for football teams that share a
+code with an NHL team (ADR 0158). Hockey is still the only sport and draws the same pixels, so there is nothing to
+check on the panels.
 
 **C1-74** (#157) renames the project from `nhl_scoreboard` to `scoreboard`: the module, the library folder, and the
 Pi's service, settings file and logs. `script/pi/provision` moves an installed Pi over (ADR 0157). Its specs pass

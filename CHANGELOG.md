@@ -162,6 +162,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Every game, goal, team lookup and favorite now carries its sport, so a second sport can share team codes with the
+  NHL: DAL at CHI in hockey and football are two games, with their own logos, colors, names, events and animations.
+  Hockey is still the only sport, and its boards are unchanged. New: `Sport`, `NHL::SPORT`, `GameKey` and `Favorites`;
+  `favorite:` arguments are now `favorites: {nhl: "COL"}`. Decision in ADR 0158. Build order: C1-75.
 - The project is now called Scoreboard, not `nhl_scoreboard`: the Ruby module is `Scoreboard`, the library is in
   `lib/scoreboard/`, and the Pi's service, settings file, logs and log rotation are named `scoreboard`
   (`SCOREBOARD_ARGS` in `/etc/scoreboard.env`; `NHL_FAVORITE_TEAM` stays). On a Pi with the old service,

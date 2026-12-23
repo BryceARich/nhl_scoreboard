@@ -2,6 +2,7 @@
 
 require_relative "background_reader"
 require_relative "delayed_games"
+require_relative "game_key"
 
 module Scoreboard
   # The scoreboard's loop (C1-06): reads the day's games, picks the boards with {GamePicker}, draws them with
@@ -39,7 +40,7 @@ module Scoreboard
   # @example
   #   loop = Scoreboard::MainLoop.new(
   #     source: -> { SportsIngest::NHL.scores },
-  #     display: display, picker: Scoreboard::GamePicker.new(favorite: "COL"),
+  #     display: display, picker: Scoreboard::GamePicker.new(favorites: {nhl: "COL"}),
   #     poll_interval: ->(game) { SportsIngest::NHL::PollInterval.for(game) }
   #   )
   #   loop.run
@@ -211,7 +212,7 @@ module Scoreboard
     # @param now [Numeric] the current time.
     # @return [void]
     def remember_finals(shown, now)
-      @finished_at = shown.select(&:final?).to_h { |game| [key(game), @finished_at.fetch(key(game), now)] }
+      @finished_at = shown.select(&:final?).to_h { |game| [GameKey.for(game), @finished_at.fetch(GameKey.for(game), now)] }
     end
 
     # The games still in the rotation. A final game leaves once it has held its board for one dwell,
@@ -225,38 +226,23 @@ module Scoreboard
       shown.reject { |game| leaves_boards?(game, now) }
     end
 
-    # @param game [#final?, #home_team, #away_team] a game on the delayed read.
+    # @param game [#sport, #final?, #home_team, #away_team] a game on the delayed read.
     # @param now [Numeric] the current time.
     # @return [Boolean] true when a final game is off the boards: the favorite's after a loss, and any
     #   other after one dwell from when it was first seen final.
     def leaves_boards?(game, now)
       return false unless game.final?
-      return !favorite_won?(game) if favorite?(game)
+      return !favorite_won?(game) if picker.favorites.playing?(game)
 
-      now - @finished_at.fetch(key(game)) >= picker.dwell
+      now - @finished_at.fetch(GameKey.for(game)) >= picker.dwell
     end
 
-    # @param game [#home_team, #away_team] a game from the source.
-    # @return [Boolean] true when the favorite team plays in +game+.
-    def favorite?(game)
-      !picker.favorite.nil? && key(game).any? { |tri_code| tri_code.upcase == picker.favorite }
-    end
-
-    # @param game [#home_team, #away_team] the favorite's game, final.
+    # @param game [#sport, #home_team, #away_team] the favorite's game, final.
     # @return [Boolean] true when the favorite scored more goals than the other team.
     def favorite_won?(game)
       home, away = game.home_team, game.away_team
-      favorite_side, other_side = (home.tri_code.upcase == picker.favorite) ? [home, away] : [away, home]
+      favorite_side, other_side = picker.favorites.team?(game.sport, home.tri_code) ? [home, away] : [away, home]
       favorite_side.score > other_side.score
-    end
-
-    # A game's identity across reads: the two teams' tri-codes. A day never has the same pair twice,
-    # and the reads give new objects each time, so the object itself can't be the key.
-    #
-    # @param game [#home_team, #away_team] a game from the source.
-    # @return [Array<String>] the home and away tri-codes.
-    def key(game)
-      [game.home_team.tri_code, game.away_team.tri_code]
     end
   end
 end

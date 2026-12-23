@@ -29,7 +29,7 @@ RSpec.describe Scoreboard::TeamAnimations do
   # An "animation" is just its team and event; CCC has none.
   let(:library) do
     Class.new do
-      def find(tri_code, event) = ("#{tri_code} #{event}" unless tri_code == "CCC")
+      def find(_sport, tri_code, event) = ("#{tri_code} #{event}" unless tri_code == "CCC")
     end.new
   end
   let(:animations) { described_class.new(display: display, board_count: 2, library: library) }
@@ -87,7 +87,7 @@ RSpec.describe Scoreboard::TeamAnimations do
   end
 
   it "plays nothing for the team playing against the favorite" do
-    favoring = described_class.new(display: display, board_count: 2, library: library, favorite: "BBB")
+    favoring = described_class.new(display: display, board_count: 2, library: library, favorites: {nhl: "BBB"})
     favoring.boards([aaa], [aaa])
     favoring.boards([aaa(**goal("AAA"))], [aaa(**goal("AAA"))])
     expect(display.played).to eq([])

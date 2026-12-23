@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "tmpdir"
 require_relative "../../lib/scoreboard"
 
 RSpec.describe Scoreboard::LogoLibrary do
@@ -12,6 +13,18 @@ RSpec.describe Scoreboard::LogoLibrary do
 
   it "names each logo after its file" do
     expect(logos).to include("avalanche", "redwings", "mapleleafs", "kraken", "mammoth", "mightyducks")
+  end
+
+  it "names a logo in a folder with the folder, so two sports can have one team name" do
+    Dir.mktmpdir do |directory|
+      ["jets.ppm", "nfl/jets.ppm"].each do |file|
+        path = File.join(directory, file)
+        FileUtils.mkdir_p(File.dirname(path))
+        FileUtils.cp(File.join(described_class::DIRECTORY, "jets.ppm"), path)
+      end
+
+      expect(described_class.load(directory).keys).to contain_exactly("jets", "nfl/jets")
+    end
   end
 
   it "draws every logo onto the 128×32 canvas" do

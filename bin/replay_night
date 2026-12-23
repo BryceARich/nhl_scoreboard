@@ -90,6 +90,8 @@ pace = options[:pace] || :game
 abort "--step needs --pace events" if options[:step] && pace != :events
 step = options[:step] || 1
 
+favorites = Scoreboard::Favorites.new(nhl: options[:favorite])
+
 layouts = begin
   panel_counts = parse_list(options[:panels], "--panels")
   column_counts = options[:columns] ? parse_list(options[:columns], "--columns") : nil
@@ -128,7 +130,7 @@ logos = Scoreboard::LogoLibrary.load
 offset = 0.0
 if options[:from_period]
   abort "--from-period needs --serve and a favorite (--favorite or $NHL_FAVORITE_TEAM)" unless options[:serve] && options[:favorite]
-  offset = night.seconds_into_period(options[:favorite].upcase, options[:from_period]) ||
+  offset = night.seconds_into_period(Scoreboard::NHL::SPORT, options[:favorite].upcase, options[:from_period]) ||
     abort("#{options[:favorite].upcase} never reaches period #{options[:from_period]} in these games")
 end
 
@@ -156,16 +158,16 @@ if options[:hardware]
         matrix = Scoreboard::LivePreview.start(matrix, shadow_font: Scoreboard::BdfFont.load(font_path), port: options[:preview],
           host: options[:preview_bind] || Scoreboard::LivePreview::DEFAULT_BIND, fps: options[:preview_fps] || Scoreboard::LivePreview::DEFAULT_FPS)
       end
-      display = Scoreboard::GameDisplay.for_font(matrix, font, logos, favorite: options[:favorite], grid: grid, stat_seconds: options[:stat_seconds])
+      display = Scoreboard::GameDisplay.for_font(matrix, font, logos, favorites: favorites, grid: grid, stat_seconds: options[:stat_seconds])
       elapsed = stopwatch.call
       Scoreboard::MainLoop.new(
         source: -> { night.states_at(elapsed.call) },
         display: display,
-        picker: Scoreboard::GamePicker.new(favorite: options[:favorite], dwell: options[:dwell], board_count: grid.boards),
+        picker: Scoreboard::GamePicker.new(favorites: favorites, dwell: options[:dwell], board_count: grid.boards),
         poll_interval: ->(_game) { 1 },
         clock: elapsed,
         delay: options[:delay],
-        animations: Scoreboard::TeamAnimations.new(display: display, board_count: grid.boards, favorite: options[:favorite])
+        animations: Scoreboard::TeamAnimations.new(display: display, board_count: grid.boards, favorites: favorites)
       ).run
     end
   ensure
@@ -182,9 +184,9 @@ build_layout = lambda do |panels, columns, clock = nil|
   grid = Scoreboard::BoardGrid.new(boards: panels, columns: columns)
   settings = Scoreboard::MatrixSettings.new(rows: grid.height, cols: grid.width, chain_length: 1)
   matrix = Scoreboard::FakeMatrix.new(settings)
-  display = Scoreboard::GameDisplay.for_font(matrix, font, logos, favorite: options[:favorite], grid: grid,
+  display = Scoreboard::GameDisplay.for_font(matrix, font, logos, favorites: favorites, grid: grid,
     stat_seconds: options[:stat_seconds], clock: clock)
-  picker = Scoreboard::GamePicker.new(favorite: options[:favorite], dwell: options[:dwell], board_count: grid.boards)
+  picker = Scoreboard::GamePicker.new(favorites: favorites, dwell: options[:dwell], board_count: grid.boards)
   [display, picker]
 end
 
@@ -227,7 +229,7 @@ else
           poll_interval: ->(_game) { 1 },
           clock: night_time,
           delay: options[:delay],
-          animations: Scoreboard::TeamAnimations.new(display: served, board_count: picker.board_count, favorite: options[:favorite])
+          animations: Scoreboard::TeamAnimations.new(display: served, board_count: picker.board_count, favorites: favorites)
         )
         hold = options[:hold] || [night.duration - offset, 1].max
         while real.call < hold

@@ -1,5 +1,8 @@
 # frozen_string_literal: true
 
+require_relative "favorites"
+require_relative "game_key"
+
 module Scoreboard
   # Finds the events that get a team animation (C1-40, ADR 0085) by comparing each read of the games
   # with the one before: `goal` (the scoring team), `win` (the winner), `power_play` (the team with
@@ -32,9 +35,9 @@ module Scoreboard
   #   events.call([state_at_0_0])  # => []
   #   events.call([state_at_1_0]).map(&:name) # => ["goal"]
   class GameEvents
-    # One event: +game+ is the game's identity (its home and away tri-codes), +tri_code+ the team
-    # whose animation it is, and +name+ one of {AnimationLibrary::EVENTS}.
-    Event = Struct.new(:game, :tri_code, :name)
+    # One event: +game+ is the game's {GameKey}, +sport+ its {Sport}, +tri_code+ the team whose animation
+    # it is, and +name+ one of {AnimationLibrary::EVENTS}.
+    Event = Struct.new(:game, :sport, :tri_code, :name)
 
     # What was last seen of a game. +power+ is nil until the game's skaters have been seen.
     Seen = Struct.new(:goal_counts, :goal_times, :final, :power)
@@ -46,22 +49,12 @@ module Scoreboard
     # The phases in which the skaters on the ice say whether there's a power play.
     ON_ICE_PHASES = %i[regulation overtime].freeze
 
-    # A game's identity across reads.
-    #
-    # @param game [#home_team, #away_team] a game.
-    # @return [Array<String>] the home and away tri-codes.
+    # @param favorites [Favorites, Hash{Symbol => String}] the favorite teams, by sport. In their games
+    #   nothing plays for the other team; every other game plays for both.
     # @example
-    #   Scoreboard::GameEvents.key(state) # => ["COL", "DAL"]
-    def self.key(game)
-      [game.home_team.tri_code, game.away_team.tri_code]
-    end
-
-    # @param favorite [String, nil] the favorite team's tri-code. In its games nothing plays for the
-    #   other team; nil plays for both teams everywhere.
-    # @example
-    #   Scoreboard::GameEvents.new(favorite: "COL")
-    def initialize(favorite: nil)
-      @favorite = favorite&.upcase
+    #   Scoreboard::GameEvents.new(favorites: {nhl: "COL"})
+    def initialize(favorites: {})
+      @favorites = Favorites.from(favorites)
       @seen = {}
     end
 
@@ -70,15 +63,15 @@ module Scoreboard
     # that has them on a board.
     #
     # @param games [Array<GameState>] every game of the read, on a board or not.
-    # @param on_boards [Array<Array<String>>] the {.key} of each game that is on a board; all by default.
+    # @param on_boards [Array<GameKey>] the {GameKey} of each game that is on a board; all by default.
     # @return [Array<Event>]
     # @example
-    #   events.call(games, on_boards: [["COL", "DAL"]])
+    #   events.call(games, on_boards: [Scoreboard::GameKey.for(games.first)])
     def call(games, on_boards: nil)
-      keys = games.map { |game| self.class.key(game) }
+      keys = games.map { |game| GameKey.for(game) }
       on_boards ||= keys
       events = games.flat_map do |game|
-        key = self.class.key(game)
+        key = GameKey.for(game)
         next [] unless on_boards.include?(key)
 
         before = @seen[key]
@@ -94,10 +87,7 @@ module Scoreboard
 
     # @return [Boolean] false for the team playing against the favorite.
     def wanted?(game, event)
-      return true unless @favorite
-
-      tri_codes = [game.home_team.tri_code, game.away_team.tri_code].map(&:upcase)
-      !tri_codes.include?(@favorite) || event.tri_code.upcase == @favorite
+      !@favorites.playing?(game) || @favorites.team?(game.sport, event.tri_code)
     end
 
     # Updates what was seen of one game and returns what changed.
@@ -114,7 +104,7 @@ module Scoreboard
       scored = game.goals.group_by(&:tri_code).filter_map do |tri_code, goals|
         latest = goals.last
         new_goal = goals.size > seen.goal_counts.fetch(tri_code, 0) && !seen.goal_times.include?(time_of(latest))
-        [latest, Event.new(key, tri_code, "goal")] if new_goal
+        [latest, Event.new(key, game.sport, tri_code, "goal")] if new_goal
       end
       seen.goal_counts = game.goals.map(&:tri_code).tally
       seen.goal_times.merge(game.goals.map { |goal| time_of(goal) })
@@ -148,7 +138,7 @@ module Scoreboard
       seen.power = now
       %i[home away].flat_map do |side|
         name = power_play_name(side, before, now)
-        name ? [Event.new(key, team(game, side).tri_code, name)] : []
+        name ? [Event.new(key, game.sport, team(game, side).tri_code, name)] : []
       end
     end
 
@@ -194,7 +184,7 @@ module Scoreboard
       home, away = score_of(game, :home), score_of(game, :away)
       return [] if home == away
 
-      [Event.new(key, team(game, (home > away) ? :home : :away).tri_code, "win")]
+      [Event.new(key, game.sport, team(game, (home > away) ? :home : :away).tri_code, "win")]
     end
   end
 end

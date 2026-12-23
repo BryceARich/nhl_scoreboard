@@ -174,7 +174,7 @@ RSpec.describe Scoreboard::StatsLine do
         games = %w[COL TOR BOS NYR DAL].map do |code|
           full_state.with(home_team: Scoreboard::GameState::Team.new(tri_code: code, score: 1, shots: 18, **full(21)))
         end
-        picker = Scoreboard::GamePicker.new(favorite: "COL", dwell: 10, board_count: 2)
+        picker = Scoreboard::GamePicker.new(favorites: {nhl: "COL"}, dwell: 10, board_count: 2)
         seen = Hash.new { |hash, code| hash[code] = [] }
         allow(display.stats_line).to receive(:draw) do |_canvas, game, tick:, **|
           seen[game.home_team.tri_code] |= [tick % Scoreboard::TeamStat::ALL.size]
