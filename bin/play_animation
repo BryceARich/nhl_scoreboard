@@ -53,7 +53,7 @@ abort "--preview-fps must be above 0" if options[:preview_fps] && !options[:prev
 abort "--preview is for the real panels; --serve already shows the fake ones" if options[:preview] && options[:serve]
 
 sport = SPORTS.fetch(options[:sport])
-library = Scoreboard::AnimationLibrary.new
+library = Scoreboard::AnimationLibrary.new(keep: !options[:all])
 entries = begin
   Scoreboard::AnimationTour.plan(library, sport, team: team, event: event, all: options[:all])
 rescue Scoreboard::Error => e

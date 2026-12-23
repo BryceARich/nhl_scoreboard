@@ -31,8 +31,8 @@ module Scoreboard
     # @param team [String, nil] a team's code, any case; nil with +all+.
     # @param event [String, nil] one of {Sport#events}; nil for all of them.
     # @param all [Boolean] true for every team.
-    # @return [Array<Entry>] in play order. With +all+, a team without a file is skipped (the
-    #   library logs it).
+    # @return [Array<Entry>] in play order. With +all+, a team without a file is skipped, and no
+    #   file is read until it plays.
     # @raise [Error] for an unknown team or event, a file that's missing, or a bad mix of arguments;
     #   the message lists what's valid.
     # @example
@@ -45,7 +45,7 @@ module Scoreboard
       events = event ? [event] : sport.events
       if all
         return sport.team_codes.product(events).map { |tri, ev| Entry.new(tri, ev) }
-            .select { |entry| library.find(sport, entry.tri_code, entry.event) }
+            .select { |entry| library.exist?(sport, entry.tri_code, entry.event) }
       end
 
       tri = team.upcase
