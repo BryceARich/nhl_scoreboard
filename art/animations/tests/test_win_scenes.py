@@ -16,6 +16,7 @@ import render
 import tables
 
 RED = (200, 0, 0)
+EDGE_PIXELS = 4  # a frame; Pillow fills some shape edges differently on the Mac and on Linux
 ASSETS = Path(__file__).resolve().parents[3] / "assets" / "animations" / "nfl"
 CARD = 40  # the card frames every win ends on unchanged; a scene may still drift over the first few
 
@@ -33,6 +34,13 @@ def shown(path):
     """Each frame of a GIF file as shown: its pixels and how long it stays."""
     with Image.open(path) as gif:
         return [(f.convert("RGB").tobytes(), f.info.get("duration")) for f in ImageSequence.Iterator(gif)]
+
+
+def same_drawing(a, b):
+    """Whether two shown GIFs match, but for the odd edge pixel that machines round differently."""
+    if [time for _, time in a] != [time for _, time in b]:
+        return False
+    return all(sum(x[i : i + 3] != y[i : i + 3] for i in range(0, len(x), 3)) <= EDGE_PIXELS for (x, _), (y, _) in zip(a, b))
 
 
 class WinSceneTest(unittest.TestCase):
@@ -81,7 +89,7 @@ class WinSceneTest(unittest.TestCase):
                 drawn = Path(folder) / "win.gif"
                 kit.save(football.build(name, tables.football_teams()[f"nfl/{name}"], "win"), drawn)
 
-                self.assertTrue(shown(drawn) == shown(ASSETS / name / "win.gif"), "run render.py --sport nfl")
+                self.assertTrue(same_drawing(shown(drawn), shown(ASSETS / name / "win.gif")), "run render.py --sport nfl")
 
 
 if __name__ == "__main__":
