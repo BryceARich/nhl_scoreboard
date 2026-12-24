@@ -22,6 +22,7 @@ require_relative "scoreboard/logo_library"
 require_relative "scoreboard/sport"
 require_relative "scoreboard/game_key"
 require_relative "scoreboard/favorites"
+require_relative "scoreboard/sports_option"
 require_relative "scoreboard/board_shape"
 require_relative "scoreboard/logo_slot"
 require_relative "scoreboard/animation_library"
@@ -55,3 +56,8 @@ require_relative "scoreboard/mirrored_matrix"
 require_relative "scoreboard/live_preview"
 require_relative "scoreboard/nhl"
 require_relative "scoreboard/nfl"
+
+module Scoreboard
+  # The sports the commands can show, by the name `--sports` takes; each answers +feed+.
+  SPORTS = {nhl: NHL, nfl: NFL}.freeze
+end

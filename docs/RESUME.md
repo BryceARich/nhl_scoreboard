@@ -2,9 +2,13 @@
 
 Start here after time away. Update this file when status or setup changes.
 
-_Last updated: 2026-12-23 (C1-81)._
+_Last updated: 2026-12-23 (C1-83)._
 
 ## Current status
+
+**C1-83** (#166) adds `--sports nhl,nfl` to `bin/scoreboard`, `bin/fake_panels --live` and `script/pi/provision`: both
+sports share the boards and tickers, each favorite holds a board, and `--favorite nhl:COL,nfl:DEN` names them.
+A mixed day on the panels is for the maintainer.
 
 **C1-81** (#164) plays the football animations and scrolls scores and turnovers on the ticker in live NFL games.
 `NFL::LiveGames` reads a game's plays through `sports_ingest` when something may have happened

@@ -77,6 +77,13 @@ RSpec.describe "Provisioning a fresh Pi and one with the old service" do
       expect(calls).to eq(["daemon-reload", "enable scoreboard.service", "restart scoreboard.service"])
     end
 
+    it "keeps each sport's favorite in its own variable with both sports" do
+      provision!("--sports", "nhl,nfl", "--favorite", "nhl:COL,nfl:KC")
+
+      expect(read("etc/scoreboard.env")).to eq("NHL_FAVORITE_TEAM=COL\nNFL_FAVORITE_TEAM=KC\nSCOREBOARD_ARGS=--sports nhl,nfl\n")
+      expect(provision("--sports", "nhl,nfl", "--favorite", "COL").last).to be(false)
+    end
+
     it "writes the NFL's favorite under its own name, two letters and all" do
       provision!("--sports", "nfl", "--favorite", "KC")
 

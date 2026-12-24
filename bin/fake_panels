@@ -64,8 +64,8 @@ parser = OptionParser.new do |opts|
   opts.on("--animation TEAM:EVENT", "play a team's animation on the first board, such as COL:goal (needs --serve and --frame scoreboard)") { |name| options[:animation] = name }
   opts.on("--serve PORT", Integer, "show the frame in a browser at http://127.0.0.1:PORT until Ctrl-C") { |port| options[:serve] = port }
   opts.on("--live", "run the main loop on today's games, in the browser (needs --serve and --frame scoreboard)") { options[:live] = true }
-  opts.on("--sports SPORT", %w[nhl nfl], "with --live, nhl (default) or nfl") { |sport| options[:sports] = sport }
-  opts.on("--favorite TRI", "with --live, the favorite team's code, such as COL (default $NHL_FAVORITE_TEAM, or $NFL_FAVORITE_TEAM with --sports nfl)") { |tri| options[:favorite] = tri }
+  opts.on("--sports SPORTS", "with --live, nhl (default), nfl, or nhl,nfl") { |sports| options[:sports] = sports }
+  opts.on("--favorite TRI", "with --live, the favorite team's code, such as COL, or nhl:COL,nfl:DEN with both (default $NHL_FAVORITE_TEAM and $NFL_FAVORITE_TEAM)") { |tri| options[:favorite] = tri }
   opts.on("--dwell SECONDS", Float, "with --live, seconds each game holds its board (default #{Scoreboard::GamePicker::DEFAULT_DWELL})") { |s| options[:dwell] = s }
   opts.on("--panels N", Integer, "with --live, boards on the panels, each 64 columns wide (default: a full grid of the panels)") { |n| options[:panels] = n }
   opts.on("--columns N", Integer, "with --live, boards per row (default: all on one row); needs --panels") { |n| options[:columns] = n }
@@ -104,8 +104,12 @@ if options[:columns] && !options[:panels]
   abort "--columns needs --panels"
 end
 
-favorite = options[:favorite] || ENV["#{options[:sports].upcase}_FAVORITE_TEAM"]
-favorites = Scoreboard::Favorites.new(options[:sports].to_sym => favorite)
+sports, favorites = begin
+  sports = Scoreboard::SportsOption.sports(options[:sports], known: Scoreboard::SPORTS.keys)
+  [sports, Scoreboard::SportsOption.favorites(options[:favorite], sports: sports, env: ENV)]
+rescue Scoreboard::Error => e
+  abort e.message
+end
 font = Scoreboard::BdfFont.load(font_path)
 settings = Scoreboard::MatrixSettings.new(rows: options[:rows], cols: options[:cols], chain_length: options[:chain])
 matrix = Scoreboard::FakeMatrix.new(settings)
@@ -121,7 +125,7 @@ if options[:live]
   display = Scoreboard::GameDisplay.for_font(matrix, font, Scoreboard::LogoLibrary.load, favorites: favorites, grid: grid, stat_seconds: options[:stat_seconds])
   served = Scoreboard::ServedDisplay.new(display: display, server: server, scale: options[:scale] || 7)
   loop_ = Scoreboard::MainLoop.new(
-    feeds: [(options[:sports] == "nfl") ? Scoreboard::NFL.feed : Scoreboard::NHL.feed],
+    feeds: sports.map { |sport| Scoreboard::SPORTS.fetch(sport).feed },
     display: served,
     picker: Scoreboard::GamePicker.new(favorites: favorites, dwell: options[:dwell], board_count: grid.boards),
     delay: options[:delay],

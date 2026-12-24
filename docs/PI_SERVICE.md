@@ -26,8 +26,8 @@ Every setting is a `script/pi/provision` flag. The values are kept in `/etc/scor
 
 | Setting | Flag | Default | What it does |
 |---|---|---|---|
-| Sport | `--sports nhl` or `nfl` | `nhl` | With `nfl`, the favorite is kept as `NFL_FAVORITE_TEAM` and may have two letters, such as `KC`. |
-| Favorite team | `--favorite TRI` | none | Its game takes the first board while it plays today. |
+| Sports | `--sports nhl`, `nfl` or `nhl,nfl` | `nhl` | `nhl,nfl` shows both on the same boards. An NFL favorite is kept as `NFL_FAVORITE_TEAM` and may have two letters, such as `KC`. |
+| Favorite team | `--favorite TRI`, or `nhl:COL,nfl:DEN` | none | Its game holds a board while it plays today. With one board and two favorites, the live one gets it, or they take turns. |
 | Boards | `--boards N` | a full grid of the panels | How many boards to show. |
 | Columns | `--columns N` | all on one row | Boards per row, such as 2 boards per row for a 2×2 grid. |
 | Dwell | `--dwell SECONDS` | 10 | How long each game holds its board in the rotation. |

@@ -4,13 +4,16 @@ require_relative "favorites"
 
 module Scoreboard
   # Chooses the games for the boards (C1-06), for any number of boards: +board_count+ comes from the
-  # board grid (see {BoardGrid}). The first board is the favorite team's preference: while the
-  # favorite plays today, its game takes the first board, pre-game and final included. The other
-  # boards rotate through the remaining games, each game holding its board for +dwell+ seconds, and
-  # live games are preferred.
+  # board grid (see {BoardGrid}). The first boards are the favorite teams', one for each sport: while a
+  # favorite plays today, its game takes a board, pre-game and final included, in the order the games
+  # are given. The other boards rotate through the remaining games, each game holding its board for
+  # +dwell+ seconds, and live games are preferred.
+  #
+  # With fewer boards than favorites playing (two sports, one board), the live favorite gets it
+  # (C1-83). If both are live, or neither, they take turns.
   #
   # The rules, in order:
-  # - **Games at or below the board count:** nothing rotates. The favorite comes first, then live
+  # - **Games at or below the board count:** nothing rotates. Favorites come first, then live
   #   games, then the rest, and the order holds until a game's state changes.
   # - **More games than boards:** the boards show different games, never the same one twice. The
   #   rotation takes the live games when there are enough for the free boards, else live games
@@ -70,30 +73,45 @@ module Scoreboard
 
       @rotation_started_at ||= now
       slot = ((now - @rotation_started_at) / dwell).floor
-      fav = favorite_game(games)
-      free = fav ? board_count - 1 : board_count
-      pool = fav ? games.reject { |game| game.equal?(fav) } : games
+      favs = favorite_games(games)
+      return turns(favs, slot) if favs.size > board_count
+
+      free = board_count - favs.size
+      pool = games.reject { |game| favs.any? { |fav| fav.equal?(game) } }
       shown = free.zero? ? [] : window(pool_for(pool, free), free, slot)
-      fav ? [fav, *shown] : shown
+      [*favs, *shown]
     end
 
     private
 
     # @param games [Array<#sport, #home_team, #away_team>] today's games.
-    # @return [Object, nil] the favorite team's game, live or not, or nil when it isn't playing today.
-    def favorite_game(games)
-      games.find { |game| favorites.playing?(game) }
+    # @return [Array<Object>] each sport's favorite's game, live or not, in the games' order.
+    def favorite_games(games)
+      games.select { |game| favorites.playing?(game) }.uniq { |game| game.sport.key }
     end
 
-    # The fixed order for a day with no more games than boards: favorite, then live, then the rest.
+    # The boards when there are more favorites than boards: the live ones have them first, and
+    # those level take turns.
+    #
+    # @param favs [Array<#live?>] the favorites' games.
+    # @param slot [Integer] the rotation step.
+    # @return [Array<Object>] {#board_count} of them.
+    def turns(favs, slot)
+      live, other = favs.partition(&:live?)
+      return window(live, board_count, slot) if live.size > board_count
+      return window(other, board_count, slot) if live.empty?
+
+      live + window(other, board_count - live.size, slot)
+    end
+
+    # The fixed order for a day with no more games than boards: favorites, then live, then the rest.
     #
     # @param games [Array<#live?, #home_team, #away_team>] today's games.
     # @return [Array<Object>] every game, in that order, keeping the input order within each group.
     def ordered(games)
-      fav = favorite_game(games)
-      rest = fav ? games.reject { |game| game.equal?(fav) } : games
-      live, other = rest.partition(&:live?)
-      (fav ? [fav] : []) + live + other
+      favs = favorite_games(games)
+      live, other = games.reject { |game| favs.any? { |fav| fav.equal?(game) } }.partition(&:live?)
+      favs + live + other
     end
 
     # The games the free boards rotate through: the live ones when there are enough for every free
