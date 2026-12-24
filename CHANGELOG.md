@@ -12,8 +12,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Every NFL team's win starts with its own scene before the trophy lift. Build order: C1-95 to C1-126.
 - A football team can have its own scene before the trophy lift on a win: one file a team in
-  `art/animations/football/wins/`. No team has one yet, so every GIF is unchanged. CI now runs the art tool's tests.
+  `art/animations/football/wins/`.  CI now runs the art tool's tests.
   Decision in ADR 0186. Build order: C1-94.
 - A field position bar for a football board's top row: as long as the yards to the end zone, in the color of the team
   with the ball, pulsing inside the 20. Nothing shows it until live NFL games do. Decision in ADR 0162. Build order:

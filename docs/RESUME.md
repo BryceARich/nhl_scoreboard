@@ -11,7 +11,7 @@ _Last updated: 2026-12-23 (C1-79)._
 Checking it on the panels is for the maintainer.
 
 **C1-94** (#186) lets a football team play its own scene before the trophy lift on a win
-([ANIMATIONS](ANIMATIONS_FOOTBALL.md#a-teams-own-win-scene)). No team has one yet; #187-#218 add them.
+([ANIMATIONS](ANIMATIONS_FOOTBALL.md#a-teams-own-win-scene)). All 32 teams have one (C1-95 to C1-126, #187-#218).
 
 **C1-80** (#163) gives all 32 NFL teams default animations for seven events
 ([ANIMATIONS](ANIMATIONS_FOOTBALL.md)). `bin/play_animation --sport nfl` plays them; live games don't until #164.
