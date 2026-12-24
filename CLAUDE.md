@@ -18,6 +18,7 @@ bin/setup                         # Ruby, gems, pre-commit hook
 bundle exec rspec                 # tests (offline)
 bundle exec standardrb            # lint (--fix to autofix)
 script/licensed-data-guard --all  # check tracked files for licensed data
+art/animations/.venv/bin/python -m unittest discover -s art/animations/tests -t art/animations  # art tool tests (setup: docs/ANIMATIONS.md)
 ```
 
 Run long checks in the background and read their output file when they finish. Don't `sleep` to

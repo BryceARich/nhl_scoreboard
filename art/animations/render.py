@@ -52,9 +52,14 @@ def jobs():
     for name, make_team in all_teams().items():
         for event_name, event in events.EVENTS.items():
             yield name, event_name, partial(lambda make, e: events.build(make(), e), make_team, event)
-    for name, colors in sorted(tables.football_teams().items()):
+    colors = tables.football_teams()
+    unknown = football.WIN_SCENES.keys() - {name.removeprefix("nfl/") for name in colors}
+    if unknown:
+        raise ValueError(f"a win scene for a team TeamLogos doesn't know: {sorted(unknown)}")
+    for name, rgb in sorted(colors.items()):
+        nickname = name.removeprefix("nfl/")
         for event_name in football.EVENTS:
-            yield name, event_name, partial(football.build, colors, event_name)
+            yield name, event_name, partial(football.build, nickname, rgb, event_name)
 
 
 def sheet(cards, path):

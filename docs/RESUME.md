@@ -10,6 +10,9 @@ _Last updated: 2026-12-23 (C1-79)._
 ([ADR 0162](adr/0162-pulse-the-red-zone-one-color-at-a-time.md)). No board draws it until live NFL games (#161) do.
 Checking it on the panels is for the maintainer.
 
+**C1-94** (#186) lets a football team play its own scene before the trophy lift on a win
+([ANIMATIONS](ANIMATIONS_FOOTBALL.md#a-teams-own-win-scene)). No team has one yet; #187-#218 add them.
+
 **C1-80** (#163) gives all 32 NFL teams default animations for seven events
 ([ANIMATIONS](ANIMATIONS_FOOTBALL.md)). `bin/play_animation --sport nfl` plays them; live games don't until #164.
 Approving the previews and watching them on the panels are for the maintainer.

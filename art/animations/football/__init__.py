@@ -1,7 +1,7 @@
-"""Football's animations: one set of scenes, drawn in each team's two colors."""
+"""Football's animations: one set of scenes in each team's two colors, and teams' own win scenes."""
 
 import kit
-from football import scenes
+from football import scenes, wins
 
 EVENTS = {
     "touchdown": scenes.touchdown,
@@ -14,6 +14,13 @@ EVENTS = {
 }
 
 
-def build(colors, event):
-    """The finished frames for one team's (main, accent) colors and one event."""
-    return [kit.cap(frame) for frame in EVENTS[event](scenes.Kit(*colors))]
+WIN_SCENES = wins.all_scenes()
+
+
+def build(name, colors, event):
+    """The finished frames for one team (nickname and (main, accent) colors) and one event."""
+    team = scenes.Kit(*colors)
+    frames = [kit.cap(frame) for frame in EVENTS[event](team)]
+    if event == "win" and name in WIN_SCENES:
+        frames = [kit.cap(frame) for frame in WIN_SCENES[name](team, frames)]
+    return frames
