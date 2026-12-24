@@ -4,7 +4,7 @@ require "stringio"
 require_relative "../../lib/scoreboard"
 
 RSpec.describe Scoreboard::NFL do
-  let(:sport) { described_class::ANIMATIONS }
+  let(:sport) { described_class::SPORT }
   let(:library) { Scoreboard::AnimationLibrary.new(logger: StringIO.new) }
 
   it "knows 32 teams, each with two colors and its own folder" do

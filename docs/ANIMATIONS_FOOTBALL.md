@@ -25,8 +25,8 @@ bin/play_animation GB touchdown --sport nfl   # one
 bin/play_animation --all win --sport nfl      # one event for every team
 ```
 
-The other options are hockey's ([ANIMATIONS](ANIMATIONS.md#checking-them-on-the-panels)). There is no
-football scoreboard yet, so the boards are blank between animations.
+The other options are hockey's ([ANIMATIONS](ANIMATIONS.md#checking-them-on-the-panels)). The boards are blank between
+animations.
 
 ## Drawing them
 
