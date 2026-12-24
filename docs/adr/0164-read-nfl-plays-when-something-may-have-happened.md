@@ -14,6 +14,9 @@ hasn't been seen yet.
   leave possession where it was), the game ends, or a minute passes. Each change is read on three
   polls, and reads go on while the plays are behind the score, up to 30.
 - Plays already made when a game is first seen under way are dropped, so a restart replays nothing.
+- Plays are read on a thread for each game, and a poll waits at most a second for them all, so a
+  stuck read never holds up a score.
+- A final game's win waits for the plays to reach the final score.
 - The events are part of the game's state, so `--delay`, the ticker and the animations follow the
   same read as the score. An event's id is its play's ID and kind.
 
@@ -26,4 +29,5 @@ hasn't been seen yet.
 ## Consequences
 
 An event can show a poll or two after the score. What happens between a restart and the first good
-read of the plays is never shown.
+read of the plays is never shown, and neither is a mark a play from before then gains later, such as
+a turnover ruled on review. A player named only after an event first showed stays unnamed.

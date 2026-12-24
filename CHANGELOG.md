@@ -5,6 +5,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- A slow or stuck NFL plays read no longer holds up the scores, and a game's win now plays after its last score.
+  Build order: C1-81.
+
 ### Changed
 
 - Drawing a logo or an animation frame reads its bytes in place instead of making two objects for every pixel, so each
