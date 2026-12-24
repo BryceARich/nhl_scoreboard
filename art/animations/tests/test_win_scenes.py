@@ -3,8 +3,12 @@
     art/animations/.venv/bin/python -m unittest discover -s art/animations/tests -t art/animations
 """
 
+import tempfile
 import unittest
+from pathlib import Path
 from unittest import mock
+
+from PIL import Image, ImageSequence
 
 import football
 import kit
@@ -12,6 +16,7 @@ import render
 import tables
 
 RED = (200, 0, 0)
+ASSETS = Path(__file__).resolve().parents[3] / "assets" / "animations" / "nfl"
 CARD = 40  # the card frames every win ends on unchanged; a scene may still drift over the first few
 
 
@@ -22,6 +27,12 @@ def fake_scene(team, lift):
 
 def pixels(frames):
     return [frame.tobytes() for frame in frames]
+
+
+def shown(path):
+    """Each frame of a GIF file as shown: its pixels and how long it stays."""
+    with Image.open(path) as gif:
+        return [(f.convert("RGB").tobytes(), f.info.get("duration")) for f in ImageSequence.Iterator(gif)]
 
 
 class WinSceneTest(unittest.TestCase):
@@ -63,6 +74,14 @@ class WinSceneTest(unittest.TestCase):
                 self.assertTrue(1.5 <= added <= 5.5, f"adds {added:.1f} s")
                 self.assertEqual({(f.mode, f.size) for f in frames}, {("RGB", (kit.W, kit.H))})
                 self.assertEqual(pixels(map(kit.cap, frames[-CARD:])), pixels(lift[-CARD:]))
+
+    def test_every_committed_scene_gif_is_up_to_date(self):
+        for name in football.WIN_SCENES:
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as folder:
+                drawn = Path(folder) / "win.gif"
+                kit.save(football.build(name, tables.football_teams()[f"nfl/{name}"], "win"), drawn)
+
+                self.assertTrue(shown(drawn) == shown(ASSETS / name / "win.gif"), "run render.py --sport nfl")
 
 
 if __name__ == "__main__":
