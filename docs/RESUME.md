@@ -13,7 +13,7 @@ No game has been seen in progress yet, so the `situation` fields are from `sport
 `yard_line` counts from is the one to check. A live game on the panels is for the maintainer.
 
 **C1-79** (#162) adds `NFL::FieldPositionBar`, the yards to go in a football board's top row, pulsing inside the 20
-([ADR 0162](adr/0162-pulse-the-red-zone-one-color-at-a-time.md)). No board draws it yet; C1-79 (#162) wires it in.
+([ADR 0162](adr/0162-pulse-the-red-zone-one-color-at-a-time.md)). `NFL::ScoreboardLayout` draws it on the live NFL board while a team has the ball. Not yet seen in a real game or on the panels.
 Checking it on the panels is for the maintainer.
 
 **C1-94** (#186) lets a football team play its own scene before the trophy lift on a win

@@ -12,8 +12,6 @@ module Scoreboard
     # or yellow team never turns orange on the way to red (ADR 0162). The colors are {TeamColors}'s, which
     # already brighten dark ones and give black teams their other color.
     #
-    # It isn't drawn by any board yet: live NFL games are C1-78.
-    #
     # @example
     #   Scoreboard::NFL::FieldPositionBar.draw(canvas, tri_code: "DEN", side: :away, yards: 35, now: 0.0)
     module FieldPositionBar

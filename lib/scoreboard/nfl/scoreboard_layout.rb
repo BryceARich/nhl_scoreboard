@@ -3,12 +3,13 @@
 require_relative "../blackout"
 require_relative "../board_shape"
 require_relative "../logo_slot"
+require_relative "field_position_bar"
 
 module Scoreboard
   module NFL
     # Draws one NFL board (C1-78): the away logo left and the home logo right, the quarter, clock and
-    # score between them, and each side's timeouts under its logo. The top row is left dark for the
-    # field position bar ({FieldPositionBar}, C1-79).
+    # score between them, and each side's timeouts under its logo. The top row is the field position bar
+    # ({FieldPositionBar}, C1-79), dark when no team has the ball.
     #
     # @example
     #   Scoreboard::NFL::ScoreboardLayout.new(font).draw(canvas, state, x: 64)
@@ -29,6 +30,8 @@ module Scoreboard
       TIMEOUT_X = 2
       TIMEOUT_STEP = 6
       TIMEOUTS = 3
+      # The phases with a ball in play: the bar shows in these only.
+      BAR_PHASES = %i[in_progress end_of_quarter overtime].freeze
       YELLOW = [255, 200, 0].freeze
 
       # @return [BdfFont, Font] the font the text is drawn in.
@@ -49,7 +52,7 @@ module Scoreboard
       # @param away_logo [PpmImage, nil] as +home_logo+.
       # @param x [Integer] the board's left column.
       # @param y [Integer] the board's top row.
-      # @param now [Numeric, nil] unused until the field position bar pulses.
+      # @param now [Numeric, nil] the loop's clock in seconds, which the bar's red zone pulse follows.
       # @return [void]
       # @example
       #   layout.draw(canvas, state, home_logo: home, away_logo: away, x: 0, y: 0)
@@ -63,6 +66,7 @@ module Scoreboard
         draw_score(canvas, game, x, y)
         draw_timeouts(canvas, game.away_team.timeouts, x + BoardShape::AWAY_LOGO_X, y)
         draw_timeouts(canvas, game.home_team.timeouts, x + BoardShape::HOME_LOGO_X, y)
+        draw_bar(canvas, game, x, y, now)
         nil
       end
 
@@ -105,6 +109,15 @@ module Scoreboard
         text(canvas, x + AWAY_SCORE_END - width_of(away.to_s), y + SCORE_Y, away.to_s)
         DASH_X.each { |column| canvas.set_pixel(x + column, y + DASH_Y, *BoardShape::TEXT_COLOR) }
         text(canvas, x + HOME_SCORE_X, y + SCORE_Y, home.to_s)
+      end
+
+      # No bar with 0 yards to go either: the bottom line also takes that as not known.
+      def draw_bar(canvas, game, x, y, now)
+        return unless BAR_PHASES.include?(game.phase) && game.possession && game.yards_to_endzone.to_i.positive?
+
+        team = (game.possession == :home) ? game.home_team : game.away_team
+        FieldPositionBar.draw(canvas, tri_code: team.tri_code, side: game.possession, yards: game.yards_to_endzone,
+          now: now.to_f, x: x, y: y)
       end
 
       # One dash for each timeout left; a used one stays dark, and an unknown count shows none.

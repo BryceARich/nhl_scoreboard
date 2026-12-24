@@ -20,7 +20,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `art/animations/football/wins/`.  CI now runs the art tool's tests.
   Decision in ADR 0186. Build order: C1-94.
 - A field position bar for a football board's top row: as long as the yards to the end zone, in the color of the team
-  with the ball, pulsing inside the 20. Nothing draws it yet. Decision in ADR 0162. Build order:
+  with the ball, pulsing inside the 20. The live NFL board draws it. Decision in ADR 0162. Build order:
   C1-79.
 - Every NFL team has default animations for a touchdown, field goal, two-point try, safety, interception, fumble
   recovery and win, in its own colors, under `assets/animations/nfl/`. `bin/play_animation --sport nfl` plays them.
