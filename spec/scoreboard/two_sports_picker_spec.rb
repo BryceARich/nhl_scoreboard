@@ -97,6 +97,20 @@ RSpec.describe Scoreboard::SportsOption do
     expect(favorites("nfl:DEN", %i[nhl nfl], env)).to eq(%w[COL DEN])
   end
 
+  it "refuses two codes for one sport" do
+    expect { favorites("COL,DEN", [:nhl]) }.to raise_error(Scoreboard::Error)
+    expect { favorites("nhl:COL,nhl:DEN", %i[nhl nfl]) }.to raise_error(Scoreboard::Error)
+  end
+
+  it "takes an empty flag with one sport as no favorite" do
+    expect(favorites("", [:nhl], {"NHL_FAVORITE_TEAM" => "COL"})).to eq([nil, nil])
+  end
+
+  it "has a feed for every sport the commands offer" do
+    expect(Scoreboard::SPORTS.map { |key, sport| [key, sport::SPORT.key, sport.respond_to?(:feed)] })
+      .to eq([[:nhl, :nhl, true], [:nfl, :nfl, true]])
+  end
+
   it "refuses a bare code with two sports, and a sport that isn't shown" do
     expect { favorites("DAL", %i[nhl nfl]) }.to raise_error(Scoreboard::Error)
     expect { favorites("nfl:DEN", [:nhl]) }.to raise_error(Scoreboard::Error)

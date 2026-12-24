@@ -50,7 +50,7 @@ abort "--refresh-limit can't be negative" if options[:refresh_limit].negative?
 abort "--preview-bind and --preview-fps need --preview PORT" if !options[:preview] && (options[:preview_bind] || options[:preview_fps])
 abort "--preview-fps must be above 0" if options[:preview_fps] && !options[:preview_fps].positive?
 sports, favorites = begin
-  sports = Scoreboard::SportsOption.sports(options[:sports], known: %i[nhl nfl])
+  sports = Scoreboard::SportsOption.sports(options[:sports], known: Scoreboard::SPORTS.keys)
   [sports, Scoreboard::SportsOption.favorites(options[:favorite], sports: sports, env: ENV)]
 rescue Scoreboard::Error => e
   abort e.message
@@ -71,7 +71,7 @@ font = Scoreboard::Font.load(font_path)
 # and a user who can't enter the checkout's parent folder then can't read them (docs/RESUME.md, gotchas).
 logos = Scoreboard::LogoLibrary.load
 # Load the feeds' code before then too, for the same reason.
-feeds = sports.map { |sport| (sport == :nfl) ? Scoreboard::NFL.feed : Scoreboard::NHL.feed }
+feeds = sports.map { |sport| Scoreboard::SPORTS.fetch(sport).feed }
 begin
   Scoreboard::Matrix.open(settings) do |matrix|
     if options[:preview]

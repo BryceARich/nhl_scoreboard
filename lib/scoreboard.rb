@@ -56,3 +56,8 @@ require_relative "scoreboard/mirrored_matrix"
 require_relative "scoreboard/live_preview"
 require_relative "scoreboard/nhl"
 require_relative "scoreboard/nfl"
+
+module Scoreboard
+  # The sports the commands can show, by the name `--sports` takes; each answers +feed+.
+  SPORTS = {nhl: NHL, nfl: NFL}.freeze
+end
