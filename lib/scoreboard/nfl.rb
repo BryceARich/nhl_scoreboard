@@ -1,36 +1,56 @@
 # frozen_string_literal: true
 
+require_relative "day_scores"
+require_relative "feed"
+require_relative "sport"
+require_relative "nfl/bottom_line"
+require_relative "nfl/event_rules"
 require_relative "nfl/field_position_bar"
+require_relative "nfl/game_state"
+require_relative "nfl/play_by_play"
+require_relative "nfl/scoreboard_layout"
 require_relative "nfl/team_colors"
 require_relative "nfl/team_logos"
+require_relative "nfl/team_names"
 
 module Scoreboard
-  # American football. So far it has its teams, their colors and their animations; its boards and
-  # live games aren't built yet.
+  # American football, as the scoreboard shows it (C1-78). Everything here is the NFL's own.
   module NFL
-    # What {AnimationLibrary} and {AnimationTour} ask of a sport, for football: enough to find and play
-    # its animations. It becomes a full {Sport} when football has a board.
-    AnimationSet = Struct.new(:key, :logos, :events) do
-      # @return [Array<String>] every current team's code.
-      # @example
-      #   Scoreboard::NFL::ANIMATIONS.team_codes.size # => 32
-      def team_codes
-        logos.codes
-      end
-
-      # @param tri_code [String] a team's code.
-      # @return [String, nil] its animation folder's name, or nil for a code that isn't a current team.
-      # @example
-      #   Scoreboard::NFL::ANIMATIONS.logo_name("GB") # => "nfl/packers"
-      def logo_name(tri_code)
-        logos.name_for(tri_code)
-      end
-    end
-
-    # @return [Array<String>] the events a team has an animation for, in the order the player goes through them.
+    # The events a team has an animation for, in the order the animation player goes through them.
     EVENTS = %w[touchdown field_goal two_point safety interception fumble_recovery win].freeze
 
-    # @return [AnimationSet] the NFL's animations.
-    ANIMATIONS = AnimationSet.new(:nfl, TeamLogos, EVENTS).freeze
+    # The ticker has no NFL items to word until C1-81.
+    TICKER_TEXT = ->(_item, favorite:) { "" }
+
+    # @return [Sport] the NFL: its teams and the parts the shared classes ask for.
+    SPORT = Sport.new(key: :nfl, logos: TeamLogos, colors: TeamColors, names: TeamNames, events: EVENTS,
+      state: GameState, layout: ScoreboardLayout, bottom_line: BottomLine, ticker_text: TICKER_TEXT,
+      event_rules: EventRules, play_by_play: PlayByPlay)
+
+    # Today's NFL games, read through the `sports_ingest` gem and polled at the rate it asks for. The
+    # gem gives the whole week, so this keeps the games that start today, on the machine's clock, and
+    # any still being played (ADR 0161). It loads the gem, which nothing else here needs.
+    #
+    # @return [Scoreboard::Feed]
+    # @raise [LoadError] if the gem isn't installed.
+    # @example
+    #   Scoreboard::MainLoop.new(feeds: [Scoreboard::NFL.feed], display: display, picker: picker)
+    def self.feed
+      require "sports_ingest/nfl"
+
+      api = SportsIngest::NFL
+      Feed.new(name: SPORT.key.to_s, source: DayScores.new(scores: ->(date) { todays(api.scores, date) }),
+        poll_interval: ->(game) { api::PollInterval.for_phase(game.phase) })
+    end
+
+    # @param games [Array<SportsIngest::NFL::GameScore>] the week's games.
+    # @param date [Date] today.
+    # @return [Array<GameState>] the games to follow today.
+    # @example
+    #   Scoreboard::NFL.todays(SportsIngest::NFL.scores, Date.today)
+    def self.todays(games, date)
+      games.map { |game| GameState.from_score(game) }
+        .select { |state| state.live? || state.start_time.getlocal.to_date == date }
+    end
   end
 end

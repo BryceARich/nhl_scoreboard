@@ -11,7 +11,8 @@ require "tmpdir"
 # - +final+: a finished game.
 # - +corrected+: +live+ with a detail of each ticker item changed, as its feed corrects one.
 # - +payload+: a finished game's plays, as its feed gives them.
-RSpec.shared_examples "a sport" do
+# Every sport passes these. One that has no ticker, events or replays yet uses this alone.
+RSpec.shared_examples "a sport's board" do
   let(:font) { Scoreboard::BdfFont.load(File.expand_path("../fixtures/blocks.bdf", __dir__)) }
   let(:states) { [live, final] }
   let(:teams) { states.flat_map { |state| [state.home_team, state.away_team] } }
@@ -41,28 +42,6 @@ RSpec.shared_examples "a sport" do
     expect(states.map(&:final?)).to eq([false, true])
   end
 
-  it "has ticker items with a team and a text, equal from read to read" do
-    reread = sport.state_from(JSON.parse(JSON.generate(live.as_hash)))
-
-    expect(live.ticker_items).not_to be_empty
-    expect(live.ticker_items.to_set).to eq(reread.ticker_items.to_set)
-    live.ticker_items.each do |item|
-      expect(item.sport).to equal(sport)
-      expect(sport.team_codes).to include(item.tri_code)
-      expect([true, false].map { |favorite| sport.ticker_text(item, favorite: favorite) }).to all(be_a(String).and(satisfy { |text| !text.empty? }))
-    end
-  end
-
-  it "gives each ticker item an id that a correction leaves alone" do
-    ids = live.ticker_items.map(&:id)
-
-    expect(ids).to all(satisfy { |id| !id.nil? })
-    expect(ids.uniq).to eq(ids)
-    expect(sport.state_from(JSON.parse(JSON.generate(live.as_hash))).ticker_items.map(&:id)).to eq(ids)
-    expect(corrected.ticker_items.map(&:id)).to eq(ids)
-    expect(corrected.ticker_items.zip(live.ticker_items)).to all(satisfy { |now, before| now != before })
-  end
-
   it "can be recorded and read back" do
     Dir.mktmpdir do |directory|
       path = File.join(directory, "game.jsonl")
@@ -74,14 +53,6 @@ RSpec.shared_examples "a sport" do
 
   it "raises the app's own error for a recorded state with nothing in it" do
     expect { sport.state_from({}) }.to raise_error(Scoreboard::Error)
-  end
-
-  it "turns a finished game's plays into a recording that can be replayed from a period" do
-    snapshots = sport.snapshots(payload)
-    night = Scoreboard::NightReplay.new([snapshots])
-
-    expect(snapshots.map(&:state).map(&:sport)).to all(equal(sport))
-    expect(night.seconds_into_period(sport, snapshots.last.state.home_team.tri_code, 1)).to be >= 0
   end
 
   it "can be shown by the demos" do
@@ -111,6 +82,40 @@ RSpec.shared_examples "a sport" do
       expect(line.rotates?(state)).to be(true).or be(false)
       expect(outside).to be_empty
     end
+  end
+end
+
+RSpec.shared_examples "a sport" do
+  include_examples "a sport's board"
+
+  it "has ticker items with a team and a text, equal from read to read" do
+    reread = sport.state_from(JSON.parse(JSON.generate(live.as_hash)))
+
+    expect(live.ticker_items).not_to be_empty
+    expect(live.ticker_items.to_set).to eq(reread.ticker_items.to_set)
+    live.ticker_items.each do |item|
+      expect(item.sport).to equal(sport)
+      expect(sport.team_codes).to include(item.tri_code)
+      expect([true, false].map { |favorite| sport.ticker_text(item, favorite: favorite) }).to all(be_a(String).and(satisfy { |text| !text.empty? }))
+    end
+  end
+
+  it "gives each ticker item an id that a correction leaves alone" do
+    ids = live.ticker_items.map(&:id)
+
+    expect(ids).to all(satisfy { |id| !id.nil? })
+    expect(ids.uniq).to eq(ids)
+    expect(sport.state_from(JSON.parse(JSON.generate(live.as_hash))).ticker_items.map(&:id)).to eq(ids)
+    expect(corrected.ticker_items.map(&:id)).to eq(ids)
+    expect(corrected.ticker_items.zip(live.ticker_items)).to all(satisfy { |now, before| now != before })
+  end
+
+  it "turns a finished game's plays into a recording that can be replayed from a period" do
+    snapshots = sport.snapshots(payload)
+    night = Scoreboard::NightReplay.new([snapshots])
+
+    expect(snapshots.map(&:state).map(&:sport)).to all(equal(sport))
+    expect(night.seconds_into_period(sport, snapshots.last.state.home_team.tri_code, 1)).to be >= 0
   end
 
   it "finds events that it has names for, for its own teams" do

@@ -2,12 +2,18 @@
 
 Start here after time away. Update this file when status or setup changes.
 
-_Last updated: 2026-12-23 (C1-79)._
+_Last updated: 2026-12-23 (C1-78)._
 
 ## Current status
 
+**C1-78** (#161) adds `--sports nfl` to `bin/scoreboard`, `bin/fake_panels --live` and `script/pi/provision`: a board per
+game with logos, quarter, clock, score, timeouts and down, distance and ball position. The favorite comes from
+`--favorite` or `NFL_FAVORITE_TEAM`, and it follows today's games ([ADR 0161](adr/0161-follow-todays-nfl-games-from-the-week.md)).
+No game has been seen in progress yet, so the `situation` fields are from `sports_ingest`'s notes; which end
+`yard_line` counts from is the one to check. A live game on the panels is for the maintainer.
+
 **C1-79** (#162) adds `NFL::FieldPositionBar`, the yards to go in a football board's top row, pulsing inside the 20
-([ADR 0162](adr/0162-pulse-the-red-zone-one-color-at-a-time.md)). No board draws it until live NFL games (#161) do.
+([ADR 0162](adr/0162-pulse-the-red-zone-one-color-at-a-time.md)). No board draws it yet; C1-79 (#162) wires it in.
 Checking it on the panels is for the maintainer.
 
 **C1-94** (#186) lets a football team play its own scene before the trophy lift on a win
@@ -19,8 +25,7 @@ Approving the previews and watching them on the panels are for the maintainer.
 
 **C1-77** (#160) adds 20×20 logos for the 32 NFL teams in `assets/logos/nfl/` ([ADR 0160](adr/0160-scale-the-nfl-logos-from-their-images.md)).
 Each is the team's own image scaled down by `art/logos/nfl.py`, from PNGs kept outside the repo. The Panthers
-have their blue behind them. Nothing shows
-them until #161. Approving the sheet, and checking them on the panels, is for the maintainer.
+have their blue behind them. Approving the sheet, and checking them on the panels, is for the maintainer.
 
 **C1-93** (#172) starts a corrected goal's second scroll with `CORRECTION:` (ADR 0172). Its specs pass offline; seeing
 one during a live game on the panels is for the maintainer.
@@ -279,7 +284,8 @@ default), to line them up with a TV broadcast that runs behind; the score, clock
 together ([ADR 0030](adr/0030-delay-the-boards-in-the-main-loop.md)). `--preview PORT` serves what the panels show to a browser (below). `--stat-seconds SECONDS` sets how long
 each team stat holds the band under the boards (5 by default). The boards default to a full grid of the panels;
 `--boards N --columns N` lays out another grid, such as 7 boards in 4 columns, if it fits the panels.
-The `--led-*` flags describe other panels ([HARDWARE](HARDWARE.md#matrix-options)). It reads the NHL through `sports_ingest`, which the Pi
+The `--led-*` flags describe other panels ([HARDWARE](HARDWARE.md#matrix-options)). `--sports nfl` shows football instead, with its favorite in
+`NFL_FAVORITE_TEAM`. It reads the games through `sports_ingest`, which the Pi
 must reach over the network. On the Pi, `script/pi/provision` sets it up as a boot service with these settings; see
 [`PI_SERVICE.md`](PI_SERVICE.md).
 

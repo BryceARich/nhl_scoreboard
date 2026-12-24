@@ -2,6 +2,7 @@
 
 require_relative "../blackout"
 require_relative "../board_shape"
+require_relative "../logo_slot"
 
 module Scoreboard
   module NHL
@@ -75,8 +76,8 @@ module Scoreboard
       #   layout.draw(canvas, game, home_logo: home, away_logo: nil, x: 64)
       def draw(canvas, game, home_logo: nil, away_logo: nil, x: 0, y: 0, now: nil)
         Blackout.rect(canvas, x, y, BOARD_WIDTH, BOARD_HEIGHT)
-        draw_logo(canvas, x + HOME_LOGO_X, y, home_logo)
-        draw_logo(canvas, x + AWAY_LOGO_X, y, away_logo)
+        LogoSlot.draw(canvas, home_logo, x: x + HOME_LOGO_X, y: y)
+        LogoSlot.draw(canvas, away_logo, x: x + AWAY_LOGO_X, y: y)
         canvas.draw_text(font, x + period_column(game), y + ORDINAL_Y, *TEXT_COLOR, ordinal(game))
         canvas.draw_text(font, x + clock_column(game), y + CLOCK_Y, *TEXT_COLOR, clock_text(game))
         canvas.draw_text(font, x + TEXT_X, y + SCORE_Y, *TEXT_COLOR, score_text(game))
@@ -178,23 +179,6 @@ module Scoreboard
         return "" if home.nil? || away.nil?
 
         "#{away}-#{home}"
-      end
-
-      # Draws a team's logo, or a grey placeholder box in its slot when there is no logo.
-      #
-      # @param canvas [Canvas, FakeCanvas] the canvas to draw on.
-      # @param x [Integer] the slot's left column on the canvas.
-      # @param logo [PpmImage, nil] the logo, or nil for the placeholder.
-      # @return [void]
-      def draw_logo(canvas, x, y, logo)
-        return logo.draw(canvas, x, y + LOGO_Y) if logo
-
-        LOGO_SIZE.times do |dy|
-          LOGO_SIZE.times do |dx|
-            edge = dx.zero? || dy.zero? || dx == LOGO_SIZE - 1 || dy == LOGO_SIZE - 1
-            canvas.set_pixel(x + dx, y + LOGO_Y + dy, *(edge ? [90, 90, 90] : [30, 30, 30]))
-          end
-        end
       end
     end
   end

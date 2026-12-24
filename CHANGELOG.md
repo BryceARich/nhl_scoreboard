@@ -12,12 +12,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `--sports nfl` shows live NFL games: logos, quarter, clock, score, timeouts, and down, distance and ball position,
+  with the favorite from `--favorite` or `NFL_FAVORITE_TEAM`. `script/pi/provision` takes `--sports` too. The default
+  stays `nhl`. It follows today's games (ADR 0161). Not yet checked against a game in progress. Build order: C1-78.
 - Every NFL team's win starts with its own scene before the trophy lift. Build order: C1-95 to C1-126.
 - A football team can have its own scene before the trophy lift on a win: one file a team in
   `art/animations/football/wins/`.  CI now runs the art tool's tests.
   Decision in ADR 0186. Build order: C1-94.
 - A field position bar for a football board's top row: as long as the yards to the end zone, in the color of the team
-  with the ball, pulsing inside the 20. Nothing shows it until live NFL games do. Decision in ADR 0162. Build order:
+  with the ball, pulsing inside the 20. Nothing draws it yet. Decision in ADR 0162. Build order:
   C1-79.
 - Every NFL team has default animations for a touchdown, field goal, two-point try, safety, interception, fumble
   recovery and win, in its own colors, under `assets/animations/nfl/`. `bin/play_animation --sport nfl` plays them.
@@ -25,7 +28,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - 20×20 logos for all 32 NFL teams, in `assets/logos/nfl/`, with `NFL::TeamLogos` to find them by team code.
   Each is the team's own image scaled down, with nothing redrawn;
-  the Panthers sit on their blue so they show. Made by `art/logos/nfl.py` (ADR 0160). Nothing shows them until live NFL games do. Build order: C1-77.
+  the Panthers sit on their blue so they show. Made by `art/logos/nfl.py` (ADR 0160). `--sports nfl` shows them. Build order: C1-77.
 - A goal the NHL corrects, such as one credited to another scorer, scrolls again starting with
   `CORRECTION:`, so it doesn't look like another goal. Decision in ADR 0172. Build order: C1-93.
 - Spec for the board preview (C1-09): the server keeps answering when a browser drops a connection mid-response. The

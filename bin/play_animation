@@ -26,7 +26,7 @@ DEFAULT_FONT = File.expand_path("#{FONT_HOME}/rpi-rgb-led-matrix/fonts/5x7.bdf")
 DEMO_STATE = File.expand_path("../assets/demo_game.json", __dir__)
 
 panel_settings = {}
-SPORTS = {"nhl" => Scoreboard::NHL::SPORT, "nfl" => Scoreboard::NFL::ANIMATIONS}.freeze
+SPORTS = {"nhl" => Scoreboard::NHL::SPORT, "nfl" => Scoreboard::NFL::SPORT}.freeze
 
 options = {pause: Scoreboard::AnimationTour::DEFAULT_PAUSE, font: DEFAULT_FONT, sport: "nhl"}
 parser = OptionParser.new do |opts|

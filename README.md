@@ -35,6 +35,8 @@ bundle exec rspec      # tests, offline
 bundle exec standardrb # lint
 ```
 
+`bin/scoreboard --sports nfl` shows the NFL instead of the NHL.
+
 To line the boards up with a TV broadcast that runs behind the live feed, `bin/scoreboard --delay SECONDS`
 holds them back by that many seconds (see [setup and running](docs/RESUME.md#running-the-app)).
 

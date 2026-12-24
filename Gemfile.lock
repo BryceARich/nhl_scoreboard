@@ -1,7 +1,7 @@
 GIT
   remote: https://github.com/BryceARich/sports_ingest.git
-  revision: 4c9d6dea6e363d3bc383fa96bb5db15e5afe66b8
-  ref: 4c9d6dea6e363d3bc383fa96bb5db15e5afe66b8
+  revision: 009e5bd8098efd96e6d9ba99d2422f0c1ef02047
+  ref: 009e5bd8098efd96e6d9ba99d2422f0c1ef02047
   specs:
     sports_ingest (0.1.0)
       csv (~> 3.3)
