@@ -16,7 +16,8 @@ hasn't been seen yet.
 - Plays already made when a game is first seen under way are dropped, so a restart replays nothing.
 - Plays are read on a thread for each game, and a poll waits at most a second for them all, so a
   stuck read never holds up a score.
-- A final game's win waits for the plays to reach the final score.
+- A final game's win waits for the plays to reach the final score. Until then the game keeps its
+  board, and its time on it starts once they do, or after 30 seconds.
 - The events are part of the game's state, so `--delay`, the ticker and the animations follow the
   same read as the score. An event's id is its play's ID and kind.
 

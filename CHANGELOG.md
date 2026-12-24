@@ -8,7 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - A slow or stuck NFL plays read no longer holds up the scores, and a game's win now plays after its last score.
-  Build order: C1-81.
+  A final keeps its board until its last plays are in, for up to 30 seconds. Build order: C1-81.
 
 ### Changed
 
