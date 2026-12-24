@@ -69,7 +69,8 @@ RSpec.describe Scoreboard::NFL do
       "double overtime": [{phase: :overtime, period: 6, clock: "8:00"}, "2OT", "8:00"],
       final: [{phase: :final, period: 4}, "FINAL"],
       "final in overtime": [{phase: :final, period: 5}, "FINAL", "OT"],
-      unknown: [{phase: :unknown, away: nil, home: nil}, "PPD"]
+      unknown: [{phase: :unknown, away: nil, home: nil}, "OFF"],
+      "live with no quarter yet": [{period: nil, clock: "15:00"}, "LIVE", "15:00"]
     }.each do |name, (changes, *words)|
       it "says #{words.join(" ")} for #{name}" do
         shown = draw(state(**changes)).words
@@ -120,6 +121,10 @@ RSpec.describe Scoreboard::NFL do
 
     it "says G with goal to go" do
       expect(line(state(distance: 7, yards: 7))).to eq("3&G DEN7")
+    end
+
+    it "says IN for less than a yard to go" do
+      expect(line(state(distance: 0))).to eq("3&IN KC15")
     end
 
     it "leaves out what the feed doesn't say" do

@@ -5,12 +5,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-### Added
-
-- `--sports nfl` shows live NFL games: logos, quarter, clock, score, timeouts, and down, distance and ball position,
-  with the favorite from `--favorite` or `NFL_FAVORITE_TEAM`. `script/pi/provision` takes `--sports` too. The default
-  stays `nhl`. It follows today's games (ADR 0161). Not yet checked against a game in progress. Build order: C1-78.
-
 ### Changed
 
 - Drawing a logo or an animation frame reads its bytes in place instead of making two objects for every pixel, so each
@@ -18,6 +12,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `--sports nfl` shows live NFL games: logos, quarter, clock, score, timeouts, and down, distance and ball position,
+  with the favorite from `--favorite` or `NFL_FAVORITE_TEAM`. `script/pi/provision` takes `--sports` too. The default
+  stays `nhl`. It follows today's games (ADR 0161). Not yet checked against a game in progress. Build order: C1-78.
 - Every NFL team's win starts with its own scene before the trophy lift. Build order: C1-95 to C1-126.
 - A football team can have its own scene before the trophy lift on a win: one file a team in
   `art/animations/football/wins/`.  CI now runs the art tool's tests.

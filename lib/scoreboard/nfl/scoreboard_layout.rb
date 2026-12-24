@@ -72,13 +72,18 @@ module Scoreboard
       def status_lines(game)
         case game.phase
         when :pre then ["KICK", kickoff(game)]
-        when :in_progress then ["Q#{game.period}", game.clock.to_s]
+        when :in_progress then [quarter(game), game.clock.to_s]
         when :overtime then [overtime(game), game.clock.to_s]
-        when :end_of_quarter then ["END", (game.period.to_i > 4) ? overtime(game) : "Q#{game.period}"]
+        when :end_of_quarter then ["END", (game.period.to_i > 4) ? overtime(game) : quarter(game)]
         when :halftime then ["HALF", ""]
         when :final then ["FINAL", (game.period.to_i > 4) ? "OT" : ""]
-        else ["PPD", ""]
+        else ["OFF", ""] # postponed, canceled, or a status the gem can't place
         end
+      end
+
+      # "Q2", or "LIVE" when the feed gives no quarter.
+      def quarter(game)
+        game.period ? "Q#{game.period}" : "LIVE"
       end
 
       # "OT", then "2OT" and up in a playoff game.

@@ -54,10 +54,15 @@ module Scoreboard
 
         yards = game.yards_to_endzone
         goal = yards&.positive? && game.distance >= yards
-        ["#{game.down}&#{goal ? "G" : game.distance}", spot(game)].compact.join(" ")
+        ["#{game.down}&#{goal ? "G" : to_go(game)}", spot(game)].compact.join(" ")
       end
 
       private
+
+      # The yards to go, or "IN" for less than one.
+      def to_go(game)
+        game.distance.zero? ? "IN" : game.distance
+      end
 
       # The team whose half the ball is in and the yard line, or "50"; nil when the feed doesn't say.
       def spot(game)

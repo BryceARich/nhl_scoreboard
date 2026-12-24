@@ -4,8 +4,10 @@ require_relative "day_scores"
 require_relative "feed"
 require_relative "sport"
 require_relative "nfl/bottom_line"
+require_relative "nfl/event_rules"
 require_relative "nfl/field_position_bar"
 require_relative "nfl/game_state"
+require_relative "nfl/play_by_play"
 require_relative "nfl/scoreboard_layout"
 require_relative "nfl/team_colors"
 require_relative "nfl/team_logos"
@@ -16,31 +18,6 @@ module Scoreboard
   module NFL
     # The events a team has an animation for, in the order the animation player goes through them.
     EVENTS = %w[touchdown field_goal two_point safety interception fumble_recovery win].freeze
-
-    # Finds no events: live games don't play animations until C1-81.
-    class EventRules
-      # @param _game [GameState] the game.
-      # @return [Array] no changes.
-      # @example
-      #   Scoreboard::NFL::EventRules.new.changes(state) # => []
-      def changes(_game) = []
-
-      # @param _game [GameState] the game.
-      # @return [Array] no ids.
-      # @example
-      #   Scoreboard::NFL::EventRules.new.ids(state) # => []
-      def ids(_game) = []
-    end
-
-    # Stands in until finished games can be replayed (C1-82).
-    module PlayByPlay
-      # @raise [Error] always.
-      # @example
-      #   Scoreboard::NFL::PlayByPlay.snapshots(payload)
-      def self.snapshots(_payload, **)
-        raise Error, "NFL games can't be replayed yet"
-      end
-    end
 
     # The ticker has no NFL items to word until C1-81.
     TICKER_TEXT = ->(_item, favorite:) { "" }
