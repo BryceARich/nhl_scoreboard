@@ -74,6 +74,20 @@ RSpec.describe "an NFL final whose plays come late" do
     end
   end
 
+  context "with two boards and more games than that" do
+    let(:others) { [score("2", "GB", "CHI", :in_progress, 0), score("3", "BUF", "MIA", :in_progress, 0)] }
+    let(:boards) { 2 }
+    let(:final_at) { 0.5 }
+    let(:plays_from) { [30] }
+
+    it "keeps its board and never shows twice" do
+      run(60)
+
+      expect(played).to include(["KC", "field_goal"], ["KC", "win"])
+      expect(frames.map { |_, codes| codes.size - codes.uniq.size }.max).to eq(0)
+    end
+  end
+
   context "when the plays never come" do
     let(:plays_from) { [10_000] }
 
