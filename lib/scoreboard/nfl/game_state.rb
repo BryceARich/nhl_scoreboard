@@ -10,7 +10,7 @@ module Scoreboard
     # One NFL game as a board shows it (C1-78). The readers are the ones `sports_ingest`'s
     # +GameScore+ has, with +period+ for the quarter and +clock+ as text.
     class GameState < Struct.new(:phase, :period, :clock, :start_time, :home_team, :away_team,
-      :possession, :down, :distance, :yards_to_endzone, :red_zone, :events)
+      :possession, :down, :distance, :yards_to_endzone, :red_zone, :events, :settled)
       # Where a game can stand, as `sports_ingest` names them.
       PHASES = %i[pre in_progress end_of_quarter halftime overtime final unknown].freeze
 
@@ -23,10 +23,12 @@ module Scoreboard
       # One side: its code, score (nil before the game) and timeouts left (nil when the feed gives none).
       Team = Struct.new(:tri_code, :score, :timeouts)
 
-      # Takes the fields in order; +events+, the game's scores and turnovers, is empty unless given.
+      # Takes the fields in order. +events+, the game's scores and turnovers, is empty unless given,
+      # and +settled+, false while a final game's events are still coming, is true unless given.
       def initialize(*fields)
         super
         self.events ||= []
+        self.settled = true if settled.nil?
       end
 
       # @param game [SportsIngest::NFL::GameScore] a game from the feed.
@@ -52,7 +54,8 @@ module Scoreboard
           team_from(data.fetch("home_team")), team_from(data.fetch("away_team")),
           data["possession"] && coded(data["possession"], SIDES, "possession"),
           data["down"], data["distance"], data["yards_to_endzone"], data["red_zone"],
-          data.fetch("events", []).map { |event| Event.new(*event.values_at(*Event.members.map(&:to_s))) })
+          data.fetch("events", []).map { |event| Event.new(*event.values_at(*Event.members.map(&:to_s))) },
+          data["settled"])
       rescue KeyError => e
         raise Error, "game state is missing #{e.key.inspect}"
       rescue ArgumentError, TypeError => e

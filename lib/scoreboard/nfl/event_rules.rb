@@ -24,15 +24,16 @@ module Scoreboard
       # @example
       #   Scoreboard::NFL::EventRules.new.ids(state)
       def ids(game)
-        game.events.map(&:id) + (game.final? ? [FINAL_ID] : [])
+        game.events.map(&:id) + ((game.final? && game.settled) ? [FINAL_ID] : [])
       end
 
       private
 
-      # @return [Array<GameEvents::Change>] the winner's, while the game reads as final; none for a tie.
+      # @return [Array<GameEvents::Change>] the winner's, while the game reads as final and settled; none
+      #   for a tie.
       def win(game)
         home, away = game.home_team, game.away_team
-        return [] if !game.final? || home.score.to_i == away.score.to_i
+        return [] if !game.final? || !game.settled || home.score.to_i == away.score.to_i
 
         winner = (home.score.to_i > away.score.to_i) ? home : away
         [GameEvents::Change.new(winner.tri_code, "win", FINAL_ID)]
