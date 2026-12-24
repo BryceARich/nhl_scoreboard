@@ -12,6 +12,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The Bills' win starts with a buffalo charging through a folding table, then the trophy lift. Build order: C1-95.
 - A football team can have its own scene before the trophy lift on a win: one file a team in
   `art/animations/football/wins/`. No team has one yet, so every GIF is unchanged. CI now runs the art tool's tests.
   Decision in ADR 0186. Build order: C1-94.
