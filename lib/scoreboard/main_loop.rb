@@ -18,6 +18,9 @@ module Scoreboard
   #   stays on its board, and a loss leaves at once (C1-15, ADRs 0039 and 0159). With no game left to
   #   show, the boards go blank (the idle state) rather than keep the last frame. Until a first read
   #   finishes, the boards are blank too.
+  # - **A final still coming in:** a sport's game may answer +settled+, false while what happened at
+  #   the end hasn't all been read. Such a final keeps the board it is on, and its dwell starts once
+  #   it is settled, or after {SETTLE_SECONDS}.
   # - **Scroll clock (C1-10):** the loop wakes every {SCROLL_SECONDS} and redraws, and the ticker
   #   moves one column per wake, so the text scrolls ten columns a second. Reads and rotation
   #   still follow their own times, not the wake-ups (ADR 0025).
@@ -38,6 +41,9 @@ module Scoreboard
 
     # @return [Float] the shortest sleep, however soon an animation's next frame is.
     MIN_SLEEP_SECONDS = 0.01
+
+    # @return [Integer] the longest a final game is waited on to be settled.
+    SETTLE_SECONDS = 30
 
     # @return [GameDisplay] draws the chosen games.
     attr_reader :display
@@ -68,6 +74,8 @@ module Scoreboard
       @clock = clock
       @readers = feeds.map { |feed| FeedReader.new(feed, clock: clock, logger: logger, delay: delay, spawner: spawner) }
       @finished_at = {}
+      @final_at = {}
+      @on_boards_last = []
     end
 
     # Runs {#tick} forever, sleeping between ticks. Stop it with Ctrl-C or a signal.
@@ -95,8 +103,9 @@ module Scoreboard
       @scroll_started_at ||= now
       shown = @readers.flat_map { |reader| reader.games(now) }
       remember_finals(shown, now)
-      boards = picker.boards(on_boards(shown, now), now: now)
+      boards = keep_unsettled(picker.boards(on_boards(shown, now), now: now), shown, now)
       boards = @animations.boards(shown, boards) if @animations
+      @on_boards_last = boards.map { |game| game && GameKey.for(game) }
       display.show(boards, step: scroll_step(now))
       sleep_seconds
     end
@@ -118,14 +127,45 @@ module Scoreboard
       ((now - @scroll_started_at) / SCROLL_SECONDS).round(6).floor
     end
 
-    # Records when each final game was first shown final, and forgets games no longer shown, so a
-    # rematch on a later day starts its dwell afresh. With no delay this is the read's time.
+    # Records when each final game was first shown final, and when its dwell started, which is then
+    # unless it isn't settled. Forgets games no longer shown, so a rematch on a later day starts
+    # afresh. With no delay this is the read's time.
     #
     # @param shown [Array<Object>] the games the boards are showing, from the delayed reads.
     # @param now [Numeric] the current time.
     # @return [void]
     def remember_finals(shown, now)
-      @finished_at = shown.select(&:final?).to_h { |game| [GameKey.for(game), @finished_at.fetch(GameKey.for(game), now)] }
+      finals = shown.select(&:final?)
+      @final_at = finals.to_h { |game| [GameKey.for(game), @final_at.fetch(GameKey.for(game), now)] }
+      @finished_at = finals.reject { |game| unsettled?(game, now) }
+        .to_h { |game| [GameKey.for(game), @finished_at.fetch(GameKey.for(game), now)] }
+    end
+
+    # @param game [#final?] a game on the delayed reads.
+    # @param now [Numeric] the current time.
+    # @return [Boolean] true for a final still waited on to be settled.
+    def unsettled?(game, now)
+      game.final? && game.respond_to?(:settled) && !game.settled && now - @final_at.fetch(GameKey.for(game)) < SETTLE_SECONDS
+    end
+
+    # Puts each unsettled final back on the board it was on, so what is still coming has somewhere to
+    # play. A favorite's game isn't moved off its board for it.
+    #
+    # @param boards [Array<Object>] the picker's games, board order.
+    # @param shown [Array<Object>] the games on the delayed reads.
+    # @param now [Numeric] the current time.
+    # @return [Array<Object>] the boards.
+    def keep_unsettled(boards, shown, now)
+      shown.select { |game| unsettled?(game, now) && !leaves_boards?(game, now) }.each do |game|
+        board = @on_boards_last.index(GameKey.for(game))
+        next unless board && board < boards.size && !picker.favorites.playing?(boards[board])
+
+        current = boards.index { |other| other.equal?(game) }
+        boards = boards.dup
+        boards[current] = boards[board] if current
+        boards[board] = game
+      end
+      boards
     end
 
     # The games still in the rotation. A final game leaves once it has held its board for one dwell,
@@ -147,7 +187,8 @@ module Scoreboard
       return false unless game.final?
       return favorite_lost?(game) if picker.favorites.playing?(game)
 
-      now - @finished_at.fetch(GameKey.for(game)) >= picker.dwell
+      started = @finished_at[GameKey.for(game)]
+      !started.nil? && now - started >= picker.dwell
     end
 
     # @param game [#sport, #home_team, #away_team] the favorite's game, final.
