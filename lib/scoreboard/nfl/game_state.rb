@@ -3,13 +3,14 @@
 require "time"
 
 require_relative "../error"
+require_relative "event"
 
 module Scoreboard
   module NFL
     # One NFL game as a board shows it (C1-78). The readers are the ones `sports_ingest`'s
     # +GameScore+ has, with +period+ for the quarter and +clock+ as text.
     class GameState < Struct.new(:phase, :period, :clock, :start_time, :home_team, :away_team,
-      :possession, :down, :distance, :yards_to_endzone, :red_zone)
+      :possession, :down, :distance, :yards_to_endzone, :red_zone, :events)
       # Where a game can stand, as `sports_ingest` names them.
       PHASES = %i[pre in_progress end_of_quarter halftime overtime final unknown].freeze
 
@@ -21,6 +22,12 @@ module Scoreboard
 
       # One side: its code, score (nil before the game) and timeouts left (nil when the feed gives none).
       Team = Struct.new(:tri_code, :score, :timeouts)
+
+      # Takes the fields in order; +events+, the game's scores and turnovers, is empty unless given.
+      def initialize(*fields)
+        super
+        self.events ||= []
+      end
 
       # @param game [SportsIngest::NFL::GameScore] a game from the feed.
       # @return [GameState]
@@ -44,7 +51,8 @@ module Scoreboard
           data["start_time"] && Time.parse(data["start_time"]),
           team_from(data.fetch("home_team")), team_from(data.fetch("away_team")),
           data["possession"] && coded(data["possession"], SIDES, "possession"),
-          data["down"], data["distance"], data["yards_to_endzone"], data["red_zone"])
+          data["down"], data["distance"], data["yards_to_endzone"], data["red_zone"],
+          data.fetch("events", []).map { |event| Event.new(*event.values_at(*Event.members.map(&:to_s))) })
       rescue KeyError => e
         raise Error, "game state is missing #{e.key.inspect}"
       rescue ArgumentError, TypeError => e
@@ -71,11 +79,11 @@ module Scoreboard
         NFL::SPORT
       end
 
-      # @return [Array] what the ticker scrolls: nothing until NFL events are read (C1-81).
+      # @return [Array<Event>] what the ticker scrolls: the game's scores and turnovers.
       # @example
-      #   state.ticker_items # => []
+      #   state.ticker_items.map(&:kind)
       def ticker_items
-        []
+        events
       end
 
       # @param changes [Hash] the fields to change.
@@ -109,7 +117,8 @@ module Scoreboard
           "start_time" => start_time&.utc&.iso8601,
           "possession" => possession&.to_s,
           "home_team" => home_team.to_h.transform_keys(&:to_s),
-          "away_team" => away_team.to_h.transform_keys(&:to_s)
+          "away_team" => away_team.to_h.transform_keys(&:to_s),
+          "events" => events.map { |event| event.to_h.transform_keys(&:to_s) }
         )
       end
     end
