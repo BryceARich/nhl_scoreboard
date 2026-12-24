@@ -13,6 +13,15 @@ COAT, FAR, MANE, HOOF = (170, 90, 40), (105, 52, 24), (45, 25, 15), (60, 42, 35)
 SKIN, SHIRT, JEANS, ROPE, HAT = (210, 145, 100), (30, 80, 170), (60, 100, 150), (235, 200, 120), (240, 235, 225)
 
 
+def sin(x):
+    """math.sin, rounded so every machine draws the same pixels."""
+    return round(math.sin(x), 9)
+
+
+def cos(x):
+    """math.cos, rounded so every machine draws the same pixels."""
+    return round(math.cos(x), 9)
+
 def range_land(tick):
     """The open range at frame `tick`."""
     img = kit.canvas(); d = ImageDraw.Draw(img)
@@ -77,7 +86,7 @@ def gallop(phase):
     """Where the legs are at this point of the gallop."""
     pose = list(STAND)
     for knee, off in ((3, 0.0), (5, 0.9), (7, 2.4), (9, 3.3)):
-        sw, up = math.sin(phase + off), max(0, math.cos(phase + off))
+        sw, up = sin(phase + off), max(0, cos(phase + off))
         pose[knee] = (pose[knee][0] + sw * 3, pose[knee][1] - up * 1.5)
         pose[knee + 1] = (pose[knee + 1][0] + sw * 6, pose[knee + 1][1] - up * 4)
     return tuple(pose)
@@ -102,7 +111,7 @@ def cowboy(d, x, y, hand, swing=0.0):
 
 def mounted(i, x, hand_off, pose=None, moving=True):
     """The cowboy on horseback in one pose."""
-    bob = round(abs(math.sin(i * 0.95)) * 2) if moving else 0
+    bob = round(abs(sin(i * 0.95)) * 2) if moving else 0
     img = range_land(i if moving else 40)
     pose = list(pose or gallop(i * 1.2))
     pose[0], pose[1], pose[2] = (-9, 16), (7, 16), (15, 10)
@@ -113,7 +122,7 @@ def mounted(i, x, hand_off, pose=None, moving=True):
     d = ImageDraw.Draw(img)
     seat = (x - 4, 13 - bob)
     hand = (seat[0] + hand_off[0], seat[1] + hand_off[1])
-    cowboy(d, seat[0], seat[1], hand, math.sin(i * 1.2) if moving else 0.8)
+    cowboy(d, seat[0], seat[1], hand, sin(i * 1.2) if moving else 0.8)
     if moving:
         puff(d, x - 16, 30, 7, 5, i)
     return img, hand
@@ -122,7 +131,7 @@ def loop(d, c, rx, ry, turn=0.0):
     """The lasso loop, turned by `turn`."""
     d.ellipse([c[0] - rx, c[1] - ry, c[0] + rx, c[1] + ry], outline=ROPE, width=1)
     a = turn
-    d.point((c[0] + math.cos(a) * rx, c[1] + math.sin(a) * ry), fill=WHITE)
+    d.point((c[0] + cos(a) * rx, c[1] + sin(a) * ry), fill=WHITE)
 
 
 def scene(team, lift):
@@ -136,12 +145,12 @@ def scene(team, lift):
         x = -18 + 38 * min(1.0, (i + 1) / 16)
         moving = i < 20
         a = i * 1.35
-        off = (round(-1 + math.cos(a) * 2), round(-11 + math.sin(a)))
+        off = (round(-1 + cos(a) * 2), round(-11 + sin(a)))
         img, hand = mounted(i, x, off, STAND if not moving else None, moving)
         d = ImageDraw.Draw(img)
         grow = min(1.0, (i + 1) / 10)
-        c = (hand[0] + math.cos(a) * 6 * grow, max(3, hand[1] - 1) + math.sin(a) * 1.5)
-        d.line([hand, (c[0] - math.cos(a) * 9 * grow, c[1] - math.sin(a) * 2)], fill=ROPE)
+        c = (hand[0] + cos(a) * 6 * grow, max(3, hand[1] - 1) + sin(a) * 1.5)
+        d.line([hand, (c[0] - cos(a) * 9 * grow, c[1] - sin(a) * 2)], fill=ROPE)
         loop(d, c, 4 + 8 * grow, 1 + 2 * grow, a)
         frames.append(img)
     for i, (cx, cy, rx, ry) in enumerate(((30, 4, 11, 4), (40, 6, 9, 5), (50, 10, 8, 6), (58, 14, 7, 8), (64, 16, 7, 9))):   # the throw
