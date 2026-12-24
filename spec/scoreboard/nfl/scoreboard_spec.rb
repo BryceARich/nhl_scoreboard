@@ -91,10 +91,60 @@ RSpec.describe Scoreboard::NFL do
     expect([canvas.pixels[[31, 18]], canvas.pixels[[32, 18]]]).to all(eq([255, 255, 255]))
   end
 
-  it "keeps the top row dark for the field position bar" do
-    draw(state)
+  describe "the field position bar" do
+    def top_row
+      canvas.pixels.select { |(_, y), color| y.zero? && color != [0, 0, 0] }
+    end
 
-    expect(canvas.pixels.select { |(_, y), color| y.zero? && color != [0, 0, 0] }).to be_empty
+    def columns = top_row.keys.map(&:first).minmax
+
+    it "sits against the away logo in the home team's color when the home team has the ball" do
+      draw(state(yards: 50))
+
+      expect([columns, top_row.values.uniq]).to eq([[0, 31], [Scoreboard::NFL::TeamColors.rgb_for("KC")]])
+    end
+
+    it "sits against the home logo in the away team's color when the away team has the ball" do
+      draw(state(possession: :away, yards: 25))
+
+      expect([columns, top_row.values.uniq]).to eq([[48, 63], [Scoreboard::NFL::TeamColors.rgb_for("DEN")]])
+    end
+
+    it "pulses with the clock it is given inside the 20" do
+      colors = [0.4, 1.2].map do |now|
+        described_class::ScoreboardLayout.new(font).draw(canvas, state(possession: :away, yards: 10), now: now)
+        top_row.values.uniq
+      end
+
+      expect(colors).to eq([[Scoreboard::NFL::TeamColors.rgb_for("DEN")], [[255, 0, 0]]])
+    end
+
+    it "shows during overtime and between quarters" do
+      %i[overtime end_of_quarter].each do |phase|
+        canvas.pixels.clear
+        draw(state(phase: phase))
+
+        expect(top_row).not_to be_empty, phase.to_s
+      end
+    end
+
+    it "stays dark before, at halftime, after and when the status is unknown" do
+      %i[pre halftime final unknown].each do |phase|
+        canvas.pixels.clear
+        draw(state(phase: phase))
+
+        expect(top_row).to be_empty, phase.to_s
+      end
+    end
+
+    it "stays dark with no possession, no yards or none to go" do
+      [{possession: nil}, {yards: nil}, {yards: 0}].each do |missing|
+        canvas.pixels.clear
+        draw(state(**missing))
+
+        expect(top_row).to be_empty, missing.to_s
+      end
+    end
   end
 
   [0, 1, 2, 3].each do |left|
