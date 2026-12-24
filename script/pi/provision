@@ -37,8 +37,9 @@ usage() {
 usage: script/pi/provision --font PATH/TO/FONT.bdf [options]
        script/pi/provision --tailscale        (only installs Tailscale)
 
-  --sports SPORT       nhl or nfl (default nhl)
-  --favorite TRI       favorite team's code, such as COL or KC (default: none)
+  --sports SPORTS      nhl, nfl, or nhl,nfl for both on the same boards (default nhl)
+  --favorite TRI       favorite team's code, such as COL or KC (default: none); with both
+                       sports, say whose each is: nhl:COL,nfl:DEN
   --boards N           how many boards (default: a full grid of the panels)
   --columns N          boards per row (default: all on one row)
   --dwell SECONDS      seconds each game holds its board (default 10)
@@ -155,15 +156,26 @@ fi
 # Check the values here, so a typo fails now and not on the service's first start.
 int_re='^[0-9]+$'
 num_re='^[0-9]+(\.[0-9]+)?$'
-[ -z "$sports" ] || [[ "$sports" =~ ^(nhl|nfl)$ ]] || die "--sports takes nhl or nfl"
-# The favorite's env variable is the sport's own; NFL codes can have two letters, such as KC.
-favorite_var=NHL_FAVORITE_TEAM
-if [ "$sports" = nfl ]; then
-  favorite_var=NFL_FAVORITE_TEAM
-  [ -z "$favorite" ] || [[ "$favorite" =~ ^[A-Z]{2,3}$ ]] || die "--favorite takes a two- or three-letter code, such as KC"
+[ -z "$sports" ] || [[ "$sports" =~ ^(nhl|nfl|nhl,nfl|nfl,nhl)$ ]] || die "--sports takes nhl, nfl or nhl,nfl"
+# Each favorite's env variable is its sport's own; NFL codes can have two letters, such as KC.
+nhl_favorite=""
+nfl_favorite=""
+if [[ "$sports" == *,* ]]; then
+  IFS=',' read -r -a entries <<<"$favorite"
+  for entry in ${entries[@]+"${entries[@]}"}; do
+    case "$entry" in
+      nhl:*) nhl_favorite="${entry#nhl:}" ;;
+      nfl:*) nfl_favorite="${entry#nfl:}" ;;
+      *) die "with both sports, --favorite says whose each is, as in nhl:COL,nfl:DEN" ;;
+    esac
+  done
+elif [ "$sports" = nfl ]; then
+  nfl_favorite="$favorite"
 else
-  [ -z "$favorite" ] || [[ "$favorite" =~ ^[A-Z]{3}$ ]] || die "--favorite takes a three-letter code, such as COL"
+  nhl_favorite="$favorite"
 fi
+[ -z "$nhl_favorite" ] || [[ "$nhl_favorite" =~ ^[A-Z]{3}$ ]] || die "--favorite takes a three-letter code, such as COL"
+[ -z "$nfl_favorite" ] || [[ "$nfl_favorite" =~ ^[A-Z]{2,3}$ ]] || die "--favorite takes a two- or three-letter code, such as KC"
 [ -z "$boards" ] || [[ "$boards" =~ $int_re && "$boards" -ge 1 ]] || die "--boards takes a whole number of at least 1"
 [ -z "$columns" ] || [[ "$columns" =~ $int_re && "$columns" -ge 1 ]] || die "--columns takes a whole number of at least 1"
 [ -z "$dwell" ] || [[ "$dwell" =~ $num_re ]] || die "--dwell takes a number of seconds"
@@ -214,7 +226,7 @@ fi
 font=$(cd "$(dirname "$font")" && pwd)/$(basename "$font")
 [ -f "$font" ] || die "font not found: $font"
 
-# The flags the service passes to bin/scoreboard, besides the favorite (which goes in $favorite_var).
+# The flags the service passes to bin/scoreboard, besides the favorites (which go in the env file).
 args=()
 [ -z "$sports" ] || args+=(--sports "$sports")
 [ -z "$boards" ] || args+=(--boards "$boards")
@@ -277,7 +289,8 @@ render() { sed -e "s|@APP_DIR@|$root|g" -e "s|@BUNDLE@|$bundle_bin|g" -e "s|@RUB
 render "$root/deploy/scoreboard.service" | sudo tee "$UNIT_FILE" >/dev/null
 sudo install -m 0644 "$root/deploy/scoreboard.logrotate" "$LOGROTATE_FILE"
 {
-  printf '%s=%s\n' "$favorite_var" "$favorite"
+  [ "$sports" = nfl ] || printf 'NHL_FAVORITE_TEAM=%s\n' "$nhl_favorite"
+  [[ "$sports" != *nfl* ]] || printf 'NFL_FAVORITE_TEAM=%s\n' "$nfl_favorite"
   printf 'SCOREBOARD_ARGS=%s\n' "$(IFS=' '; echo "${args[*]:-}")"
 } | sudo tee "$ENV_FILE" >/dev/null
 sudo chmod 0644 "$ENV_FILE"

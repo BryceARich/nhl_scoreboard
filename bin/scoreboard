@@ -14,6 +14,8 @@
 #   sudo NHL_FAVORITE_TEAM=COL "$(mise which ruby)" bin/scoreboard ~/rpi-rgb-led-matrix/fonts/5x7.bdf
 #
 # --sports nfl shows the NFL instead of the NHL, with its favorite from $NFL_FAVORITE_TEAM (C1-78).
+# --sports nhl,nfl shows both on the same boards, each with its own favorite, such as
+# --favorite nhl:COL,nfl:DEN (C1-83).
 #
 # --preview PORT also serves the frames the panels show to a browser (C1-34, ADR 0076); see
 # docs/PI_SERVICE.md. Without it, nothing listens.
@@ -25,8 +27,8 @@ panel_settings = {}
 options = {sports: "nhl", dwell: Scoreboard::GamePicker::DEFAULT_DWELL, delay: 0, refresh_limit: 0, stat_seconds: Scoreboard::StatRotation::DEFAULT_SECONDS}
 parser = OptionParser.new do |opts|
   opts.banner = "usage: bin/scoreboard path/to/font.bdf [options]"
-  opts.on("--sports SPORT", %w[nhl nfl], "which sport to show: nhl (default) or nfl") { |sport| options[:sports] = sport }
-  opts.on("--favorite TRI", "favorite team's code, such as COL or KC; its game takes the first board while it plays today (default $NHL_FAVORITE_TEAM, or $NFL_FAVORITE_TEAM with --sports nfl)") { |tri| options[:favorite] = tri }
+  opts.on("--sports SPORTS", "which sports to show: nhl (default), nfl, or nhl,nfl for both") { |sports| options[:sports] = sports }
+  opts.on("--favorite TRI", "favorite team's code, such as COL or KC, or nhl:COL,nfl:DEN with both sports; its game holds a board while it plays today (default $NHL_FAVORITE_TEAM and $NFL_FAVORITE_TEAM)") { |tri| options[:favorite] = tri }
   opts.on("--dwell SECONDS", Float, "seconds each game holds its board in the rotation (default #{Scoreboard::GamePicker::DEFAULT_DWELL})") { |s| options[:dwell] = s }
   opts.on("--stat-seconds SECONDS", Float, "seconds each team stat holds the band under the boards (default #{Scoreboard::StatRotation::DEFAULT_SECONDS})") { |s| options[:stat_seconds] = s }
   opts.on("--delay SECONDS", Float, "seconds to hold the boards back from the live feed, to line them up with a delayed TV broadcast (default 0)") { |s| options[:delay] = s }
@@ -47,8 +49,12 @@ abort "--stat-seconds must be positive" unless options[:stat_seconds].positive?
 abort "--refresh-limit can't be negative" if options[:refresh_limit].negative?
 abort "--preview-bind and --preview-fps need --preview PORT" if !options[:preview] && (options[:preview_bind] || options[:preview_fps])
 abort "--preview-fps must be above 0" if options[:preview_fps] && !options[:preview_fps].positive?
-favorite = options[:favorite] || ENV["#{options[:sports].upcase}_FAVORITE_TEAM"]
-favorites = Scoreboard::Favorites.new(options[:sports].to_sym => favorite)
+sports, favorites = begin
+  sports = Scoreboard::SportsOption.sports(options[:sports], known: %i[nhl nfl])
+  [sports, Scoreboard::SportsOption.favorites(options[:favorite], sports: sports, env: ENV)]
+rescue Scoreboard::Error => e
+  abort e.message
+end
 settings, grid = begin
   settings = Scoreboard::MatrixSettings.new(limit_refresh_rate_hz: options[:refresh_limit], **panel_settings)
   [settings, Scoreboard::BoardGrid.from_options(canvas_width: settings.width, canvas_height: settings.height, boards: options[:boards], columns: options[:columns])]
@@ -65,7 +71,7 @@ font = Scoreboard::Font.load(font_path)
 # and a user who can't enter the checkout's parent folder then can't read them (docs/RESUME.md, gotchas).
 logos = Scoreboard::LogoLibrary.load
 # Load the feeds' code before then too, for the same reason.
-feeds = [(options[:sports] == "nfl") ? Scoreboard::NFL.feed : Scoreboard::NHL.feed]
+feeds = sports.map { |sport| (sport == :nfl) ? Scoreboard::NFL.feed : Scoreboard::NHL.feed }
 begin
   Scoreboard::Matrix.open(settings) do |matrix|
     if options[:preview]

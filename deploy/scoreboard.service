@@ -11,7 +11,7 @@ Type=simple
 # The library needs GPIO access, so the service runs as root, as the README's run command does.
 User=root
 WorkingDirectory=@APP_DIR@
-# NHL_FAVORITE_TEAM, or NFL_FAVORITE_TEAM with --sports nfl, is read by bin/scoreboard;
+# NHL_FAVORITE_TEAM and NFL_FAVORITE_TEAM are read by bin/scoreboard;
 # SCOREBOARD_ARGS holds its other flags. $VAR (not ${VAR}) splits on spaces, so each flag becomes
 # its own argument.
 EnvironmentFile=/etc/scoreboard.env

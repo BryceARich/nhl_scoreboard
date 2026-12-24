@@ -12,6 +12,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `--sports nhl,nfl` shows NHL and NFL games on the same boards, with a favorite for each
+  (`--favorite nhl:COL,nfl:DEN`). With one board free for two favorites, the live one gets it, or they take turns.
+  Build order: C1-83.
 - Live NFL games play team animations for touchdowns, field goals, two-point tries, safeties, interceptions, fumble
   recoveries and wins, and the ticker names each score and turnover. Not yet checked against a game in progress.
   Build order: C1-81.
