@@ -80,6 +80,8 @@ class WinSceneTest(unittest.TestCase):
             with self.subTest(name=name), tempfile.TemporaryDirectory() as folder:
                 drawn = Path(folder) / "win.gif"
                 kit.save(football.build(name, tables.football_teams()[f"nfl/{name}"], "win"), drawn)
+                a, b = shown(drawn), shown(ASSETS / name / "win.gif")
+                print("DEBUG", len(a), len(b), [(i, x[1], y[1], [(k // 3 % 64, k // 3 // 64, x[0][k], y[0][k]) for k in range(0, 6144, 3) if x[0][k:k + 3] != y[0][k:k + 3]][:6]) for i, (x, y) in enumerate(zip(a, b)) if x != y][:12])
 
                 self.assertTrue(shown(drawn) == shown(ASSETS / name / "win.gif"), "run render.py --sport nfl")
 
