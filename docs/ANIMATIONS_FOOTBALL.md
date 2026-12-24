@@ -3,7 +3,7 @@
 Every NFL team has the same seven scenes, drawn in its own two colors, and a team can have
 [its own scene before the trophy lift](#a-teams-own-win-scene). Files are
 `assets/animations/nfl/<nickname>/<event>.gif`, such as `nfl/broncos/field_goal.gif`, in the same
-format as hockey's ([ANIMATIONS](ANIMATIONS.md#files)). Live games don't play them yet (#164).
+format as hockey's ([ANIMATIONS](ANIMATIONS.md#files)). Live games play them (C1-81); a turnover returned for a touchdown plays the turnover, then the touchdown.
 
 | Event | Scene | Card | Length |
 |---|---|---|---|

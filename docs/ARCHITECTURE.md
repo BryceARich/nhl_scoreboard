@@ -32,7 +32,7 @@ know any sport. Each game answers `sport`, and they ask that `Sport` for its tea
 ticker text, event rules and play-by-play conversion. Each sport's games come from its own `Feed`, read on its own
 schedule, so one going down leaves the others live. What a game must answer is listed on `Sport`, and
 `spec/support/a_sport.rb` checks it for every sport. Hockey is in `lib/scoreboard/nhl/` and football in
-`lib/scoreboard/nfl/`; `--sports` picks one. Football has no ticker, animations or replay yet
+`lib/scoreboard/nfl/`; `--sports` picks one. Football has no replay yet
 ([ADR 0159](adr/0159-each-sport-supplies-its-own-parts.md)).
 
 ## Display
@@ -78,6 +78,7 @@ net shows that in its part instead (`SituationLine`, [ADR 0063](adr/0063-situati
 | `assets/logos/` | 34 team logos, 20×20 PPM, made by `script/import_logos` ([ADR 0004](adr/0004-ppm-logos-presized.md)) (C1-03) |
 | `lib/scoreboard/nfl.rb`, `nfl/game_state.rb`, `nfl/scoreboard_layout.rb`, `nfl/bottom_line.rb`, `logo_slot.rb` | `NFL::SPORT` and `NFL.feed` (today's games from the week, [ADR 0161](adr/0161-follow-todays-nfl-games-from-the-week.md)); the board with timeouts under each logo, and down and distance below; `LogoSlot` is every sport's logo or placeholder (C1-78) |
 | `lib/scoreboard/nfl/field_position_bar.rb` | `NFL::FieldPositionBar` draws the yards to go in a board's top row, pulsing inside the 20 ([ADR 0162](adr/0162-pulse-the-red-zone-one-color-at-a-time.md)); `NFL::ScoreboardLayout` draws it while a team has the ball (C1-79) |
+| `lib/scoreboard/nfl/live_games.rb`, `event.rb`, `event_text.rb`, `event_rules.rb` | `NFL::LiveGames` adds each game's scores and turnovers to its state from the plays ([ADR 0164](adr/0164-read-nfl-plays-when-something-may-have-happened.md)); `EventText` words them for the ticker and `EventRules` names their animations (C1-81) |
 | `assets/logos/nfl/`, `lib/scoreboard/nfl/team_logos.rb` | 32 NFL logos, 20×20 PPM, made by `art/logos/nfl.py` ([ADR 0160](adr/0160-scale-the-nfl-logos-from-their-images.md)); `NFL::TeamLogos` maps tri-codes to them (C1-77) |
 | `lib/scoreboard/` | `Matrix`, `Canvas`, `Font`, `MatrixSettings` (C1-01); `native.rb` and `native/` are the only C binding ([ADR 0002](adr/0002-ffi-to-librgbmatrix.md)) |
 | `lib/scoreboard/pixel_mapper.rb`, `matrix_flags.rb` | `PixelMapper` checks `--led-pixel-mapper` and sizes the canvas as librgbmatrix will; `MatrixFlags` is the `--led-*` options the scripts share ([ADR 0066](adr/0066-size-the-canvas-from-the-pixel-mapper.md)) (C1-28) |

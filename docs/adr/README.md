@@ -53,5 +53,6 @@ didn't, and what follows.
 | [0161](0161-follow-todays-nfl-games-from-the-week.md) | Follow today's games out of the NFL's week | Proposed |
 | [0162](0162-pulse-the-red-zone-one-color-at-a-time.md) | Pulse the red zone one color at a time, with no mixing | Proposed |
 | [0163](0163-one-set-of-football-scenes-in-two-colors.md) | Draw one set of football scenes in each team's two colors, from a color table of the app's own | Proposed |
+| [0164](0164-read-nfl-plays-when-something-may-have-happened.md) | Read an NFL game's plays only when something may have happened | Proposed |
 | [0172](0172-tell-a-correction-by-the-items-id.md) | Tell a corrected ticker item by its id, and mark it | Proposed |
 | [0186](0186-join-a-teams-win-scene-to-the-lift-when-drawing.md) | Join a team's own win scene to the trophy lift when drawing, not at playback | Proposed |

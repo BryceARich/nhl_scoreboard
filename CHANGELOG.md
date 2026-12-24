@@ -12,6 +12,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Live NFL games play team animations for touchdowns, field goals, two-point tries, safeties, interceptions, fumble
+  recoveries and wins, and the ticker names each score and turnover. Not yet checked against a game in progress.
+  Build order: C1-81.
 - `--sports nfl` shows live NFL games: logos, quarter, clock, score, timeouts, and down, distance and ball position,
   with the favorite from `--favorite` or `NFL_FAVORITE_TEAM`. `script/pi/provision` takes `--sports` too. The default
   stays `nhl`. It follows today's games (ADR 0161). Not yet checked against a game in progress. Build order: C1-78.

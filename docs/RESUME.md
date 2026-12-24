@@ -2,9 +2,14 @@
 
 Start here after time away. Update this file when status or setup changes.
 
-_Last updated: 2026-12-23 (C1-78)._
+_Last updated: 2026-12-23 (C1-81)._
 
 ## Current status
+
+**C1-81** (#164) plays the football animations and scrolls scores and turnovers on the ticker in live NFL games.
+`NFL::LiveGames` reads a game's plays through `sports_ingest` when something may have happened
+([ADR 0164](adr/0164-read-nfl-plays-when-something-may-have-happened.md)). No game has been seen in progress, so
+watching one on the panels is for the maintainer.
 
 **C1-78** (#161) adds `--sports nfl` to `bin/scoreboard`, `bin/fake_panels --live` and `script/pi/provision`: a board per
 game with logos, quarter, clock, score, timeouts and down, distance and ball position. The favorite comes from
@@ -20,7 +25,7 @@ Checking it on the panels is for the maintainer.
 ([ANIMATIONS](ANIMATIONS_FOOTBALL.md#a-teams-own-win-scene)). All 32 teams have one (C1-95 to C1-126, #187-#218).
 
 **C1-80** (#163) gives all 32 NFL teams default animations for seven events
-([ANIMATIONS](ANIMATIONS_FOOTBALL.md)). `bin/play_animation --sport nfl` plays them; live games don't until #164.
+([ANIMATIONS](ANIMATIONS_FOOTBALL.md)). `bin/play_animation --sport nfl` plays them; live games do too (C1-81).
 Approving the previews and watching them on the panels are for the maintainer.
 
 **C1-77** (#160) adds 20×20 logos for the 32 NFL teams in `assets/logos/nfl/` ([ADR 0160](adr/0160-scale-the-nfl-logos-from-their-images.md)).

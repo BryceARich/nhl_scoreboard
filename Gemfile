@@ -8,7 +8,7 @@ gem "ffi", "~> 1.17"
 # sports_ingest reads the NHL and NFL (ADR 0007). It isn't on RubyGems, so it comes from its public repo,
 # pinned to a commit. It's pure Ruby and needs nothing native, so it installs on the Pi.
 gem "sports_ingest", git: "https://github.com/BryceARich/sports_ingest.git",
-  ref: "009e5bd8098efd96e6d9ba99d2422f0c1ef02047"
+  ref: "b3487f35adda36c8a952fddd454a273146ecc846"
 
 # Specs and lint. They run offline and never need the panels.
 group :development, :test do
