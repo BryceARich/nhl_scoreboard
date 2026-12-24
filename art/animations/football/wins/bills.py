@@ -9,29 +9,31 @@ import kit
 from kit import W, H
 from teams import sabres as sb
 
-BLUE, RED, SNOW, WHITE = (0, 80, 200), (225, 30, 30), (170, 190, 225), (255, 255, 255)
+SNOW, WHITE = (170, 190, 225), (255, 255, 255)
 TOP, EDGE, STEEL, CUP = (240, 240, 232), (150, 152, 160), (185, 190, 204), (235, 30, 30)
 TURF, TURF2, CHALK = (0, 92, 30), (0, 68, 22), (170, 200, 170)
 HORIZON = 17
 
-def backdrop(tick, shake=0):
+def backdrop(team, tick):
+    """The night sky in the team's color over a football field, with snow falling as `tick` counts up."""
     img = kit.canvas(); d = ImageDraw.Draw(img)
     for y in range(HORIZON):
         t = y / (HORIZON - 1)
-        d.line([(0, y), (W - 1, y)], fill=tuple(round(a + (b - a) * t) for a, b in zip((2, 8, 34), BLUE)))
+        d.line([(0, y), (W - 1, y)], fill=tuple(round(a + (b - a) * t) for a, b in zip((2, 8, 34), team.main)))
     for y in range(HORIZON, H):                        # mown stripes, wider as they come closer
         d.line([(0, y), (W - 1, y)], fill=TURF if y in (17, 20, 21, 26, 27, 28, 29) else TURF2)
     for y in (20, 26):                                 # yard lines
         d.line([(0, y), (W - 1, y)], fill=CHALK)
     for x0, x1 in ((13, -6), (51, 70)):                # sidelines running toward us
         d.line([(x0, HORIZON), (x1, H - 1)], fill=CHALK)
-    d.line([(0, HORIZON - 1), (W - 1, HORIZON - 1)], fill=RED)
+    d.line([(0, HORIZON - 1), (W - 1, HORIZON - 1)], fill=team.accent)
     rng = random.Random(6)
     for _ in range(22):
         d.point(((rng.randrange(W) - tick) % W, (rng.randrange(H) + tick) % H), fill=WHITE)
     return img
 
 def buffalo(d, r, tick):
+    """The charging buffalo, head half-width r, bobbing and stepping with `tick`."""
     cx, cy = 32, round(8 + r * 0.55) + (tick % 4 in (1, 2))
     # hump and legs behind the head
     d.ellipse([cx - r * 1.35, cy - r * 1.25, cx + r * 1.35, cy + r * 0.7], fill=(70, 38, 20), outline=(150, 92, 50))
@@ -61,6 +63,7 @@ def table(d, dy=0):
         cup(d, x, 21 + dy)
 
 def half_table(img, side, u):
+    """One half of the broken table (side -1 or 1), flung outward as u goes from 0 to 1."""
     piece = Image.new("RGBA", (26, 14), (0, 0, 0, 0)); d = ImageDraw.Draw(piece)
     d.line([(2, 5), (23, 5)], fill=TOP); d.line([(2, 6), (23, 6)], fill=EDGE)
     x = 7 if side < 0 else 18
@@ -85,6 +88,7 @@ def flying_cups(d, t):
         spun_cup(d, x + vx * t, 19 + vy * t + 24 * t * t, turn * t * math.tau)
 
 def splinters(d, u):
+    """Table splinters flying out as u goes from 0 to 1."""
     rng = random.Random(4)
     for n in range(46):
         a, speed = rng.uniform(math.pi * 0.95, math.pi * 2.05), rng.uniform(16, 46)
@@ -95,14 +99,12 @@ def splinters(d, u):
 def scene(team, lift):
     """The whole Bills win: the charge, the smash, and a snow burst that clears to the lift.
 
-    The colors are the approved drawing's own blue and red, so `team` is not used.
-
     Returns 64x32 frames. For example, `scene(team, lift)[-1]` is `lift[-1]`.
     """
     frames = []
     for i in range(22):                                   # the charge
         r = 3 + 9 * (i / 21) ** 1.7
-        img = backdrop(i); d = ImageDraw.Draw(img)
+        img = backdrop(team, i); d = ImageDraw.Draw(img)
         buffalo(d, r, i)
         rng = random.Random(i)                             # snow kicked up at the hooves
         for n in range(int(r * 2.5)):
@@ -112,7 +114,7 @@ def scene(team, lift):
         frames.append(img)
     for i in range(18):                                   # through the table
         u = min(1.0, (i + 1) / 11)
-        img = backdrop(22 + i); d = ImageDraw.Draw(img)
+        img = backdrop(team, 22 + i); d = ImageDraw.Draw(img)
         buffalo(d, 13 + 15 * u ** 1.5, 22 + i)
         if u < 1:
             half_table(img, -1, u); half_table(img, 1, u)
