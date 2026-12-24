@@ -95,6 +95,64 @@ RSpec.describe Scoreboard::NFL::LiveGames do
     expect(names(read(away: 3, possession: :away))).to eq([["DEN", "field_goal"], ["DEN", "interception"]])
   end
 
+  describe "a slow read" do
+    subject(:live) { described_class.new(plays: ->(_id) { slow_read }, clock: -> { time.first }, logger: log, wait: 0.05) }
+
+    let(:gate) { Queue.new }
+    let(:started) { [] }
+
+    def slow_read
+      started << Thread.current
+      gate.pop
+      plays.dup
+    end
+
+    after { gate.close }
+
+    it "doesn't hold up the score, isn't started twice, and is taken when it finishes" do
+      plays << play(1, mark(:field_goal), away: 3)
+      began = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+      states = Array.new(3) { read(away: 3) }
+
+      expect(Process.clock_gettime(Process::CLOCK_MONOTONIC) - began).to be < 1
+      expect([states.last.away_team.score, states.last.events]).to eq([3, []])
+      expect(started.size).to eq(1)
+      expect(live.pending?(states.last)).to be(true)
+
+      gate << true
+      started.first.join
+
+      expect(names(read(away: 3))).to eq([["DEN", "field_goal"]])
+    end
+  end
+
+  it "checks again a minute after giving up on a change" do
+    40.times { read(home: 3) }
+    time[0] = 60
+
+    expect { read(home: 3) }.to change(reads, :size).by(1)
+  end
+
+  it "holds the win until the plays reach the final score" do
+    events = Scoreboard::GameEvents.new
+    played = -> { events.call([read(phase: :final, home: 3)]).map(&:name) }
+    events.call([read])
+
+    expect(played.call).to eq([])
+
+    plays << play(1, mark(:field_goal, "12"), home: 3)
+
+    expect(played.call).to eq(%w[field_goal win])
+  end
+
+  it "leaves a name that arrives late off, so the ticker doesn't call it a correction" do
+    plays << play(1, mark(:field_goal), away: 3)
+    first = read(away: 3).events
+    plays[0] = play(1, mark(:field_goal, "7", "Sam Doe"), away: 3)
+
+    expect(read(away: 3).events).to eq(first)
+  end
+
   it "takes what had happened before a restart as history" do
     restarted = described_class.new(plays: ->(_id) { plays.dup }, clock: -> { 0 })
     plays << play(1, mark(:field_goal), away: 3)
@@ -137,6 +195,8 @@ RSpec.describe Scoreboard::NFL::LiveGames do
     end
 
     it "plays the win when the game ends, and none for a tie" do
+      plays << play(1, home: 10, away: 3)
+
       expect(played(phase: :final, home: 10, away: 3)).to eq([["KC", "win"]])
       expect(Scoreboard::NFL::EventRules.new.changes(read(phase: :final, home: 3, away: 3))).to eq([])
     end
