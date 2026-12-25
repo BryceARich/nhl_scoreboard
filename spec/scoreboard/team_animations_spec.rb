@@ -9,10 +9,11 @@ RSpec.describe Scoreboard::TeamAnimations do
   # Records what was played, and plays each until +finish+.
   let(:display) do
     Class.new do
-      attr_reader :played
+      attr_reader :played, :sounds
 
       def initialize
         @played = []
+        @sounds = []
         @busy = Set.new
       end
 
@@ -22,6 +23,8 @@ RSpec.describe Scoreboard::TeamAnimations do
       end
 
       def playing?(board) = @busy.include?(board)
+
+      def sound_for(game, id) = @sounds << [game, id]
 
       def finish(board) = @busy.delete(board)
     end.new
@@ -48,6 +51,17 @@ RSpec.describe Scoreboard::TeamAnimations do
     animations.boards([ccc, aaa], [ccc, aaa])
     animations.boards([ccc, aaa(**goal("AAA"))], [ccc, aaa(**goal("AAA"))])
     expect(display.played).to eq([["AAA goal", 1]])
+  end
+
+  it "asks for a goal's sound as its animation starts, and none for a win" do
+    final = aaa(phase: :final, **goal("AAA"))
+    animations.boards([aaa], [aaa])
+    animations.boards([final], [final])
+    expect(display.sounds.size).to eq(1)
+
+    display.finish(0)
+    animations.boards([final], [final])
+    expect(display.sounds.size).to eq(1)
   end
 
   it "plays a game's events one after another" do

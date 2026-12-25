@@ -114,8 +114,8 @@ for every 2 panels (8 leads).
 ## Sound
 
 An NHL goal can play a sound file through a USB speaker (`--goal-sound`, C1-30,
-[ADR 0070](adr/0070-goal-sound-through-usb-and-aplay.md)). It plays as the goal starts on the
-ticker, so it follows `--delay` and lines up with the board.
+[ADR 0070](adr/0070-goal-sound-through-usb-and-aplay.md)). It plays as the goal's animation starts, or as it
+starts on the ticker when it has none, so it follows `--delay` and lines up with the board.
 
 **Hardware, USB only:** the Adafruit Mini External USB Stereo Speaker (#3369), or the USB Audio
 Adapter (#1475) with a powered speaker. Keep `dtparam=audio=off`.

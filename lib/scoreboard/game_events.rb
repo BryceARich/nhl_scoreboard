@@ -24,11 +24,11 @@ module Scoreboard
   class GameEvents
     # One event: +game+ is the game's {GameKey}, +sport+ its {Sport}, +tri_code+ the team whose animation
     # it is, and +name+ one of {Sport#events}.
-    Event = Struct.new(:game, :sport, :tri_code, :name)
+    Event = Struct.new(:game, :sport, :tri_code, :name, :item_id, :sound)
 
     # One thing a sport's rules found since the last read: the team, the event's name, and an +id+ that
     # stays the same from read to read. The id is nil for a change that can happen again.
-    Change = Struct.new(:tri_code, :name, :id)
+    Change = Struct.new(:tri_code, :name, :id, :sound)
 
     # What is kept of a game: its sport's rules, and the ids seen so far.
     Seen = Struct.new(:rules, :ids)
@@ -73,7 +73,7 @@ module Scoreboard
       seen.ids.merge(seen.rules.ids(game))
       return [] if first
 
-      fresh.select { |change| wanted?(game, change) }.map { |change| Event.new(key, game.sport, change.tri_code, change.name) }
+      fresh.select { |change| wanted?(game, change) }.map { |change| Event.new(key, game.sport, change.tri_code, change.name, change.id, change.sound) }
     end
 
     # @return [Boolean] false for the team playing against the favorite.

@@ -15,13 +15,16 @@ module Scoreboard
   # or a final game's dwell would move it off. An event with no animation file changes nothing. With
   # a favorite team, nothing plays for the team playing against it.
   #
+  # An event that asks for a sound plays it as its animation starts, and its ticker item then stays
+  # silent (ADR 0070). With no animation, the sound comes with the ticker item.
+  #
   # The games are the delayed reads the boards show, so animations follow `--delay`.
   #
   # @example
   #   animations = Scoreboard::TeamAnimations.new(display: display, board_count: 2)
   #   display.show(animations.boards(games, picked))
   class TeamAnimations
-    # @param display [GameDisplay, #play, #playing?] plays an animation on a board.
+    # @param display [GameDisplay, #play, #playing?, #sound_for] plays an animation on a board.
     # @param board_count [Integer] how many boards there are.
     # @param library [AnimationLibrary, #find] the teams' animations.
     # @param favorites [Favorites, Hash{Symbol => String}] the favorite teams, by sport; ignored when +events+ is given.
@@ -67,7 +70,7 @@ module Scoreboard
     def queue(events)
       events.each do |event|
         animation = @library.find(event.sport, event.tri_code, event.name)
-        (@waiting[event.game] ||= []) << animation if animation
+        (@waiting[event.game] ||= []) << [animation, event] if animation
       end
     end
 
@@ -108,7 +111,9 @@ module Scoreboard
       held.each do |key, board|
         next if @playing.key?(board) || !@waiting.key?(key)
 
-        @display.play(@waiting[key].shift, board: board)
+        animation, event = @waiting[key].shift
+        @display.play(animation, board: board)
+        @display.sound_for(event.game, event.item_id) if event.sound
         @playing[board] = key
       end
     end

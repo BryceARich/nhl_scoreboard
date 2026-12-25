@@ -350,3 +350,58 @@ RSpec.describe Scoreboard::GameDisplay, "goal sound (C1-30)" do
     expect { shown.show(plain.with(goals: [chi_goal]), step: 0) }.not_to raise_error
   end
 end
+
+RSpec.describe Scoreboard::TeamAnimations, "goal sound with the animation (C1-30)" do
+  let(:font) { Scoreboard::BdfFont.load(File.expand_path("../fixtures/tiny.bdf", __dir__)) }
+  let(:matrix) { Scoreboard::FakeMatrix.new(Scoreboard::MatrixSettings.new(rows: 32, cols: 64, chain_length: 1)) }
+  let(:plays) { [] }
+  let(:sound) { Object.new.tap { |o| o.instance_variable_set(:@plays, plays) && o.define_singleton_method(:play) { @plays << true } } }
+  let(:now) { [0.0] }
+  let(:display) do
+    Scoreboard::GameDisplay.for_font(matrix, font, Scoreboard::LogoLibrary.load,
+      grid: Scoreboard::BoardGrid.new(boards: 1, columns: 1), sound: sound, clock: -> { now.first })
+  end
+  # One second of a blank frame, for any goal; nil stands for a team with no animation file.
+  let(:animation) do
+    Object.new.tap do |a|
+      a.define_singleton_method(:frame_at) { |t| (t < 1) ? Struct.new(:blank) { def draw(*) = nil }.new : nil }
+      a.define_singleton_method(:time_left) { |t| (t < 1) ? 1 - t : nil }
+    end
+  end
+
+  def game(goals)
+    Scoreboard::NHL::GameState.new(phase: :regulation, period: 1, period_type: :regulation, clock: "10:00",
+      home_team: Scoreboard::NHL::GameState::Team.new(tri_code: "COL", score: 0),
+      away_team: Scoreboard::NHL::GameState::Team.new(tri_code: "CHI", score: goals.size), goals: goals)
+  end
+
+  def run(found)
+    library = Object.new.tap { |l| l.define_singleton_method(:find) { |_sport, _tri, name| (name == "goal") ? found : nil } }
+    animations = described_class.new(display: display, board_count: 1, library: library)
+    goal = Scoreboard::NHL::GameState::Goal.new(tri_code: "CHI", period: 1, clock: "12:34", scorer: "ILL")
+    lambda do |scored, step|
+      read = game(scored ? [goal] : [])
+      display.show(animations.boards([read], [read]), step: step)
+    end
+  end
+
+  it "plays as the animation starts, and not again when the goal reaches the ticker" do
+    frame = run(animation)
+    frame.call(false, 0)
+    frame.call(true, 1)
+    expect(plays.size).to eq(1)
+    expect(display.playing?(0)).to be(true)
+
+    now[0] = 2.0
+    (2..300).each { |step| frame.call(true, step) }
+    expect(plays.size).to eq(1)
+  end
+
+  it "plays with the ticker when the goal has no animation" do
+    frame = run(nil)
+    frame.call(false, 0)
+    (1..300).each { |step| frame.call(true, step) }
+
+    expect(plays.size).to eq(1)
+  end
+end

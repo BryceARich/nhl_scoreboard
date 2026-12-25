@@ -16,14 +16,16 @@ wait on audio, and a speaker that is unplugged mid-game must not stop the boards
   change between boots as an index does. Without a name, the ALSA default.
 - `GoalSound` spawns `aplay -q` and returns at once. A thread waits on each process and logs a
   failed exit, so a card that vanishes after the start is reported too.
-- `GameDisplay` calls it, for items that answer `sound?` (hockey goals), the first frame a queued goal's start step is reached. The main loop hands
-  the display delayed states (ADR 0030), so the sound follows `--delay` and the board. A goal queued
-  behind another sounds when it starts scrolling, once per goal.
+- A goal with a team animation (ADR 0085) sounds as the animation starts. One without (no file, or
+  the team playing against a favorite) sounds the first frame its ticker item starts scrolling.
+  `GameDisplay` remembers which goals have sounded, so each is heard once. Both paths see the delayed
+  states (ADR 0030), so the sound follows `--delay` and the board.
 - A failure is logged once, until a play works again. The next goal tries again.
 - Sound files stay outside the repo, like fonts; no NHL or team horns are committed.
 
 ## Alternatives
 
+- **Only play with the ticker:** the horn would come after the animation, which reads as late.
 - **Play when the feed reports the goal:** ahead of the board when `--delay` is set.
 - **A Ruby audio library:** a native extension on the Pi for something `aplay` does.
 - **Play in the render loop:** a slow or stuck device would stall the ticker.

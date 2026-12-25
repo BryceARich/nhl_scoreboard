@@ -78,7 +78,7 @@ module Scoreboard
         end
         @goal_counts = game.goals.map(&:tri_code).tally
         scored.sort_by { |goal| [goal.period, -seconds(goal.clock)] }
-          .map { |goal| GameEvents::Change.new(goal.tri_code, "goal", goal_id(goal)) }
+          .map { |goal| GameEvents::Change.new(goal.tri_code, "goal", goal_id(goal), true) }
       end
 
       # @return [String, Array] what tells one goal from another: {GameState::Goal#id}, which a goal
