@@ -63,6 +63,9 @@ module Scoreboard
     # @return [AnimationOverlay] the animations playing over the boards.
     attr_reader :animations
 
+    # @return [#play, nil] plays as each item that asks for a sound starts on its band, or nil for silence.
+    attr_reader :sound
+
     # @param matrix [Matrix, FakeMatrix] the matrix to draw on.
     # @param layout [BoardLayout, #draw] draws each board; built with a font.
     # @param logos [Hash{String => PpmImage}] the logos by name.
@@ -76,11 +79,13 @@ module Scoreboard
     # @param animations [AnimationOverlay] plays the animations {#play} is given.
     # @param clock [#call] returns the current time in seconds, monotonic; read once a frame and given to
     #   every board's layout, for one that moves.
+    # @param sound [#play, nil] called once as each item that answers +sound?+ starts scrolling, so it
+    #   follows the same (delayed) frames as the board (ADR 0070); needs a +ticker+. nil plays nothing.
     # @return [GameDisplay]
     # @example
     #   Scoreboard::GameDisplay.new(matrix, layout, logos, ticker: ticker, grid: grid)
     def initialize(matrix, layout, logos, ticker: nil, grid: nil, scroll_history: false, bottom_line: nil,
-      stat_rotation: StatRotation.new, animations: AnimationOverlay.new, clock: AnimationOverlay::CLOCK)
+      stat_rotation: StatRotation.new, animations: AnimationOverlay.new, clock: AnimationOverlay::CLOCK, sound: nil)
       @animations = animations
       @clock = clock
       @matrix = matrix
@@ -91,8 +96,10 @@ module Scoreboard
       @scroll_history = scroll_history
       @bottom_line = bottom_line
       @stat_rotation = stat_rotation
+      @sound = sound
       @known_games = Set.new
       @seen_items = {}
+      @sounded = Set.new
       @queues = Hash.new { |hash, row| hash[row] = [] }
       @row_free_at = {}
     end
@@ -109,16 +116,17 @@ module Scoreboard
     # @param scroll_history [Boolean] as for {#initialize}.
     # @param stat_seconds [Numeric] seconds each turn of a bottom line holds an idle band.
     # @param clock [#call] the layouts', the stat rotation's and the animations' clock, in seconds, monotonic.
+    # @param sound [#play, nil] as for {#initialize}.
     # @return [GameDisplay] the display, ready to {#show} games.
     # @raise [ArgumentError] if +stat_seconds+ isn't positive.
     # @example
     #   display = Scoreboard::GameDisplay.for_font(matrix, font, logos, favorites: {nhl: "COL"}, grid: grid)
     def self.for_font(matrix, font, logos, favorites: {}, grid: nil, scroll_history: false,
-      stat_seconds: StatRotation::DEFAULT_SECONDS, clock: AnimationOverlay::CLOCK)
+      stat_seconds: StatRotation::DEFAULT_SECONDS, clock: AnimationOverlay::CLOCK, sound: nil)
       rotation = StatRotation.new(seconds: stat_seconds, clock: clock)
       new(matrix, BoardLayout.new(font), logos, ticker: Ticker.new(font, favorites: favorites),
         grid: grid, scroll_history: scroll_history, bottom_line: BottomLine.new(font), stat_rotation: rotation,
-        animations: AnimationOverlay.new(clock: clock), clock: clock)
+        animations: AnimationOverlay.new(clock: clock), clock: clock, sound: sound)
     end
 
     # Plays an animation once over a board's block, from the next {#show}. It takes the place of one
@@ -135,6 +143,19 @@ module Scoreboard
       raise ArgumentError, "no board #{board.inspect}" unless on_grid
 
       animations.play(animation, board: board)
+    end
+
+    # Plays the sound for one of a game's items, unless it has had it. An animation calls this as it
+    # starts, and the ticker as the item starts to scroll, so whichever comes first is heard.
+    #
+    # @param game [GameKey] the game.
+    # @param id [Object] the item's +id+.
+    # @return [nil]
+    # @example
+    #   display.sound_for(GameKey.for(state), state.ticker_items.last.id)
+    def sound_for(game, id)
+      sound&.play if @sounded.add?([game, id])
+      nil
     end
 
     # @param board [Integer] the board's index, 0 for the first.
@@ -209,10 +230,24 @@ module Scoreboard
         queue.reject! { |entry| step - entry[:start] >= entry[:span] }
         idle_rows << row if queue.empty?
         queue.each do |entry|
-          ticker.draw_once(canvas, entry[:item], step: step - entry[:start], x: band.x, top: band.top, width: band.width) if step >= entry[:start]
+          next if step < entry[:start]
+
+          play_sound(entry)
+          ticker.draw_once(canvas, entry[:item], step: step - entry[:start], x: band.x, top: band.top, width: band.width)
         end
       end
       draw_idle_bands(canvas, idle_rows, states, layout_grid)
+    end
+
+    # Plays a queued item's sound as it reaches its start step, unless its animation already did:
+    # once per item, however many arrived in one read. Only items that answer +sound?+ make it, so a
+    # correction stays silent.
+    #
+    # @param entry [Hash] a queued item.
+    # @return [void]
+    def play_sound(entry)
+      item = entry[:item]
+      sound_for(entry[:game], item.id) if item.respond_to?(:sound?) && item.sound?
     end
 
     # Draws each game's bottom line in the idle rows. The rotation is told about all the games whose line
@@ -259,7 +294,7 @@ module Scoreboard
         next if new_game && !@scroll_history
 
         corrected = !(seen - items).empty?
-        fresh.each { |item| enqueue(canvas, row, band, corrected ? Ticker::Correction.new(item) : item, step) }
+        fresh.each { |item| enqueue(canvas, row, band, game, corrected ? Ticker::Correction.new(item) : item, step) }
       end
     end
 
@@ -270,13 +305,14 @@ module Scoreboard
     # @param canvas [Canvas, FakeCanvas] the canvas, to measure the text on.
     # @param row [Integer] the row.
     # @param band [#x, #top, #width] the row's band.
+    # @param game [GameKey] the item's game.
     # @param item [Object] the item.
     # @param step [Integer] the scroll step now.
     # @return [void]
-    def enqueue(canvas, row, band, item, step)
+    def enqueue(canvas, row, band, game, item, step)
       span = ticker.span(canvas, item, top: band.top, width: band.width)
       start = [step, @row_free_at.fetch(row, step)].max
-      @queues[row] << {item: item, start: start, span: span}
+      @queues[row] << {game: game, item: item, start: start, span: span}
       @row_free_at[row] = start + (span - band.width) + ticker.gap_width
     end
 

@@ -111,6 +111,44 @@ for every 2 panels (8 leads).
   the supply's screw terminals. Use 18 AWG wire or thicker.
 - 60 A is 3.75 A a panel: check it against the panel's rating.
 - The Pi keeps its own supply. Share ground with the panel supply, **never its 5 V**.
+## Sound
+
+An NHL goal can play a sound file through a USB speaker (`--goal-sound`, C1-30,
+[ADR 0070](adr/0070-goal-sound-through-usb-and-aplay.md)). It plays as the goal's animation starts, or as it
+starts on the ticker when it has none, so it follows `--delay` and lines up with the board.
+
+**Hardware, USB only:** the Adafruit Mini External USB Stereo Speaker (#3369), or the USB Audio
+Adapter (#1475) with a powered speaker. Keep `dtparam=audio=off`.
+
+Why not the others:
+
+- **Onboard audio** uses the PWM hardware that librgbmatrix needs for the panels.
+- **I2S boards** need GPIO 18 to 21, which are the panels' OE and parallel-chain data lines.
+- **Bluetooth** shares the Wi-Fi radio on a Pi 3 and stutters.
+
+**Find the card's name** with the speaker plugged in. The name is the word after `card N:`, and a
+name doesn't change between boots the way the index does:
+
+```bash
+aplay -l     # for example: card 1: Device [USB Audio Device], device 0: ...  -> the name is Device
+```
+
+**Test it** (Ctrl-C stops it; you should hear noise from both sides):
+
+```bash
+speaker-test -D plughw:CARD=Device -c 2 -t wav
+aplay -D plughw:CARD=Device ~/sounds/goal.wav
+```
+
+**Use it:** the sound file is kept outside the repo, like the fonts; don't commit an NHL or team horn.
+
+```bash
+sudo "$(mise which ruby)" bin/scoreboard ~/rpi-rgb-led-matrix/fonts/5x7.bdf --goal-sound ~/sounds/goal.wav --sound-card Device
+```
+
+`script/pi/provision` and `bin/replay_night --hardware` take the same two flags. Without
+`--sound-card` it uses the ALSA default. If the card or file is missing or `aplay` fails, the
+scoreboard logs it once and carries on.
 
 ## Building librgbmatrix (Pi)
 

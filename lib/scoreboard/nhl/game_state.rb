@@ -83,6 +83,13 @@ module Scoreboard
         def sport
           NHL::SPORT
         end
+
+        # @return [Boolean] true: a goal gets the goal sound as it starts on the ticker (C1-30).
+        # @example
+        #   goal.sound? # => true
+        def sound?
+          true
+        end
       end
 
       # Who is on the ice while a game isn't at five-on-five with both goalies in: a power play,
