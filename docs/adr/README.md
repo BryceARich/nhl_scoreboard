@@ -57,3 +57,4 @@ didn't, and what follows.
 | [0164](0164-read-nfl-plays-when-something-may-have-happened.md) | Read an NFL game's plays only when something may have happened | Proposed |
 | [0172](0172-tell-a-correction-by-the-items-id.md) | Tell a corrected ticker item by its id, and mark it | Proposed |
 | [0186](0186-join-a-teams-win-scene-to-the-lift-when-drawing.md) | Join a team's own win scene to the trophy lift when drawing, not at playback | Proposed |
+| [0188](0188-play-one-sound-per-animation-event-and-keep-the-favorites.md) | Play one sound per animation event, one at a time, and keep the favorite's | Proposed |

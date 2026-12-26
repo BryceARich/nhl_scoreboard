@@ -55,3 +55,4 @@ jobs:
           python3 -m venv art/animations/.venv
           art/animations/.venv/bin/pip install --require-hashes --only-binary :all: -r art/animations/requirements.txt
           art/animations/.venv/bin/python -m unittest discover -s art/animations/tests -t art/animations
+          python3 -m unittest discover -s art/sounds/tests -t art/sounds

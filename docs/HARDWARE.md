@@ -113,9 +113,14 @@ for every 2 panels (8 leads).
 - The Pi keeps its own supply. Share ground with the panel supply, **never its 5 V**.
 ## Sound
 
-An NHL goal can play a sound file through a USB speaker (`--goal-sound`, C1-30,
-[ADR 0070](adr/0070-goal-sound-through-usb-and-aplay.md)). It plays as the goal's animation starts, or as it
-starts on the ticker when it has none, so it follows `--delay` and lines up with the board.
+A team animation can play a sound through a USB speaker as it starts (`--sounds`, C1-128,
+[ADR 0188](adr/0188-play-one-sound-per-animation-event-and-keep-the-favorites.md)): `assets/sounds/<sport>/<event>.wav`,
+made by `art/sounds/` (`python3 art/sounds/render.py`). `--sound-dir DIR` replaces files one by one from a folder outside
+the repo; a missing file is silent. Only one sound plays: a new one cuts off the old, except a favorite's keeps playing
+and drops a non-favorite's. Sounds follow `--delay`. Official horns, songs and broadcast clips stay outside the repo.
+
+`--goal-sound FILE` (C1-30, [ADR 0070](adr/0070-goal-sound-through-usb-and-aplay.md)) still replaces the NHL goal's
+sound, and plays as the goal starts on the ticker when it has no animation.
 
 **Hardware, USB only:** the Adafruit Mini External USB Stereo Speaker (#3369), or the USB Audio
 Adapter (#1475) with a powered speaker. Keep `dtparam=audio=off`.

@@ -355,7 +355,13 @@ RSpec.describe Scoreboard::TeamAnimations, "goal sound with the animation (C1-30
   let(:font) { Scoreboard::BdfFont.load(File.expand_path("../fixtures/tiny.bdf", __dir__)) }
   let(:matrix) { Scoreboard::FakeMatrix.new(Scoreboard::MatrixSettings.new(rows: 32, cols: 64, chain_length: 1)) }
   let(:plays) { [] }
-  let(:sound) { Object.new.tap { |o| o.instance_variable_set(:@plays, plays) && o.define_singleton_method(:play) { @plays << true } } }
+  let(:sound) do
+    Object.new.tap do |o|
+      o.instance_variable_set(:@plays, plays)
+      o.define_singleton_method(:play) { @plays << :ticker }
+      o.define_singleton_method(:start) { |_event| @plays << :animation }
+    end
+  end
   let(:now) { [0.0] }
   let(:display) do
     Scoreboard::GameDisplay.for_font(matrix, font, Scoreboard::LogoLibrary.load,
@@ -377,7 +383,7 @@ RSpec.describe Scoreboard::TeamAnimations, "goal sound with the animation (C1-30
 
   def run(found)
     library = Object.new.tap { |l| l.define_singleton_method(:find) { |_sport, _tri, name| (name == "goal") ? found : nil } }
-    animations = described_class.new(display: display, board_count: 1, library: library)
+    animations = described_class.new(display: display, board_count: 1, library: library, sounds: sound)
     goal = Scoreboard::NHL::GameState::Goal.new(tri_code: "CHI", period: 1, clock: "12:34", scorer: "ILL")
     lambda do |scored, step|
       read = game(scored ? [goal] : [])
@@ -389,12 +395,12 @@ RSpec.describe Scoreboard::TeamAnimations, "goal sound with the animation (C1-30
     frame = run(animation)
     frame.call(false, 0)
     frame.call(true, 1)
-    expect(plays.size).to eq(1)
+    expect(plays).to eq([:animation])
     expect(display.playing?(0)).to be(true)
 
     now[0] = 2.0
     (2..300).each { |step| frame.call(true, step) }
-    expect(plays.size).to eq(1)
+    expect(plays).to eq([:animation])
   end
 
   it "plays with the ticker when the goal has no animation" do
@@ -402,6 +408,6 @@ RSpec.describe Scoreboard::TeamAnimations, "goal sound with the animation (C1-30
     frame.call(false, 0)
     (1..300).each { |step| frame.call(true, step) }
 
-    expect(plays.size).to eq(1)
+    expect(plays).to eq([:ticker])
   end
 end

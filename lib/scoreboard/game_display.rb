@@ -145,8 +145,21 @@ module Scoreboard
       animations.play(animation, board: board)
     end
 
-    # Plays the sound for one of a game's items, unless it has had it. An animation calls this as it
-    # starts, and the ticker as the item starts to scroll, so whichever comes first is heard.
+    # Notes that an item has had its sound, so the ticker doesn't play it again. An animation calls this
+    # as it starts, after {EventSounds} played the sound.
+    #
+    # @param game [GameKey] the game.
+    # @param id [Object] the item's +id+.
+    # @return [nil]
+    # @example
+    #   display.sounded(GameKey.for(state), state.ticker_items.last.id)
+    def sounded(game, id)
+      @sounded.add([game, id])
+      nil
+    end
+
+    # Plays the sound for one of a game's items, unless it has had it. The ticker calls this as the
+    # item starts to scroll, unless its animation already sounded it ({#sounded}).
     #
     # @param game [GameKey] the game.
     # @param id [Object] the item's +id+.

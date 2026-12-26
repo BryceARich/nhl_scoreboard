@@ -59,8 +59,10 @@ parser = OptionParser.new do |opts|
   opts.on("--dwell SECONDS", Float, "seconds each game holds its board in the rotation (default #{Scoreboard::GamePicker::DEFAULT_DWELL})") { |s| options[:dwell] = s }
   opts.on("--stat-seconds SECONDS", Float, "seconds each team stat holds the band under the boards (default #{Scoreboard::StatRotation::DEFAULT_SECONDS})") { |s| options[:stat_seconds] = s }
   opts.on("--delay SECONDS", Float, "hold the boards back this many seconds, as bin/scoreboard --delay does (default 0)") { |s| options[:delay] = s }
-  opts.on("--goal-sound FILE", "with --hardware, play this sound file through a USB speaker when a goal starts on the ticker, as bin/scoreboard does") { |file| options[:goal_sound] = file }
-  opts.on("--sound-card NAME", "with --goal-sound, the USB sound card's ALSA name from `aplay -l` (default: the ALSA default)") { |name| options[:sound_card] = name }
+  opts.on("--sounds", "with --hardware, play a sound as each team animation starts, as bin/scoreboard does") { options[:sounds] = true }
+  opts.on("--sound-dir DIR", "with --sounds, a folder outside the repo that replaces the committed sounds, file by file") { |dir| options[:sound_dir] = dir }
+  opts.on("--goal-sound FILE", "with --hardware, play this sound file for an NHL goal, as bin/scoreboard does") { |file| options[:goal_sound] = file }
+  opts.on("--sound-card NAME", "with --sounds or --goal-sound, the USB sound card's ALSA name from `aplay -l` (default: the ALSA default)") { |name| options[:sound_card] = name }
   opts.on("--serve PORT", Integer, "play the layouts in a browser at real speed, at http://127.0.0.1:PORT until Ctrl-C") { |port| options[:serve] = port }
   opts.on("--hold SECONDS", Float, "with --serve, seconds each layout plays before the next (default: the whole night)") { |s| options[:hold] = s }
   opts.on("--hardware", "play on the real panels, one layout sized to them, as bin/scoreboard does (run as root on the Pi)") { options[:hardware] = true }
@@ -84,8 +86,7 @@ abort "--preview needs --hardware (--serve already shows the frames in a browser
 abort "--preview-bind and --preview-fps need --preview PORT" if !options[:preview] && (options[:preview_bind] || options[:preview_fps])
 abort "--preview-fps must be above 0" if options[:preview_fps] && !options[:preview_fps].positive?
 abort "the --led-* flags need --hardware" if panel_settings.any? && !options[:hardware]
-abort "--goal-sound needs --hardware" if options[:goal_sound] && !options[:hardware]
-abort "--sound-card needs --goal-sound" if options[:sound_card] && !options[:goal_sound]
+abort "--sounds and --goal-sound need --hardware" if (options[:sounds] || options[:goal_sound]) && !options[:hardware]
 abort "--at needs --png" if options[:at] && !options[:png]
 abort "--scale needs --png" if options[:scale] && !options[:png]
 abort "--scale must be at least 1" if options[:scale] && options[:scale] < 1
@@ -162,7 +163,12 @@ if options[:hardware]
     abort e.message
   end
 
-  goal_sound = options[:goal_sound] && Scoreboard::NHL::GoalSound.new(file: File.expand_path(options[:goal_sound]), card: options[:sound_card])
+  sounds = begin
+    Scoreboard::EventSounds.from_options(sounds: options[:sounds], sound_dir: options[:sound_dir], goal_sound: options[:goal_sound],
+      sound_card: options[:sound_card], favorites: favorites)
+  rescue ArgumentError => e
+    abort e.message
+  end
   font = Scoreboard::Font.load(font_path)
   begin
     Scoreboard::Matrix.open(settings) do |matrix|
@@ -170,7 +176,7 @@ if options[:hardware]
         matrix = Scoreboard::LivePreview.start(matrix, shadow_font: Scoreboard::BdfFont.load(font_path), port: options[:preview],
           host: options[:preview_bind] || Scoreboard::LivePreview::DEFAULT_BIND, fps: options[:preview_fps] || Scoreboard::LivePreview::DEFAULT_FPS)
       end
-      display = Scoreboard::GameDisplay.for_font(matrix, font, logos, favorites: favorites, grid: grid, stat_seconds: options[:stat_seconds], sound: goal_sound)
+      display = Scoreboard::GameDisplay.for_font(matrix, font, logos, favorites: favorites, grid: grid, stat_seconds: options[:stat_seconds], sound: sounds)
       elapsed = stopwatch.call
       Scoreboard::MainLoop.new(
         feeds: [replay_feed.call(elapsed)],
@@ -178,7 +184,7 @@ if options[:hardware]
         picker: Scoreboard::GamePicker.new(favorites: favorites, dwell: options[:dwell], board_count: grid.boards),
         clock: elapsed,
         delay: options[:delay],
-        animations: Scoreboard::TeamAnimations.new(display: display, board_count: grid.boards, favorites: favorites)
+        animations: Scoreboard::TeamAnimations.new(display: display, board_count: grid.boards, favorites: favorites, sounds: sounds)
       ).run
     end
   ensure

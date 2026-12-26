@@ -17,6 +17,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `--sounds` plays a sound as each team animation starts, NHL and NFL, one at a time: a new sound cuts off the
+  one playing, except that a favorite's keeps playing and drops a non-favorite's. `--sound-dir DIR` replaces the
+  committed sounds file by file, and `--goal-sound` still replaces the NHL goal's. `art/sounds/` synthesizes the
+  placeholder clips in `assets/sounds/`. `bin/scoreboard`, `bin/replay_night` and `script/pi/provision` take the flags.
+  Decision in ADR 0188. Hearing it on the Pi is for the maintainer. Build order: C1-128.
 - `--sports nhl,nfl` shows NHL and NFL games on the same boards, with a favorite for each
   (`--favorite nhl:COL,nfl:DEN`). With one board free for two favorites, the live one gets it, or they take turns.
   Build order: C1-83.
