@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- The Pi provisioning spec passes on a Mac: it expected the app folder with its `/var` symlink resolved, but
+  `script/pi/provision` writes the path it was run by. The script is unchanged. Build order: C1-142.
 - A slow or stuck NFL plays read no longer holds up the scores, and a game's win now plays after its last score.
   A final keeps its board until its last plays are in, for up to 30 seconds. Build order: C1-81.
 

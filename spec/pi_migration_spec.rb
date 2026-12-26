@@ -71,7 +71,9 @@ RSpec.describe "Provisioning a fresh Pi and one with the old service" do
       provision!("--favorite", "COL", "--boards", "2")
 
       expect(read("etc/scoreboard.env")).to eq("NHL_FAVORITE_TEAM=COL\nSCOREBOARD_ARGS=--boards 2\n")
-      expect(read("etc/systemd/system/scoreboard.service")).to include("WorkingDirectory=#{File.realpath(app)}", "EnvironmentFile=/etc/scoreboard.env")
+      # The script writes the path it was run by, not its symlink-resolved form: on a Mac the scratch
+      # folder is under /var, which is really /private/var.
+      expect(read("etc/systemd/system/scoreboard.service")).to include("WorkingDirectory=#{app}", "EnvironmentFile=/etc/scoreboard.env")
       expect(File).to exist(File.join(sysroot, "etc/logrotate.d/scoreboard"))
       expect(File).to be_directory(File.join(sysroot, "var/log/scoreboard"))
       expect(calls).to eq(["daemon-reload", "enable scoreboard.service", "restart scoreboard.service"])
