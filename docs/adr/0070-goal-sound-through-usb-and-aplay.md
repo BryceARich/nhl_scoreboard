@@ -14,7 +14,7 @@ wait on audio, and a speaker that is unplugged mid-game must not stop the boards
 
 - Sound goes through a USB card only, chosen by its ALSA name (`plughw:CARD=name`), which doesn't
   change between boots as an index does. Without a name, the ALSA default.
-- `GoalSound` spawns `aplay -q` and returns at once. A thread waits on each process and logs a
+- `GoalSound` (now `SoundPlayer`, ADR 0188) spawns `aplay -q` and returns at once. A thread waits on each process and logs a
   failed exit, so a card that vanishes after the start is reported too.
 - A goal with a team animation (ADR 0085) sounds as the animation starts. One without (no file, or
   the team playing against a favorite) sounds the first frame its ticker item starts scrolling.

@@ -34,8 +34,10 @@ parser = OptionParser.new do |opts|
   opts.on("--delay SECONDS", Float, "seconds to hold the boards back from the live feed, to line them up with a delayed TV broadcast (default 0)") { |s| options[:delay] = s }
   opts.on("--boards N", Integer, "how many boards (default: a full grid of the panels)") { |n| options[:boards] = n }
   opts.on("--columns N", Integer, "boards per row (default: all on one row)") { |n| options[:columns] = n }
-  opts.on("--goal-sound FILE", "play this sound file (a WAV, kept outside the repo) through a USB speaker when a goal starts on the ticker") { |file| options[:goal_sound] = file }
-  opts.on("--sound-card NAME", "the USB sound card's ALSA name from `aplay -l`, used as plughw:CARD=NAME (default: the ALSA default)") { |name| options[:sound_card] = name }
+  opts.on("--sounds", "play a sound as each team animation starts, through a USB speaker (the sounds in assets/sounds)") { options[:sounds] = true }
+  opts.on("--sound-dir DIR", "with --sounds, a folder outside the repo whose <sport>/<event>.wav files replace the committed ones, file by file") { |dir| options[:sound_dir] = dir }
+  opts.on("--goal-sound FILE", "play this sound file (a WAV, kept outside the repo) for an NHL goal, with or without --sounds, and with no animation too") { |file| options[:goal_sound] = file }
+  opts.on("--sound-card NAME", "with --sounds or --goal-sound, the USB sound card's ALSA name from `aplay -l`, used as plughw:CARD=NAME (default: the ALSA default)") { |name| options[:sound_card] = name }
   opts.on("--refresh-limit HZ", Integer, "cap the panels' refresh rate in Hz, 0 for the library's default (default 0); lower it if the panels flicker") { |hz| options[:refresh_limit] = hz }
   opts.on("--preview PORT", Integer, "serve the frames the panels show to a browser at http://ADDR:PORT, for a trusted home network only (default: off)") { |port| options[:preview] = port }
   opts.on("--preview-bind ADDR", "with --preview, the address to bind (default #{Scoreboard::LivePreview::DEFAULT_BIND}); the preview has no authentication, so a LAN address or 0.0.0.0 is a choice, and never forward the port through the router") { |addr| options[:preview_bind] = addr }
@@ -48,7 +50,6 @@ parser.parse!
 font_path = ARGV.fetch(0) { abort parser.banner }
 abort "--delay can't be negative" if options[:delay].negative?
 abort "--stat-seconds must be positive" unless options[:stat_seconds].positive?
-abort "--sound-card needs --goal-sound" if options[:sound_card] && !options[:goal_sound]
 abort "--refresh-limit can't be negative" if options[:refresh_limit].negative?
 abort "--preview-bind and --preview-fps need --preview PORT" if !options[:preview] && (options[:preview_bind] || options[:preview_fps])
 abort "--preview-fps must be above 0" if options[:preview_fps] && !options[:preview_fps].positive?
@@ -69,7 +70,12 @@ if options[:check]
   exit
 end
 
-goal_sound = options[:goal_sound] && Scoreboard::NHL::GoalSound.new(file: File.expand_path(options[:goal_sound]), card: options[:sound_card])
+sounds = begin
+  Scoreboard::EventSounds.from_options(sounds: options[:sounds], sound_dir: options[:sound_dir], goal_sound: options[:goal_sound],
+    sound_card: options[:sound_card], favorites: favorites)
+rescue ArgumentError => e
+  abort e.message
+end
 font = Scoreboard::Font.load(font_path)
 # Load the logos before the matrix opens: the library drops root's privileges once the GPIO is set up,
 # and a user who can't enter the checkout's parent folder then can't read them (docs/RESUME.md, gotchas).
@@ -82,13 +88,13 @@ begin
       matrix = Scoreboard::LivePreview.start(matrix, shadow_font: Scoreboard::BdfFont.load(font_path), port: options[:preview],
         host: options[:preview_bind] || Scoreboard::LivePreview::DEFAULT_BIND, fps: options[:preview_fps] || Scoreboard::LivePreview::DEFAULT_FPS)
     end
-    display = Scoreboard::GameDisplay.for_font(matrix, font, logos, favorites: favorites, grid: grid, stat_seconds: options[:stat_seconds], sound: goal_sound)
+    display = Scoreboard::GameDisplay.for_font(matrix, font, logos, favorites: favorites, grid: grid, stat_seconds: options[:stat_seconds], sound: sounds)
     loop_ = Scoreboard::MainLoop.new(
       feeds: feeds,
       display: display,
       picker: Scoreboard::GamePicker.new(favorites: favorites, dwell: options[:dwell], board_count: grid.boards),
       delay: options[:delay],
-      animations: Scoreboard::TeamAnimations.new(display: display, board_count: grid.boards, favorites: favorites)
+      animations: Scoreboard::TeamAnimations.new(display: display, board_count: grid.boards, favorites: favorites, sounds: sounds)
     )
     loop_.run
   end

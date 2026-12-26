@@ -19,6 +19,7 @@ bundle exec rspec                 # tests (offline)
 bundle exec standardrb            # lint (--fix to autofix)
 script/licensed-data-guard --all  # check tracked files for licensed data
 art/animations/.venv/bin/python -m unittest discover -s art/animations/tests -t art/animations  # art tool tests (setup: docs/ANIMATIONS.md)
+python3 -m unittest discover -s art/sounds/tests -t art/sounds  # sound tool tests (standard library only)
 ```
 
 Run long checks in the background and read their output file when they finish. Don't `sleep` to

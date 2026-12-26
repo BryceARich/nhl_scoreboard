@@ -15,8 +15,9 @@ module Scoreboard
   # or a final game's dwell would move it off. An event with no animation file changes nothing. With
   # a favorite team, nothing plays for the team playing against it.
   #
-  # An event that asks for a sound plays it as its animation starts, and its ticker item then stays
-  # silent (ADR 0070). With no animation, the sound comes with the ticker item.
+  # An event's sound plays as its animation starts ({EventSounds}, ADR 0188), and its ticker item then
+  # stays silent (ADR 0070). With no animation there is no event sound; an override file, if one
+  # was given, comes with the ticker item.
   #
   # The games are the delayed reads the boards show, so animations follow `--delay`.
   #
@@ -24,15 +25,17 @@ module Scoreboard
   #   animations = Scoreboard::TeamAnimations.new(display: display, board_count: 2)
   #   display.show(animations.boards(games, picked))
   class TeamAnimations
-    # @param display [GameDisplay, #play, #playing?, #sound_for] plays an animation on a board.
+    # @param display [GameDisplay, #play, #playing?, #sounded] plays an animation on a board.
     # @param board_count [Integer] how many boards there are.
     # @param library [AnimationLibrary, #find] the teams' animations.
     # @param favorites [Favorites, Hash{Symbol => String}] the favorite teams, by sport; ignored when +events+ is given.
     # @param events [GameEvents, #call] finds the events in each read.
+    # @param sounds [EventSounds, #start, nil] plays each event's sound as its animation starts; nil for silence.
     # @example
     #   Scoreboard::TeamAnimations.new(display: display, board_count: 4, favorites: {nhl: "COL"})
-    def initialize(display:, board_count:, favorites: {}, library: AnimationLibrary.new, events: GameEvents.new(favorites: favorites))
+    def initialize(display:, board_count:, favorites: {}, library: AnimationLibrary.new, events: GameEvents.new(favorites: favorites), sounds: nil)
       @display = display
+      @sounds = sounds
       @board_count = board_count
       @library = library
       @events = events
@@ -113,7 +116,8 @@ module Scoreboard
 
         animation, event = @waiting[key].shift
         @display.play(animation, board: board)
-        @display.sound_for(event.game, event.item_id) if event.sound
+        @sounds&.start(event)
+        @display.sounded(event.game, event.item_id) if event.sound
         @playing[board] = key
       end
     end

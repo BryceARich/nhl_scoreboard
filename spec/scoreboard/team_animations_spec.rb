@@ -9,11 +9,11 @@ RSpec.describe Scoreboard::TeamAnimations do
   # Records what was played, and plays each until +finish+.
   let(:display) do
     Class.new do
-      attr_reader :played, :sounds
+      attr_reader :played, :marked
 
       def initialize
         @played = []
-        @sounds = []
+        @marked = []
         @busy = Set.new
       end
 
@@ -24,7 +24,7 @@ RSpec.describe Scoreboard::TeamAnimations do
 
       def playing?(board) = @busy.include?(board)
 
-      def sound_for(game, id) = @sounds << [game, id]
+      def sounded(game, id) = @marked << [game, id]
 
       def finish(board) = @busy.delete(board)
     end.new
@@ -35,7 +35,16 @@ RSpec.describe Scoreboard::TeamAnimations do
       def find(_sport, tri_code, event) = ("#{tri_code} #{event}" unless tri_code == "CCC")
     end.new
   end
-  let(:animations) { described_class.new(display: display, board_count: 2, library: library) }
+  let(:sounds) do
+    Class.new do
+      attr_reader :started
+
+      def initialize = @started = []
+
+      def start(event) = @started << [event.sport.key, event.tri_code, event.name]
+    end.new
+  end
+  let(:animations) { described_class.new(display: display, board_count: 2, library: library, sounds: sounds) }
 
   def aaa(**fields) = SyntheticGame.state(**fields)
 
@@ -53,15 +62,34 @@ RSpec.describe Scoreboard::TeamAnimations do
     expect(display.played).to eq([["AAA goal", 1]])
   end
 
-  it "asks for a goal's sound as its animation starts, and none for a win" do
+  it "starts each event's sound as its animation starts, once, and marks only the +sound+ one as sounded" do
     final = aaa(phase: :final, **goal("AAA"))
     animations.boards([aaa], [aaa])
     animations.boards([final], [final])
-    expect(display.sounds.size).to eq(1)
+    expect(sounds.started).to eq([[:nhl, "AAA", "goal"]])
+    expect(display.marked.size).to eq(1)
 
     display.finish(0)
     animations.boards([final], [final])
-    expect(display.sounds.size).to eq(1)
+    animations.boards([final], [final])
+    expect(sounds.started).to eq([[:nhl, "AAA", "goal"], [:nhl, "AAA", "win"]])
+    expect(display.marked.size).to eq(1)
+  end
+
+  it "makes no sound for an event with no animation" do
+    animations.boards([ccc], [ccc])
+    animations.boards([ccc(**goal("CCC"))], [ccc(**goal("CCC"))])
+
+    expect(sounds.started).to be_empty
+    expect(display.marked).to be_empty
+  end
+
+  it "plays without sounds" do
+    silent = described_class.new(display: display, board_count: 2, library: library)
+    silent.boards([aaa], [aaa])
+
+    expect { silent.boards([aaa(**goal("AAA"))], [aaa(**goal("AAA"))]) }.not_to raise_error
+    expect(display.played.size).to eq(1)
   end
 
   it "plays a game's events one after another" do

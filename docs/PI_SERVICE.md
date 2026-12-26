@@ -33,8 +33,10 @@ Every setting is a `script/pi/provision` flag. The values are kept in `/etc/scor
 | Dwell | `--dwell SECONDS` | 10 | How long each game holds its board in the rotation. |
 | Stat seconds | `--stat-seconds SECONDS` | 5 | How long each team stat holds the band under the boards. |
 | Delay | `--delay SECONDS` | 0 | Holds the boards back from the live feed, to match a TV broadcast that runs behind ([ADR 0030](adr/0030-delay-the-boards-in-the-main-loop.md)). |
+| Sounds | `--sounds` | off | Plays a sound through a USB speaker as each team animation starts ([`HARDWARE.md`](HARDWARE.md#sound)). |
+| Sound folder | `--sound-dir DIR` | the committed sounds | With `--sounds`, files in `DIR/<sport>/<event>.wav` replace the committed ones. Keep it outside the repo. |
 | Goal sound | `--goal-sound FILE` | none | Plays the file through a USB speaker as each goal's animation or ticker item starts ([`HARDWARE.md`](HARDWARE.md#sound)). Keep the file outside the repo. |
-| Sound card | `--sound-card NAME` | the ALSA default | The USB card's name from `aplay -l`, with `--goal-sound`. |
+| Sound card | `--sound-card NAME` | the ALSA default | The USB card's name from `aplay -l`, with `--sounds` or `--goal-sound`. |
 | Refresh cap | `--refresh-limit HZ` | 0 (the library's own) | Caps the panels' refresh rate, as `--led-limit-refresh-rate-hz` does in librgbmatrix. Lower it if the panels flicker or the Pi is busy. |
 | Preview | `--preview PORT` | off | Serves the boards' frames to a browser ([below](#preview-the-boards-from-another-device)). |
 | Preview address | `--preview-bind ADDR` | `127.0.0.1` | The address the preview binds; needs `--preview`. |
